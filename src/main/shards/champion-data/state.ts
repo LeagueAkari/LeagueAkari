@@ -1,61 +1,56 @@
+import { createChampionDataSourcePreferences } from '@shared/shards/champion-data/source-preferences'
 import type {
-  ChampionDataFallbackReason,
-  ChampionDataPreferences,
-  ChampionDataSourceAvailability,
-  ChampionDataSourceId
-} from '@shared/data-adapter/champion-data'
+  OpggChampionDataPreferences,
+  Qq101ChampionDataPreferences
+} from '@shared/types/champion-data'
+import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
+import type { OpggChampionBalance } from '@shared/types/champion-data/opgg'
 import { makeAutoObservable, observableRef } from 'mobx'
 
+export class OpggChampionDataState {
+  enabled = false
+  aramBalance: OpggChampionBalance[] | null = null
+
+  constructor() {
+    makeAutoObservable(this, {
+      aramBalance: observableRef
+    })
+  }
+
+  setAramBalance(aramBalance: OpggChampionBalance[] | null) {
+    this.aramBalance = aramBalance
+  }
+}
+
 export class ChampionDataSettings {
-  preferredSource: ChampionDataSourceId = 'opgg'
-  preferences: ChampionDataPreferences = {
+  sourcePreferences = createChampionDataSourcePreferences()
+  opggFlashPosition: OpggFlashPosition = 'auto'
+  opggPreferences: OpggChampionDataPreferences = {
     mode: 'ranked',
     position: 'top',
     region: 'global',
     tier: 'all'
   }
-
-  setPreferredSource(source: ChampionDataSourceId) {
-    this.preferredSource = source
-  }
-
-  setPreferences(preferences: ChampionDataPreferences) {
-    this.preferences = preferences
-  }
-
-  constructor() {
-    makeAutoObservable(this, {
-      preferences: observableRef
-    })
-  }
-}
-
-export class ChampionDataState {
-  availability: ChampionDataSourceAvailability = {
-    preferredSource: 'opgg',
-    sources: {
-      opgg: { enabled: true },
-      qq101: { enabled: false }
-    }
-  }
-  lastEffectiveSource: ChampionDataSourceId | null = null
-  lastFallbackReason: ChampionDataFallbackReason | null = null
-
-  setAvailability(availability: ChampionDataSourceAvailability) {
-    this.availability = availability
-  }
-
-  setLastResolution(
-    effectiveSource: ChampionDataSourceId | null,
-    fallbackReason: ChampionDataFallbackReason | null
-  ) {
-    this.lastEffectiveSource = effectiveSource
-    this.lastFallbackReason = fallbackReason
+  qq101Preferences: Qq101ChampionDataPreferences = {
+    mode: 'ranked',
+    position: 'all',
+    patch: null,
+    tier: 255
   }
 
   constructor() {
     makeAutoObservable(this, {
-      availability: observableRef
+      sourcePreferences: observableRef,
+      opggPreferences: observableRef,
+      qq101Preferences: observableRef
     })
+  }
+
+  setOpggPreferences(preferences: OpggChampionDataPreferences) {
+    this.opggPreferences = preferences
+  }
+
+  setQq101Preferences(preferences: Qq101ChampionDataPreferences) {
+    this.qq101Preferences = preferences
   }
 }

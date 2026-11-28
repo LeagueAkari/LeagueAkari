@@ -1,8 +1,12 @@
-import braveryIcon from '@renderer-shared/assets/champions/bravery-circle.png'
+import braveryIcon from '@renderer-shared/assets/champions/bravery-circle.png?inline'
 import { i18next } from '@renderer-shared/i18n'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
+import { useChampionDataStore } from '@renderer-shared/shards/champion-data/store'
 import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
+import { championBaseSplashUri } from '@renderer-shared/shards/league-client/game-data-assets'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
+import { gtimgUrl, isGtimgUrl } from '@shared/shards/extra-assets'
+import { lcuUrl } from '@shared/shards/league-client'
 
 import type {
   AkariResourceProviderValue,
@@ -24,11 +28,14 @@ function normalizeLcuPath(path: string) {
 export function createAkariResourceProvider(): AkariResourceProviderValue {
   const app = useAppCommonStore()
   const extra = useExtraAssetsStore()
+  const championData = useChampionDataStore()
   const leagueClient = useLeagueClientStore()
 
   const assets = {
     resolve(source: string) {
       const normalizedSource = source.trim()
+
+      if (!extra.gtimg.enabled && isGtimgUrl(normalizedSource)) return null
 
       if (!normalizedSource) {
         return null
@@ -68,7 +75,10 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     const item = leagueClient.gameData.items[id]
 
     if (!item?.name || !item.iconPath) {
-      return null
+      const fallback = extra.guideCatalogs.items[id]
+      return fallback?.name && fallback.iconPath
+        ? { id, name: fallback.name, iconPath: fallback.iconPath }
+        : null
     }
 
     return {
@@ -91,6 +101,7 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
       get locale() {
         return app.settings.locale
       },
+
       get colorMode() {
         return app.colorTheme
       }
@@ -99,7 +110,19 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     assets,
 
     champions: {
+      roles(id: number) {
+        return (
+          extra.classicHeroesMap[id]?.roles ??
+          extra.heroListMap[id]?.roles ??
+          leagueClient.gameData.champions[id]?.roles ??
+          []
+        )
+      },
+
       name(id: number) {
+        if (id >= 60000) {
+          return extra.classicHeroesMap[id]?.name ?? String(id)
+        }
         if (id === -3) {
           return i18next.t('champions.bravery', { ns: 'common' })
         }
@@ -115,38 +138,58 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
           leagueClient.gameData.champions[id]?.name || extra.heroListMap[id]?.name || id.toString()
         )
       },
+
       icon(id: number) {
+        if (id >= 60000) {
+          const hero = extra.classicHeroesMap[id]
+          return hero ? { id, iconPath: hero.portrait } : null
+        }
+
         if (id === -3) {
           return {
             id,
-            iconPath: braveryIcon,
-            source: 'url',
-            variant: 'bravery'
+            iconPath: braveryIcon
           }
         }
 
         const gtimgHero = extra.heroListMap[id]
+
         if (!leagueClient.isConnected && gtimgHero?.alias) {
           return {
             id,
-            iconPath: `https://game.gtimg.cn/images/lol/act/img/champion/${gtimgHero.alias}.png`,
-            source: 'url',
-            variant: 'default'
+            iconPath: gtimgUrl.championIcon(gtimgHero.alias)
           }
         }
 
         return {
           id,
-          iconPath: `/lol-game-data/assets/v1/champion-icons/${id}.png`,
-          source: 'lcu',
-          variant: id === -1 ? 'unknown' : 'default'
+          iconPath: lcuUrl.championIcon(id)
         }
       },
+
+      baseSplash(id: number) {
+        const champion = leagueClient.gameData.champions[id]
+
+        if (!champion) {
+          return extra.heroListMap[id]
+            ? `https://game.gtimg.cn/images/lol/act/img/skin/big${id}000.jpg`
+            : null
+        }
+
+        return championBaseSplashUri(champion.alias)
+      },
+
       searchKeywords(id: number) {
+        const classic = extra.classicHeroesMap[id]
+        if (classic) {
+          return [classic.name, classic.title, classic.alias, classic.baseAlias]
+        }
+
         return extra.heroListMap[id]?.keywords.split(',') ?? []
       },
+
       aramBalance(id: number) {
-        return extra.opggAramBalanceMap[id] ?? null
+        return championData.opggAramBalanceMap[id] ?? null
       }
     },
 
@@ -179,7 +222,19 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
         const item = leagueClient.gameData.items[id]
 
         if (!item?.name || !item.iconPath || typeof item.description !== 'string') {
-          return null
+          const fallback = extra.guideCatalogs.items[id]
+          return fallback?.name && fallback.iconPath
+            ? {
+                id,
+                name: fallback.name,
+                iconPath: fallback.iconPath,
+                descriptionHtml: fallback.description,
+                price: fallback.price,
+                totalPrice: fallback.totalPrice,
+                from: fallback.from.map(itemInline).filter((v) => v !== null),
+                to: fallback.to.map(itemInline).filter((v) => v !== null)
+              }
+            : null
         }
 
         return {
@@ -197,13 +252,27 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
 
     perks: {
       name(id: number) {
-        return leagueClient.gameData.perks[id]?.name || id.toString()
+        return (
+          leagueClient.gameData.perks[id]?.name ||
+          extra.guideCatalogs.perks[id]?.name ||
+          id.toString()
+        )
       },
+
       display(id: number) {
         const perk = leagueClient.gameData.perks[id]
 
         if (!perk?.name || !perk.iconPath || typeof perk.longDesc !== 'string') {
-          return null
+          const fallback = extra.guideCatalogs.perks[id]
+          return fallback?.name && fallback.iconPath
+            ? {
+                id,
+                name: fallback.name,
+                iconPath: fallback.iconPath,
+                longDescriptionHtml: fallback.description,
+                endOfGameStatDescriptions: []
+              }
+            : null
         }
 
         return {
@@ -221,7 +290,15 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
         const style = leagueClient.gameData.perkstyles.styles[id]
 
         if (!style?.name || !style.iconPath || typeof style.tooltip !== 'string') {
-          return null
+          const fallback = extra.guideCatalogs.perks[id]
+          return fallback?.name && fallback.iconPath
+            ? {
+                id,
+                name: fallback.name,
+                iconPath: fallback.iconPath,
+                tooltip: fallback.description
+              }
+            : null
         }
 
         return {
@@ -235,13 +312,19 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
 
     summonerSpells: {
       name(id: number) {
-        return leagueClient.gameData.summonerSpells[id]?.name || id.toString()
+        return (
+          leagueClient.gameData.summonerSpells[id]?.name ||
+          extra.guideCatalogs.spells[id]?.name ||
+          id.toString()
+        )
       },
+
       display(id: number) {
         const spell = leagueClient.gameData.summonerSpells[id]
 
         if (!spell?.name || !spell.iconPath || typeof spell.description !== 'string') {
-          return null
+          const fallback = extra.guideCatalogs.spells[id]
+          return fallback?.name && fallback.iconPath ? { ...fallback } : null
         }
 
         return {
@@ -265,6 +348,7 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
           id.toString()
         )
       },
+
       display(id: number): AugmentDisplayResource | null {
         const augment = leagueClient.gameData.augments[id]
         const gtimgAugment = extra.kiwiAugmentsMap[id]

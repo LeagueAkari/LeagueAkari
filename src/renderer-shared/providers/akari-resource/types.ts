@@ -11,8 +11,10 @@ export interface AkariResourceProviderValue {
   }
 
   champions: {
+    roles(id: number): readonly string[]
     name(id: number): string
     icon(id: number): ChampionIconResource | null
+    baseSplash(id: number): string | null
     searchKeywords(id: number): readonly string[]
     aramBalance(id: number): ChampionAramBalanceResource | null
   }
@@ -56,22 +58,19 @@ export interface MapNameContext {
 export interface ChampionIconResource {
   id: number
   iconPath: string
-  source: 'lcu' | 'url'
-  variant?: 'default' | 'bravery' | 'unknown'
 }
 
 export interface ChampionAramBalanceResource {
-  champion_id: number
-  attack_speed: number
-  damage_dealt: number
-  damage_taken: number
-  cooldown_reduction: number
+  championId: number
+  attackSpeed: number
+  damageDealt: number
+  damageTaken: number
+  abilityHaste: number
   healing: number
   tenacity: number
-  shield_amount: number
-  energy_regen: number
-  area_of_effect_damage: number
-  default: boolean
+  shieldAmount: number
+  energyRegen: number
+  areaOfEffectDamage: number
 }
 
 export interface ItemInlineResource {
