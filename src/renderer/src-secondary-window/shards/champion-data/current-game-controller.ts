@@ -3,7 +3,6 @@ import { i18next } from '@renderer-shared/i18n'
 import { useAutoChampConfigStore } from '@renderer-shared/shards/auto-champ-config/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { useSecondaryWindowStore } from '@renderer-shared/shards/window-manager/store'
-import type { ChampionRunesConfig } from '@shared/shards/auto-champ-config'
 import { resolveChampionPresetKey } from '@shared/shards/auto-champ-config/preset'
 import { CHAMPION_DATA_SOURCE_ORDER, type ChampionDataSourceId } from '@shared/types/champion-data'
 import { formatError } from '@shared/utils/errors'
@@ -18,12 +17,11 @@ import {
   watchEffect
 } from 'vue'
 
-import type { ChampionDataRendererContext, RuneAutomationStatus, RuneTask } from './context'
+import type { ChampionDataRendererContext, RuneAutomationState, RuneTask } from './context'
 import { LoadoutExecutor, type RuneWriteProgress } from './loadout-executor'
 import {
   type BindCurrentGameSource,
   type CurrentGameInput,
-  type Recommendation,
   type RecommendedLoadout,
   loadoutStatus
 } from './source-contract'
@@ -37,16 +35,11 @@ interface SelectionState {
 }
 
 interface GameState {
-  phase: 'paused' | 'ended' | 'champSelect' | 'inGame'
+  phase: 'paused' | 'ended' | 'champ-select' | 'in-game'
   target: CurrentGameInput | null
 }
 
-interface ApplicationState {
-  status: RuneAutomationStatus
-  error?: string
-  task?: RuneTask
-  progress?: RuneWriteProgress
-}
+type Application = RuneAutomationState | { task: RuneTask; progress?: RuneWriteProgress }
 
 export type CurrentGameState = ReturnType<typeof createCurrentGameState>
 
@@ -74,8 +67,7 @@ export function createCurrentGameState() {
       return this.target?.assignedPosition ?? ''
     },
 
-    status: 'disabled' as RuneAutomationStatus,
-    error: null as string | null
+    automation: { status: 'inactive', reason: 'no-target' } as RuneAutomationState
   })
 }
 
@@ -109,48 +101,27 @@ export class CurrentGameController {
       this._bindSource(id, input)
     }
 
-    const defaultSource = computed(() => store.effectiveDefaultSource)
-    const loadout = computed(() => defaultSource.value && this._game.loadouts[defaultSource.value])
-    const recommendation = computed<Recommendation<ChampionRunesConfig>>(
-      () => loadout.value?.runes ?? { status: 'sourceUnavailable' }
-    )
+    const locked = computed(() => {
+      const pick = selection.value
+      const target = this._game.target
+      if (!pick?.locked || !target) {
+        return false
+      }
 
-    const blockedReason = computed(() =>
-      this._baseStatus(selection.value, recommendation.value.status)
-    )
+      return (
+        pick.target.championId === target.championId &&
+        pick.target.assignedPosition === target.assignedPosition &&
+        pick.target.gameMode === target.gameMode &&
+        pick.target.queueId === target.queueId
+      )
+    })
 
-    const decision = useStableComputed<ApplicationState>(
-      () => {
-        if (blockedReason.value) {
-          return { status: blockedReason.value }
-        }
+    const decision = useStableComputed(() => this._decide(locked.value), { flush: 'sync' })
 
-        const source = defaultSource.value
-        if (!source) {
-          return { status: 'sourceUnavailable' }
-        }
-
-        const result = recommendation.value
-        if (result.status !== 'ready') {
-          return result
-        }
-
-        const task = {
-          cycle: this._game.cycle,
-          source,
-          queryKey: loadout.value!.queryKey,
-          runes: result.value
-        }
-
-        return { status: 'applying', task }
-      },
-      { flush: 'sync' }
-    )
-
-    const application = computed<ApplicationState>(() => {
-      const { task } = decision.value
-      if (!task) {
-        return decision.value
+    const application = computed<Application>(() => {
+      const next = decision.value
+      if ('status' in next) {
+        return next
       }
 
       if (this._game.running || store.applying.runes) {
@@ -158,29 +129,30 @@ export class CurrentGameController {
       }
 
       const failure = this._game.failure
-      if (failure && _.isEqual(task, failure.task)) {
+      if (failure && _.isEqual(next, failure.task)) {
         if (failure.message !== null) {
-          return { status: 'applyError', error: failure.message }
+          return { status: 'error', reason: 'apply', message: failure.message }
         }
 
-        return { status: 'applying', task, progress: failure.progress }
+        return { task: next, progress: failure.progress }
       }
 
-      return decision.value
+      return { task: next }
     })
 
     watch(
       application,
-      (state) => {
-        this._game.status = state.status
-        this._game.error = state.error ?? null
-
-        if (state.task) {
-          const task = state.task
-          const isCurrent = () => this._game.cycle === task.cycle && decision.value.task === task
-
-          void this._applyRunes(task, isCurrent, state.progress)
+      (next) => {
+        if ('status' in next) {
+          this._game.automation = next
+          return
         }
+
+        this._game.automation = { status: 'applying' }
+
+        const { task, progress } = next
+        const isCurrent = () => this._game.cycle === task.cycle && decision.value === task
+        void this._applyRunes(task, isCurrent, progress)
       },
       { immediate: true }
     )
@@ -199,7 +171,7 @@ export class CurrentGameController {
     const failed = (error: unknown) => {
       const message = formatError(error)
       this._context.logger.warn(`Champion Data source ${id} failed`, message)
-      return loadoutStatus('loadError', message)
+      return loadoutStatus('load-error', message)
     }
 
     try {
@@ -277,10 +249,10 @@ export class CurrentGameController {
     }
 
     if (phase === 'ChampSelect') {
-      return { phase: 'champSelect', target: selection }
+      return { phase: 'champ-select', target: selection }
     }
 
-    return { phase: 'inGame', target: this._inGameTarget() }
+    return { phase: 'in-game', target: this._inGameTarget() }
   }
 
   private _inGameTarget(): CurrentGameInput | null {
@@ -349,45 +321,41 @@ export class CurrentGameController {
     this._game.manual = false
     this._game.failure = null
 
-    this._game.status = 'disabled'
-    this._game.error = null
+    this._game.automation = { status: 'inactive', reason: 'no-target' }
   }
 
-  private _baseStatus(
-    selection: SelectionState | null,
-    dataStatus: Recommendation<ChampionRunesConfig>['status']
-  ): RuneAutomationStatus | null {
+  private _decide(locked: boolean): RuneAutomationState | RuneTask {
     const target = this._game.target
     if (!target) {
-      return 'disabled'
+      return { status: 'inactive', reason: 'no-target' }
     }
 
     const store = useChampionDataStore()
     const client = useLeagueClientStore()
     const window = useSecondaryWindowStore()
     if (!client.isConnected) {
-      return 'disconnected'
+      return { status: 'waiting', reason: 'disconnected' }
     }
 
     if (client.gameflow.phase !== 'ChampSelect') {
-      return 'inGame'
+      return { status: 'inactive', reason: 'in-game' }
     }
 
     if (target.championId <= 0) {
-      return 'waitingChampion'
+      return { status: 'waiting', reason: 'champion' }
     }
 
     if (this._game.manual) {
-      return 'manual'
+      return { status: 'skipped', reason: 'manual' }
     }
 
     if (this._game.applied) {
-      return 'applied'
+      return { status: 'applied' }
     }
 
     const presetStore = useAutoChampConfigStore()
     if (store.settings.automation.enabled && !presetStore.isReady) {
-      return 'loading'
+      return { status: 'waiting', reason: 'presets' }
     }
 
     const presets = presetStore.settings
@@ -399,38 +367,49 @@ export class CurrentGameController {
       target.assignedPosition
     )
     if (presets.enabled && presetKey && saved?.[presetKey]) {
-      return 'preset'
+      return { status: 'skipped', reason: 'preset' }
     }
 
+    const source = store.effectiveDefaultSource
+    const loadout = source && this._game.loadouts[source]
+    if (!source || !loadout) {
+      return { status: 'skipped', reason: 'source-unavailable' }
+    }
+
+    const runes = loadout.runes
     if (
-      dataStatus === 'sourceUnavailable' ||
-      dataStatus === 'unsupportedMode' ||
-      dataStatus === 'missingPosition'
+      runes.status === 'source-unavailable' ||
+      runes.status === 'unsupported-mode' ||
+      runes.status === 'missing-position'
     ) {
-      return dataStatus
+      return { status: 'skipped', reason: runes.status }
     }
 
     if (!store.settings.automation.enabled) {
-      return 'disabled'
+      return { status: 'inactive', reason: 'disabled' }
     }
 
     // Minimizing preserves show; an explicit hide clears it even while status is minimized.
     if (!window.show) {
-      return 'paused'
+      return { status: 'waiting', reason: 'hidden' }
     }
 
-    if (
-      !selection ||
-      selection.target.championId !== target.championId ||
-      selection.target.assignedPosition !== target.assignedPosition ||
-      selection.target.gameMode !== target.gameMode ||
-      selection.target.queueId !== target.queueId ||
-      !selection.locked
-    ) {
-      return 'waitingLock'
+    if (!locked) {
+      return { status: 'waiting', reason: 'lock' }
     }
 
-    return null
+    switch (runes.status) {
+      case 'idle':
+        return { status: 'waiting', reason: 'refresh' }
+      case 'loading':
+        return { status: 'waiting', reason: 'recommendation' }
+      case 'empty':
+        return { status: 'skipped', reason: 'empty' }
+      case 'load-error':
+        return { status: 'error', reason: 'load', message: runes.error }
+      case 'ready':
+        return { cycle: this._game.cycle, source, queryKey: loadout.queryKey, runes: runes.value }
+    }
   }
 
   private async _applyRunes(

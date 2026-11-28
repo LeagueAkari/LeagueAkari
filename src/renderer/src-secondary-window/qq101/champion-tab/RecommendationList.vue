@@ -97,9 +97,7 @@ const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
 const { getTierColors } = useTierTheme()
 
-const hasTwoColumns = computed(() =>
-  ['boots', 'items', 'fourth', 'fifth', 'sixth'].includes(section.title)
-)
+const hasTwoColumns = computed(() => ['boots', 'items'].includes(section.title))
 
 const abilities = (row: DetailCell[], index: number) => {
   const cell = row[index]

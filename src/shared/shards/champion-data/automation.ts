@@ -18,7 +18,8 @@ export const championDataAutomationSettingsSchema = z.object({
   qq101: z.object({ tier: z.number().int() })
 })
 
-export type CurrentGameUnavailableReason = 'waitingChampion' | 'missingPosition' | 'unsupportedMode'
+export type CurrentGameUnavailableReason =
+  'waiting-champion' | 'missing-position' | 'unsupported-mode'
 
 /** The page still owns its query and requests; only its lifecycle belongs to the current game. */
 export interface CurrentGamePage<Query> {

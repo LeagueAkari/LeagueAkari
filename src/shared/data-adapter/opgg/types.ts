@@ -5,6 +5,7 @@ import type {
   OpggAramMayhemTiersResponse,
   OpggArenaChampionDetailsResponse,
   OpggArenaChampionsResponse,
+  OpggMetaAugment,
   OpggRankedChampionDetailsResponse,
   OpggRankedChampionsResponse
 } from '@shared/types/opgg'
@@ -54,6 +55,7 @@ export type OpggLoadedOverview =
   | {
       mode: 'aram_mayhem'
       response: OpggAramMayhemTiersResponse
+      augmentRarities: ReadonlyMap<number, OpggMetaAugment['rarity']> | null
     }
 
 export type OpggLoadedChampion =
@@ -81,4 +83,5 @@ export type OpggLoadedChampion =
       mode: 'aram_mayhem'
       summary: OpggAramMayhemTiersResponse['data'][number]
       response: OpggAramMayhemChampionAugmentsResponse
+      augmentRarities: ReadonlyMap<number, OpggMetaAugment['rarity']> | null
     }

@@ -1,5 +1,5 @@
 <template>
-  <div class="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden">
+  <div class="relative isolate flex min-h-0 flex-1 flex-col overflow-clip">
     <LcuImage
       v-if="splashPath"
       :key="splashPath"
@@ -63,6 +63,12 @@ watch(splashPath, () => {
 
 .champion-content {
   animation: champion-content-in 300ms ease-out;
+}
+
+.champion-content :deep(.settings-section-header--with-suffix) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
 }
 
 @keyframes champion-content-in {

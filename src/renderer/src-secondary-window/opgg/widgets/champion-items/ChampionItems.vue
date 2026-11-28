@@ -2,6 +2,7 @@
   <ItemRecommendations
     v-for="group in groups"
     :key="group.key"
+    :section-id="group.key"
     :title="t(`opgg.champion.${group.title}`)"
     :items="group.items"
     :columns="group.columns"
@@ -36,7 +37,7 @@ const groups = computed(() => {
 
   return [
     {
-      key: 'starter',
+      key: 'starting',
       title: 'starterItemText',
       items: details.starterItems,
       columns: 1 as const,
@@ -71,7 +72,7 @@ const groups = computed(() => {
       ? []
       : [
           {
-            key: 'last',
+            key: 'items',
             title: 'itemText',
             items: details.lastItems,
             columns: 2 as const,

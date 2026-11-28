@@ -31,7 +31,6 @@ export class Qq101ChampionDataLoader {
     }
 
     const patches = (await this.loadPatches(signal)).map((patch) => patch.name)
-    signal.throwIfAborted()
 
     const patch =
       preferences.patch !== null && patches.includes(preferences.patch)
@@ -151,8 +150,6 @@ export class Qq101ChampionDataLoader {
     load: (date: string) => Promise<T>,
     signal: AbortSignal
   ) {
-    signal.throwIfAborted()
-
     const data = await load(this._dateBefore(1))
     signal.throwIfAborted()
 

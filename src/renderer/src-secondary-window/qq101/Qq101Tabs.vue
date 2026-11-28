@@ -10,16 +10,20 @@
       @close="controller.pages.close($event)"
       @refresh="refreshPage"
     />
+    <SectionRequestStatus
+      v-if="managedPage && !managedPage.view && managedPage.modeChange.status === 'error'"
+      class="flex-1"
+      status="error"
+      @retry="refreshPage(managedPage.id)"
+    />
     <NEmpty
-      v-if="managedPage && !managedPage.view"
+      v-else-if="managedPage && !managedPage.view"
       class="flex min-h-0 flex-1 items-center justify-center"
       :description="
         t(
           managedPage.currentGame?.unavailableReason
             ? `opgg.automation.status.${managedPage.currentGame.unavailableReason}`
-            : managedPage.modeChange.status === 'error'
-              ? 'opgg.automation.status.loadError'
-              : 'opgg.automation.status.loading'
+            : 'opgg.automation.status.loading'
         )
       "
     />
@@ -57,6 +61,7 @@ import { computed } from 'vue'
 import Qq101RankingsTab from './rankings-tab/Qq101RankingsTab.vue'
 import Qq101Page from './Qq101Page.vue'
 import Qq101TabBar from './Qq101TabBar.vue'
+import SectionRequestStatus from './champion-tab/SectionRequestStatus.vue'
 
 const { state, controller } = useChampionData().qq101
 const store = useChampionDataStore()

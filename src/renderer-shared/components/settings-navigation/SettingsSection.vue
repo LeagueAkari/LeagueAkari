@@ -29,12 +29,14 @@
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { inject, useTemplateRef, watch } from 'vue'
 
+import { SettingsSectionScopeKey } from './section-scope/context'
 import { useSettingsNavigationTarget } from './useSettingsNavigationTarget'
 
-const { settingId } = defineProps<{
+const { settingId, sectionId } = defineProps<{
   settingId?: string
+  sectionId?: string
   noBg?: boolean
   title?: string
   footer?: string
@@ -43,6 +45,16 @@ const { settingId } = defineProps<{
 
 const root = useTemplateRef<HTMLElement>('root')
 const navigationHighlight = useSettingsNavigationTarget(settingId, root)
+
+const sectionScope = inject(SettingsSectionScopeKey, null)
+
+if (sectionScope) {
+  watch([() => sectionId, root], ([id, element], _, onCleanup) => {
+    if (id && element) {
+      onCleanup(sectionScope.register(id, element))
+    }
+  })
+}
 
 defineExpose({
   getElement: () => root.value

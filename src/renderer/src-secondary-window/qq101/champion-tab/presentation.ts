@@ -24,7 +24,6 @@ export interface DetailTable {
 export interface DetailPanel {
   key: Qq101RiftSectionKey | 'recommendations'
   state: Qq101Section<unknown>
-  date: string
   tables: DetailTable[]
   chart?: DetailChart
 }
@@ -67,7 +66,7 @@ function ability(values: (number | string)[]): DetailCell {
   }
 }
 
-function table(title: string, columns: string[], rows: DetailCell[][]): DetailTable {
+function table(title: string, columns: string[], rows: DetailCell[][] = []): DetailTable {
   return { title, columns, rows }
 }
 
@@ -78,36 +77,32 @@ function rates(row: { pickRate: number | null; winRate: number | null }) {
 export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPanel[] {
   if (view.mode === 'aram_mayhem') {
     const state = view.recommendations
-    if (state.status !== 'ready') {
-      return [{ key: 'recommendations', state, date: '', tables: [] }]
-    }
+    const data = state.status === 'ready' ? state.data : undefined
 
-    const data = state.data
     return [
       {
         key: 'recommendations',
         state,
-        date: data.date,
         tables: [
           table(
             'augments',
             ['augment', 'grade', 'pickRate'],
             (quality === 'all'
-              ? data.augments
-              : data.augmentsByQuality.filter((row) => row.quality === quality)
-            ).map((r) => [entities('augment', [r.augmentId]), text(r.grade), percent(r.pickRate)])
+              ? data?.augments
+              : data?.augmentsByQuality.filter((row) => row.quality === quality)
+            )?.map((r) => [entities('augment', [r.augmentId]), text(r.grade), percent(r.pickRate)])
           ),
           ...(['starting', 'boots', 'core', 'items', 'builds'] as const).map((key) =>
             table(
               key,
               ['items', 'pickRate', 'winRate'],
-              data[key].map((r) => [entities('item', r.itemIds), ...rates(r)])
+              data?.[key].map((r) => [entities('item', r.itemIds), ...rates(r)])
             )
           ),
           table(
             'skillOrder',
             ['priority', 'levelOrder', 'pickRate', 'winRate'],
-            data.skillOrders.flatMap((r) =>
+            data?.skillOrders.flatMap((r) =>
               r.plans.length
                 ? r.plans.map((p) => [
                     ability(r.abilityCodes),
@@ -120,7 +115,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
           table(
             'synergies',
             ['champion', 'pickRate', 'winRate'],
-            data.partners.map((r) => [entities('champion', [r.championId]), ...rates(r)])
+            data?.partners.map((r) => [entities('champion', [r.championId]), ...rates(r)])
           )
         ]
       }
@@ -133,13 +128,12 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
   const add = <T extends { date: string }>(
     key: Qq101RiftSectionKey,
     state: Qq101Section<T>,
-    project: (data: T) => DetailTable[]
+    project: (data?: T) => DetailTable[]
   ) => {
     panels.push({
       key,
       state,
-      date: state.status === 'ready' ? state.data.date : '',
-      tables: state.status === 'ready' ? project(state.data) : []
+      tables: project(state.status === 'ready' ? state.data : undefined)
     })
   }
 
@@ -151,7 +145,6 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
     panels.push({
       key,
       state,
-      date: state.status === 'ready' ? state.data.date : '',
       tables: [],
       chart: state.status === 'ready' ? project(state.data) : undefined
     })
@@ -161,7 +154,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
     table(
       'positions',
       ['position', 'share', 'winRate', 'pickRate', 'banRate'],
-      d.positions.map((r) => [
+      d?.positions.map((r) => [
         position(r.position),
         percent(r.share),
         percent(r.winRate),
@@ -170,40 +163,27 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
       ])
     )
   ])
-  add('runes', sections.runes, (d) => [
-    table(
-      'runes',
-      ['rank', 'primaryRunes', 'secondaryRunes', 'statShards', 'pickRate', 'winRate', 'games'],
-      d.pages.map((r) => [
-        text(r.rank),
-        entities('perk', r.primaryRuneIds),
-        entities('perk', r.secondaryRuneIds),
-        entities('perk', r.statShardIds),
-        ...rates(r),
-        text(formatCount(r.games))
-      ])
-    )
-  ])
+  panels.push({ key: 'runes', state: sections.runes, tables: [] })
   add('summonerSpells', sections.summonerSpells, (d) => [
     table(
       'summonerSpells',
       ['spells', 'pickRate', 'winRate'],
-      d.recommendations.map((r) => [entities('spell', r.summonerSpellIds), ...rates(r)])
+      d?.recommendations.map((r) => [entities('spell', r.summonerSpellIds), ...rates(r)])
     )
   ])
   add('skillOrder', sections.skillOrder, (d) => [
     table(
       'skillOrder',
       ['priority', 'levelOrder', 'pickRate', 'winRate'],
-      d.options.map((r) => [ability(r.abilityPriority), ability(r.levelOrder), ...rates(r)])
+      d?.options.map((r) => [ability(r.abilityPriority), ability(r.levelOrder), ...rates(r)])
     )
   ])
   add('build', sections.build, (d) =>
-    Object.entries(d.slots).map(([key, rows]) =>
+    (['starting', 'boots'] as const).map((key) =>
       table(
         key,
         ['items', 'pickRate', 'winRate'],
-        rows.map((r) => [entities('item', r.itemIds), ...rates(r)])
+        d?.slots[key].map((r) => [entities('item', r.itemIds), ...rates(r)])
       )
     )
   )
@@ -212,7 +192,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
       table(
         key,
         ['champion', 'winRate', 'matchupRate'],
-        d[key].map((r) => [
+        d?.[key].map((r) => [
           entities('champion', [r.championId]),
           percent(r.winRate),
           percent(r.advantage)
@@ -224,7 +204,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
     table(
       'synergies',
       ['champion', 'winRate', 'games'],
-      d.synergies.map((r) => [
+      d?.synergies.map((r) => [
         entities('champion', [r.championId]),
         percent(r.winRate),
         text(formatCount(r.games))
@@ -242,7 +222,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
     table(
       'tierStats',
       ['tier', 'winRate', 'pickRate', 'banRate'],
-      d.tiers.map((r) => [
+      d?.tiers.map((r) => [
         tier(r.tierId),
         percent(r.winRate),
         percent(r.pickRate),

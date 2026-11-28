@@ -146,12 +146,13 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
     leagueClient: client,
     client: transport,
     extraAssets: useExtraAssetsStore(),
+    resources: { augments: { rarities: new Map() } },
     logger: { warn: vi.fn() },
     ipc: { call: vi.fn(async () => {}) }
   } as unknown as OpggRendererContext
   const opgg = new OpggChampionDataController(
     context,
-    new OpggChampionDataLoader(api as unknown as OpggHttpApiAxiosHelper),
+    new OpggChampionDataLoader(api as unknown as OpggHttpApiAxiosHelper, context.logger),
     runes
   )
   const qqLoader = {
@@ -262,7 +263,7 @@ describe('current game pages and rune automation', () => {
 
     inventory.resolve({ data: { canAddCustomPage: true } })
 
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.getPerkInventory).toHaveBeenCalledTimes(2)
     expect(f.perks.putPage).toHaveBeenCalledOnce()
 
@@ -288,7 +289,7 @@ describe('current game pages and rune automation', () => {
     f.select(1)
     f.openWindow()
 
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.game.loadouts.qq101).toMatchObject({
       runes: { status: 'ready', value: { primaryStyleId: 8000 } },
       summonerSpells: { status: 'loading' }
@@ -324,14 +325,17 @@ describe('current game pages and rune automation', () => {
     f.openWindow()
 
     await vi.waitFor(() => expect(f.game.loadouts.qq101?.runes.status).toBe('ready'))
-    expect(f.game.status).toBe('loadError')
-    expect(f.game.error).toContain('source failed')
+    expect(f.game.automation).toMatchObject({
+      status: 'error',
+      reason: 'load',
+      message: expect.stringContaining('source failed')
+    })
     expect(f.perks.putPage).not.toHaveBeenCalled()
     f.store.settings.sourcePreferences = {
       ...f.store.settings.sourcePreferences,
       defaultSource: 'qq101'
     }
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.putPage).toHaveBeenCalledOnce()
   })
 
@@ -342,7 +346,7 @@ describe('current game pages and rune automation', () => {
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
     await vi.waitFor(() => expect(f.qq101.currentGamePage?.view?.mode).toBe('ranked'))
     expect(f.perks.putCurrentPage).not.toHaveBeenCalled()
-    expect(f.game.status).toBe('waitingLock')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
     const id = f.opgg.currentGamePageId!
     await f.opgg.open(1, id)
     const ordinary = f.opggState.snapshot.activePage!
@@ -388,7 +392,7 @@ describe('current game pages and rune automation', () => {
     f.client.gameflow.session!.gameData.gameId = 41
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     await vi.waitFor(() =>
       expect(f.qq101.currentGamePage?.view).toMatchObject({
         mode: 'ranked',
@@ -424,7 +428,9 @@ describe('current game pages and rune automation', () => {
         mode: 'ranked',
         sections: { runes: { status: 'ready' } }
       })
-      expect(f.game.status).toBe(phase === 'ChampSelect' ? 'applied' : 'inGame')
+      expect(f.game.automation).toEqual(
+        phase === 'ChampSelect' ? { status: 'applied' } : { status: 'inactive', reason: 'in-game' }
+      )
     }
     expect(f.api.getRankedChampion).toHaveBeenCalledOnce()
     expect(f.qqLoader.loadPatches).toHaveBeenCalledOnce()
@@ -435,7 +441,7 @@ describe('current game pages and rune automation', () => {
     const f = setup()
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     const opggId = f.opgg.currentGamePageId
     const qqId = f.qq101.currentGamePage!.id
 
@@ -446,7 +452,7 @@ describe('current game pages and rune automation', () => {
 
     f.select(1)
     f.client.gameflow.phase = 'ChampSelect'
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.opgg.currentGamePageId).not.toBe(opggId)
     expect(f.qq101.currentGamePage!.id).not.toBe(qqId)
     expect(f.perks.putPage).toHaveBeenCalledTimes(2)
@@ -481,12 +487,12 @@ describe('current game pages and rune automation', () => {
     f.client.gameData.champions = { ...f.client.gameData.champions }
     f.window.status = 'minimized'
     await nextTick()
-    expect(f.game.status).toBe('applying')
+    expect(f.game.automation.status).toBe('applying')
     expect(f.opgg.currentGamePage).toBe(opggPage)
     expect(f.qq101.currentGamePage).toBe(qqPage)
 
     inventory.resolve({ data: { canAddCustomPage: true } })
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.getPerkInventory).toHaveBeenCalledOnce()
     expect(f.perks.putPage).toHaveBeenCalledOnce()
     expect(f.api.getRankedChampion).toHaveBeenCalledOnce()
@@ -506,11 +512,11 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     expect(f.opgg.currentGamePage).toBeNull()
     expect(f.qq101.currentGamePage).toBeNull()
-    expect(f.game.status).toBe('waitingChampion')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'champion' })
     inventory.resolve({ data: { canAddCustomPage: true } })
 
     f.select(1)
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.opgg.currentGamePageId).not.toBe(id)
     expect(f.perks.postPerkPage).toHaveBeenCalledOnce()
     expect(f.perks.putPage).toHaveBeenCalledOnce()
@@ -539,7 +545,7 @@ describe('current game pages and rune automation', () => {
     expect(f.qq101.currentGamePage).toBeNull()
 
     inventory.resolve({ data: { canAddCustomPage: true } })
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.getPerkInventory).toHaveBeenCalledOnce()
     expect(f.perks.putPage).toHaveBeenCalledOnce()
     expect(f.api.getRankedChampion).toHaveBeenCalledOnce()
@@ -588,7 +594,7 @@ describe('current game pages and rune automation', () => {
       }
 
       inventory.resolve({ data: { canAddCustomPage: true } })
-      await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+      await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
       expect(f.perks.getPerkInventory).toHaveBeenCalledTimes(2)
       expect(f.perks.postPerkPage).toHaveBeenCalledOnce()
       expect(f.perks.putPage).toHaveBeenCalledOnce()
@@ -601,7 +607,7 @@ describe('current game pages and rune automation', () => {
     f.select(1)
     f.openWindow()
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
-    expect(f.game.status).toBe('paused')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
     expect(f.perks.postPerkPage).not.toHaveBeenCalled()
     f.window.show = true
     f.window.status = 'minimized'
@@ -609,26 +615,29 @@ describe('current game pages and rune automation', () => {
     f.window.show = false
     f.select(2)
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.query.championId).toBe(2))
-    expect(f.game.status).toBe('paused')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
     expect(f.perks.putCurrentPage).toHaveBeenCalledOnce()
   })
 
-  it.each(['missingPosition', 'preset'] as const)('explains %s without writing', async (reason) => {
-    const f = setup()
-    if (reason === 'preset') {
-      f.presets.settings.enabled = true
-      f.presets.settings.runesV2 = {
-        1: { 'ranked-default': { primaryStyleId: 8000, subStyleId: 8100, selectedPerkIds: [] } }
+  it.each(['missing-position', 'preset'] as const)(
+    'explains %s without writing',
+    async (reason) => {
+      const f = setup()
+      if (reason === 'preset') {
+        f.presets.settings.enabled = true
+        f.presets.settings.runesV2 = {
+          1: { 'ranked-default': { primaryStyleId: 8000, subStyleId: 8100, selectedPerkIds: [] } }
+        }
       }
+      f.select(1, true, reason === 'missing-position' ? '' : 'middle')
+      f.openWindow()
+      await nextTick()
+      expect(f.game.automation).toEqual({ status: 'skipped', reason })
+      expect(f.opgg.currentGamePage).not.toBeNull()
+      expect(f.qq101.currentGamePage).not.toBeNull()
+      expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
     }
-    f.select(1, true, reason === 'missingPosition' ? '' : 'middle')
-    f.openWindow()
-    await nextTick()
-    expect(f.game.status).toBe(reason)
-    expect(f.opgg.currentGamePage).not.toBeNull()
-    expect(f.qq101.currentGamePage).not.toBeNull()
-    expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
-  })
+  )
 
   it('leaves rankings active and makes no requests when neither source supports the mode', async () => {
     const f = setup()
@@ -670,7 +679,7 @@ describe('current game pages and rune automation', () => {
     expect(f.qq101.currentGamePage).toBeNull()
     expect(f.qq101State.pages.activeId).toBe(ordinary)
     expect(f.qqLoader.loadPatches).toHaveBeenCalledTimes(qqLoads)
-    expect(f.game.status).toBe('unsupportedMode')
+    expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'unsupported-mode' })
     expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
   })
 
@@ -680,6 +689,7 @@ describe('current game pages and rune automation', () => {
     f.select(1)
     f.openWindow()
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
+    expect(f.game.automation).toEqual({ status: 'waiting', reason: 'presets' })
     expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
     f.presets.settings.enabled = true
     f.presets.settings.runesV2 = {
@@ -687,7 +697,7 @@ describe('current game pages and rune automation', () => {
     }
     f.presets.isReady = true
     await nextTick()
-    expect(f.game.status).toBe('preset')
+    expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'preset' })
   })
 
   it('separates data retry from write retry and never falls back to the other source', async () => {
@@ -695,17 +705,27 @@ describe('current game pages and rune automation', () => {
     f.api.getRankedChampion.mockRejectedValueOnce(new Error('offline'))
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('loadError'))
+    await vi.waitFor(() =>
+      expect(f.game.automation).toMatchObject({ status: 'error', reason: 'load' })
+    )
     expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
     f.perks.putPage.mockRejectedValueOnce(new Error('write failed'))
     await f.opgg.refresh(f.opgg.currentGamePageId)
-    await vi.waitFor(() => expect(f.game.status).toBe('applyError'))
+    await vi.waitFor(() =>
+      expect(f.game.automation).toMatchObject({ status: 'error', reason: 'apply' })
+    )
     const reads = f.api.getRankedChampion.mock.calls.length
     f.perks.putCurrentPage.mockRejectedValueOnce(new Error('activation failed'))
     f.controller.retryApplication()
-    await vi.waitFor(() => expect(f.game.error).toContain('activation failed'))
+    await vi.waitFor(() =>
+      expect(f.game.automation).toMatchObject({
+        status: 'error',
+        reason: 'apply',
+        message: expect.stringContaining('activation failed')
+      })
+    )
     f.controller.retryApplication()
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.api.getRankedChampion).toHaveBeenCalledTimes(reads)
     expect(f.perks.postPerkPage).toHaveBeenCalledOnce()
     expect(f.perks.putPage).toHaveBeenCalledTimes(2)
@@ -729,12 +749,12 @@ describe('current game pages and rune automation', () => {
     await refresh
     f.select(1)
     await nextTick()
-    expect(f.game.status).toBe('idle')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'refresh' })
     expect(f.game.loadouts.opgg?.runes.status).toBe('idle')
     expect(f.perks.putPage).not.toHaveBeenCalled()
 
     await f.opgg.refresh(pageId)
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
   })
 
   it('uses QQ101 only when it is the default and does not fall back from empty latest data', async () => {
@@ -748,7 +768,9 @@ describe('current game pages and rune automation', () => {
     )
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('empty'))
+    await vi.waitFor(() =>
+      expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'empty' })
+    )
     expect(f.perks.putPage).not.toHaveBeenCalled()
     expect(f.qq101.currentGamePage?.query).toMatchObject({ patch: '16.21' })
     f.qqLoader.loadRiftSection.mockImplementation(async (key) =>
@@ -768,7 +790,9 @@ describe('current game pages and rune automation', () => {
     f.window.show = false
     await nextTick()
     inventory.resolve({ data: { canAddCustomPage: true } })
-    await vi.waitFor(() => expect(f.game.status).toBe('paused'))
+    await vi.waitFor(() =>
+      expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
+    )
     expect(f.perks.postPerkPage).not.toHaveBeenCalled()
     await f.runes.setRunes(
       {
@@ -780,7 +804,7 @@ describe('current game pages and rune automation', () => {
     )
     f.window.show = true
     await nextTick()
-    expect(f.game.status).toBe('manual')
+    expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'manual' })
     expect(f.perks.putPage).toHaveBeenCalledOnce()
   })
 
@@ -799,7 +823,7 @@ describe('current game pages and rune automation', () => {
     await nextTick()
 
     inventory.resolve({ data: { canAddCustomPage: true } })
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
 
     expect(f.perks.getPerkInventory).toHaveBeenCalledTimes(2)
     expect(f.perks.putPage).toHaveBeenCalledOnce()
@@ -809,7 +833,7 @@ describe('current game pages and rune automation', () => {
     const f = setup()
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     const id = f.opgg.currentGamePageId!
     await f.opgg.open(1, id)
     const ordinary = f.opggState.snapshot.activePage!
@@ -843,7 +867,7 @@ describe('current game pages and rune automation', () => {
       })
     )
     inventory.resolve({ data: { canAddCustomPage: true } })
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.putPage).toHaveBeenCalledOnce()
     expect(f.perks.putPage.mock.calls[0][0]).toMatchObject({ name: '[appName] 2' })
   })
@@ -852,12 +876,13 @@ describe('current game pages and rune automation', () => {
     const f = setup()
     f.select(1)
     f.openWindow()
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     const id = f.opgg.currentGamePageId
     const qqId = f.qq101.currentGamePage!.id
     f.client.connectionState = 'disconnected'
     f.client.gameflow.phase = null
     await nextTick()
+    expect(f.game.automation).toEqual({ status: 'waiting', reason: 'disconnected' })
     expect(f.opgg.currentGamePageId).toBe(id)
     f.client.connectionState = 'connected'
     f.client.gameflow.phase = 'ChampSelect'
@@ -870,7 +895,7 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     expect(f.opgg.currentGamePageId).toBe(id)
     expect(f.qq101.currentGamePage?.id).toBe(qqId)
-    expect(f.game.status).toBe('applied')
+    expect(f.game.automation.status).toBe('applied')
     expect(f.perks.putPage).toHaveBeenCalledOnce()
     f.store.settings.sourcePreferences = {
       ...f.store.settings.sourcePreferences,
@@ -913,6 +938,7 @@ describe('current game pages and rune automation', () => {
     const ordinary = f.opggState.snapshot.activePage!
     f.client.gameflow.phase = phase
     await nextTick()
+    expect(f.game.automation).toEqual({ status: 'inactive', reason: 'no-target' })
     expect(f.opggState.snapshot.openedPages).toEqual([ordinary])
     expect(f.qq101.currentGamePage).toBeNull()
   })
@@ -929,7 +955,7 @@ describe('current game pages and rune automation', () => {
     ] as GameflowSession['gameData']['teamOne']
     f.openWindow()
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
-    expect(f.game.status).toBe('inGame')
+    expect(f.game.automation).toMatchObject({ status: 'inactive', reason: 'in-game' })
     expect(f.perks.putPage).not.toHaveBeenCalled()
     f.client.gameflow.phase = 'ChampSelect'
     const inventory = deferred<{ data: { canAddCustomPage: boolean } }>()
@@ -971,7 +997,7 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     const opggId = f.opgg.currentGamePageId
     const qqId = f.qq101.currentGamePage?.id
-    expect(f.opgg.currentGamePage?.currentGame?.unavailableReason).toBe('missingPosition')
+    expect(f.opgg.currentGamePage?.currentGame?.unavailableReason).toBe('missing-position')
 
     snapshot(2, 'middle')
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
@@ -981,7 +1007,7 @@ describe('current game pages and rune automation', () => {
     expect(f.game).toMatchObject({
       championId: 2,
       position: 'middle',
-      status: 'inGame'
+      automation: { status: 'inactive', reason: 'in-game' }
     })
     expect(f.opgg.currentGamePageId).toBe(opggId)
     expect(f.qq101.currentGamePage?.id).toBe(qqId)
@@ -996,10 +1022,10 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     expect(f.opgg.currentGamePage).toBeNull()
     expect(f.qq101.currentGamePage).toBeNull()
-    expect(f.game.status).toBe('waitingChampion')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'champion' })
     const session = f.client.champSelect.session!
     f.client.champSelect.session = { ...session, myTeam: [{ ...session.myTeam[0], championId: 1 }] }
-    await vi.waitFor(() => expect(f.game.status).toBe('applied'))
+    await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
     expect(f.perks.putPage).toHaveBeenCalledOnce()
   })
 
@@ -1010,7 +1036,7 @@ describe('current game pages and rune automation', () => {
     session.actions[0].push({ ...session.actions[0][0], championId: 0, completed: false })
     f.openWindow()
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
-    expect(f.game.status).toBe('waitingLock')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
     expect(f.perks.putPage).not.toHaveBeenCalled()
   })
 
@@ -1028,7 +1054,7 @@ describe('current game pages and rune automation', () => {
     expect(f.perks.postPerkPage).not.toHaveBeenCalled()
     inventory.resolve({ data: { canAddCustomPage: true } })
     await manual
-    expect(f.game.status).toBe('manual')
+    expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'manual' })
     expect(f.perks.putPage).toHaveBeenCalledOnce()
     expect(f.perks.putPage.mock.calls[0][0]).toMatchObject({ name: '[appName] 1' })
   })
@@ -1151,7 +1177,7 @@ describe('current game pages and rune automation', () => {
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
     f.client.champSelect.disabledChampionIds = new Set([1])
     await nextTick()
-    expect(f.game.status).toBe('waitingLock')
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
     expect(f.game.championId).toBe(1)
     expect(f.opgg.currentGamePage?.query.championId).toBe(1)
     expect(f.qq101.currentGamePage?.championId).toBe(1)

@@ -1,25 +1,22 @@
 <template>
   <SettingsSection
     v-if="augments && Object.keys(augments).length"
+    section-id="augments"
     :title="t('opgg.champion.augments')"
   >
     <template #headerSuffix>
       <NFlex :size="12" align="center" class="justify-end">
         <NRadioGroup v-model:value="augmentRarity" size="small">
           <NFlex :size="12" class="justify-end">
-            <NRadio v-if="augments[1]" :value="1">
-              <span class="augment-rarity-silver">
-                {{ t('opgg.champion.augmentSilver') }}
-              </span>
-            </NRadio>
-            <NRadio v-if="augments[4]" :value="4">
-              <span class="augment-rarity-gold">
-                {{ t('opgg.champion.augmentGold') }}
-              </span>
-            </NRadio>
-            <NRadio v-if="augments[8]" :value="8">
-              <span class="augment-rarity-prismatic">{{ t('opgg.champion.augmentPrism') }}</span>
-            </NRadio>
+            <AugmentRarityRadio v-if="augments[1]" rarity="kSilver" :value="1">
+              {{ t('opgg.champion.augmentSilver') }}
+            </AugmentRarityRadio>
+            <AugmentRarityRadio v-if="augments[4]" rarity="kGold" :value="4">
+              {{ t('opgg.champion.augmentGold') }}
+            </AugmentRarityRadio>
+            <AugmentRarityRadio v-if="augments[8]" rarity="kPrismatic" :value="8">
+              {{ t('opgg.champion.augmentPrism') }}
+            </AugmentRarityRadio>
           </NFlex>
         </NRadioGroup>
         <ExpandButton v-if="selectedAugments.length > 4" v-model:expanded="isAugmentsExpanded" />
@@ -47,7 +44,8 @@ import AugmentLabel from '@secondary-window/components/champion-statistics/Augme
 import RecommendationRow from '@secondary-window/components/champion-statistics/RecommendationRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useTranslation } from 'i18next-vue'
-import { NFlex, NRadio, NRadioGroup } from 'naive-ui'
+import { NFlex, NRadioGroup } from 'naive-ui'
+import AugmentRarityRadio from '@secondary-window/components/champion-statistics/AugmentRarityRadio.vue'
 import { computed, ref, watchEffect } from 'vue'
 
 import { useOpggPage } from '../context'
@@ -100,7 +98,3 @@ watchEffect(() => {
   }
 })
 </script>
-
-<style scoped>
-@import '../augment-rarity.css';
-</style>

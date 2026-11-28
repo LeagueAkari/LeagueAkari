@@ -3,6 +3,7 @@
     v-bind="filterSelectDefaults"
     :value="value"
     :options="options"
+    :fallback-option="positionOption"
     :render-label="renderPositionLabel"
     :aria-label="t('qq101.position')"
     @update:value="(value, option) => emit('update:value', value, option)"
@@ -27,10 +28,10 @@ const emit = defineEmits<FilterSelectEvents<T>>()
 
 const { t } = useTranslation()
 
-const options = computed(() =>
-  positions.map((value) => ({
-    value,
-    label: t(`qq101.positions.${value === 'SUPPORT' ? 'utility' : value.toLowerCase()}`)
-  }))
-)
+const positionOption = (value: string) => ({
+  value,
+  label: t(`qq101.positions.${value === 'SUPPORT' ? 'utility' : value.toLowerCase()}`)
+})
+
+const options = computed(() => positions.map(positionOption))
 </script>

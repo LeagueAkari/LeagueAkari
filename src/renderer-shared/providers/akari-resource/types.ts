@@ -46,6 +46,7 @@ export interface AkariResourceProviderValue {
   }
 
   augments: {
+    readonly rarities: ReadonlyMap<number, AugmentRarity>
     name(id: number): string
     display(id: number): AugmentDisplayResource | null
   }

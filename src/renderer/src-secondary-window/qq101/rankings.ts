@@ -69,7 +69,7 @@ export function projectRankings(
       winChange: row.winRankImprovement,
       winRate: row.winRate,
       pickRate: row.pickRate,
-      rarity: resources.augments.display(row.augmentId)?.rarity
+      rarity: resources.augments.rarities.get(row.augmentId)
     }))
   }
 

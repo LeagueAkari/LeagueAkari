@@ -58,7 +58,7 @@ export function useOpggCurrentGame(
 
     return {
       query,
-      reason: game.gameMode === 'CLASSIC' && !position ? ('missingPosition' as const) : null
+      reason: game.gameMode === 'CLASSIC' && !position ? ('missing-position' as const) : null
     }
   })
 
@@ -78,7 +78,7 @@ export function useOpggCurrentGame(
 
   return (): RecommendedLoadout => {
     if (!enabled.value) {
-      return loadoutStatus('sourceUnavailable')
+      return loadoutStatus('source-unavailable')
     }
 
     if (!input.value) {
@@ -87,7 +87,7 @@ export function useOpggCurrentGame(
 
     const desired = request.value
     if (!desired || desired.query.mode === 'arena' || desired.query.mode === 'aram_mayhem') {
-      return loadoutStatus('unsupportedMode')
+      return loadoutStatus('unsupported-mode')
     }
 
     if (desired.reason) {
@@ -100,7 +100,7 @@ export function useOpggCurrentGame(
     }
 
     if (page.status === 'error') {
-      return loadoutStatus('loadError', page.error ?? undefined)
+      return loadoutStatus('load-error', page.error ?? undefined)
     }
 
     if (page.status === 'loading') {

@@ -1,9 +1,10 @@
 import type { Qq101RendererContext } from '@secondary-window/qq101/source-context'
 import { formatError } from '@shared/utils/errors'
-import { QueueKeeper, isAbortError } from '@shared/utils/queue-keeper'
+import { isAbortError } from '@shared/utils/queue-keeper'
 
+import { CHAMPION_DATA_RENDERER_NAMESPACE } from '../context'
 import type { Qq101ChampionDataLoader } from './data-loader'
-import type { Qq101DetailSectionKey, Qq101DetailView, Qq101Section } from './types'
+import type { Qq101DetailSectionKey, Qq101DetailView, Qq101HeroQuery, Qq101Section } from './types'
 
 const SECTION_KEYS = [
   'positions',
@@ -18,6 +19,34 @@ const SECTION_KEYS = [
   'durations',
   'jungle'
 ] as const
+
+export function loadingDetailView(
+  championId: number,
+  query: Qq101HeroQuery,
+  position = query.mode === 'ranked' ? query.position : null
+): Qq101DetailView {
+  if (query.mode === 'aram_mayhem') {
+    return {
+      mode: query.mode,
+      championId,
+      summary: { status: 'idle' },
+      recommendations: { status: 'idle' }
+    }
+  }
+
+  const sections = Object.fromEntries(
+    SECTION_KEYS.map((key) => [key, { status: 'idle' }])
+  ) as Extract<Qq101DetailView, { mode: 'ranked' }>['sections']
+
+  return {
+    mode: query.mode,
+    championId,
+    position: position && position !== 'ALL' ? position : null,
+    patch: query.patch,
+    tier: query.tier,
+    sections
+  }
+}
 
 function hasContent(value: unknown): boolean {
   if (Array.isArray(value)) {
@@ -36,8 +65,6 @@ function hasContent(value: unknown): boolean {
 /** Owns the selected hero's request lifetime, independently from the ranking query. */
 export class Qq101DetailsController {
   private _abortController: AbortController | null = null
-  private _sequence = 0
-  private readonly _queue = new QueueKeeper([{ id: 'details', options: { concurrency: 4 } }])
 
   constructor(
     private readonly _context: Qq101RendererContext,
@@ -69,36 +96,18 @@ export class Qq101DetailsController {
       return
     }
 
-    this.close()
+    this._abortController?.abort()
 
     const controller = new AbortController()
     this._abortController = controller
 
-    if (preferences.mode === 'aram_mayhem') {
-      this._setView({
-        mode: 'aram_mayhem',
-        championId,
-        summary: { status: 'idle' },
-        recommendations: { status: 'idle' }
-      })
-      await Promise.all([this.retry('recommendations'), this.retry('summary')])
+    const view = loadingDetailView(championId, preferences, position)
+    this._setView(view)
 
+    if (view.mode === 'aram_mayhem') {
+      await Promise.all([this.retry('recommendations'), this.retry('summary')])
       return
     }
-
-    const sections = Object.fromEntries(
-      SECTION_KEYS.map((key) => [key, { status: 'idle' }])
-    ) as Extract<Qq101DetailView, { mode: 'ranked' }>['sections']
-    const view: Extract<Qq101DetailView, { mode: 'ranked' }> = {
-      mode: 'ranked',
-      championId,
-      position: position && position !== 'ALL' ? position : null,
-      patch: preferences.patch,
-      tier: preferences.tier,
-      sections
-    }
-
-    this._setView(view)
 
     await this.retry('positions', false)
 
@@ -243,7 +252,7 @@ export class Qq101DetailsController {
     signal: AbortSignal
   ): Promise<Qq101Section<T>> {
     try {
-      const data = await this._queue.add('details', String(++this._sequence), load, { signal })
+      const data = await load()
       return hasContent(data) ? { status: 'ready', data } : { status: 'empty' }
     } catch (error) {
       if (signal.aborted || isAbortError(error)) {
@@ -251,7 +260,13 @@ export class Qq101DetailsController {
       }
 
       const message = formatError(error)
-      this._context.logger.warn(`QQ101 ${key} failed`, message)
+      const page = this._page!
+      this._context.logger.warn(
+        CHAMPION_DATA_RENDERER_NAMESPACE,
+        `QQ101 ${key} failed for champion ${page.championId}`,
+        page.query,
+        message
+      )
 
       return { status: 'error', message }
     }

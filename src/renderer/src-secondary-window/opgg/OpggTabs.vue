@@ -26,7 +26,7 @@
     />
     <div v-else class="relative min-h-0 flex-1" :aria-busy="isLoading">
       <OpggRankingsTab
-        v-show="currentTab === 'champions' && champions !== null"
+        v-show="currentTab === 'champions' && !showStatus"
         :champions="champions"
         :is-loading="snapshot.overviewState.status === 'loading'"
         class="h-full"
@@ -42,16 +42,16 @@
 
       <Transition name="opgg-status" appear>
         <div
-          v-if="!hasData || error || isDataStale || (isLoading && currentTab === 'champion')"
-          :key="isLoading ? 'loading' : 'empty'"
+          v-if="showStatus"
+          :key="pageState.status"
           class="absolute inset-0 z-10 flex items-center justify-center p-4"
           :class="{ 'is-loading': isLoading }"
         >
           <ChampionTabPlaceholder
-            v-if="currentTab === 'champion' && championId"
+            v-if="currentTab === 'champion' && championId && !isError"
             :champion-id="championId"
             :loading="isLoading"
-            :description="isLoading ? t('opgg.view.loading') : error || t('opgg.view.notLoaded')"
+            :description="t(isLoading ? 'opgg.view.loading' : 'opgg.view.notLoaded')"
           >
             <template #actions>
               <NButton v-if="isLoading" size="small" secondary @click="cancel">
@@ -75,18 +75,16 @@
             </template>
             <template v-else>
               <div class="text-sm text-black/65 dark:text-white/65">
-                {{ error || t('opgg.view.notLoaded') }}
+                {{ t(isError ? 'opgg.view.loadFailed' : 'opgg.view.notLoaded') }}
               </div>
               <NButton size="small" secondary @click="refresh">
-                {{ t('opgg.filters.refresh') }}
+                {{ t(isError ? 'opgg.view.retry' : 'opgg.filters.refresh') }}
               </NButton>
             </template>
           </div>
         </div>
       </Transition>
     </div>
-
-    <SessionChampions @champion="openChampion" />
   </div>
 </template>
 
@@ -102,7 +100,6 @@ import OpggTabToolbar from './OpggTabToolbar.vue'
 import { useChampionData } from '@secondary-window/context'
 import type { OpggChampionDataQueryUpdate } from '@shared/types/champion-data/opgg'
 import OpggQueryFilters from './filters/OpggQueryFilters.vue'
-import SessionChampions from './widgets/SessionChampions.vue'
 
 const { state, controller } = useChampionData().opgg
 const { t } = useTranslation()
@@ -130,7 +127,7 @@ const champions = computed(() => snapshot.value.overview)
 
 const isLoading = computed(() => pageState.value.status === 'loading')
 const isDataStale = computed(() => pageState.value.stale)
-const error = computed(() => pageState.value.error)
+const isError = computed(() => pageState.value.status === 'error')
 
 // Keep mounted content stable: tab sorting must not reinsert page DOM.
 const contentPageIds = computed(() => openedPages.value.toSorted((first, second) => first - second))
@@ -142,6 +139,14 @@ const hasData = computed(() => {
 
   return champions.value !== null
 })
+
+const showStatus = computed(
+  () =>
+    !hasData.value ||
+    isError.value ||
+    isDataStale.value ||
+    (isLoading.value && currentTab.value === 'champion')
+)
 
 const run = async (request: () => Promise<unknown>) => {
   try {

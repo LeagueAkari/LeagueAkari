@@ -1,5 +1,5 @@
 <template>
-  <SettingsSection v-if="augments.length" class="@container">
+  <SettingsSection v-if="augments.length" section-id="augments" class="@container">
     <template #header>
       <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
         <span class="settings-section-title row-start-2 whitespace-nowrap">
@@ -11,17 +11,13 @@
           class="col-start-2 row-start-1 max-w-full justify-self-end"
         >
           <NFlex :size="12" class="justify-end">
-            <NRadio v-for="group of augments" :key="group.rarity" :value="group.rarity">
-              <span
-                :class="{
-                  'augment-rarity-silver': group.rarity === 'kSilver',
-                  'augment-rarity-gold': group.rarity === 'kGold',
-                  'augment-rarity-prismatic': group.rarity === 'kPrismatic'
-                }"
-              >
-                {{ group.rarityName }}
-              </span>
-            </NRadio>
+            <AugmentRarityRadio
+              v-for="group of augments"
+              :key="group.rarity"
+              :rarity="group.rarity"
+            >
+              {{ group.rarityName }}
+            </AugmentRarityRadio>
           </NFlex>
         </NRadioGroup>
 
@@ -65,7 +61,7 @@
             >
               {{ TIER_NAME[a.tier] }}
             </div>
-            <AugmentLabel :augment-id="a.augmentId" />
+            <AugmentLabel :augment-id="a.augmentId" :rarity="a.rarity" />
           </div>
 
           <template v-if="showAdvancedStats" #metrics>
@@ -98,11 +94,12 @@
 <script setup lang="tsx">
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import AugmentLabel from '@secondary-window/components/champion-statistics/AugmentLabel.vue'
+import AugmentRarityRadio from '@secondary-window/components/champion-statistics/AugmentRarityRadio.vue'
 import RecommendationRow from '@secondary-window/components/champion-statistics/RecommendationRow.vue'
 import type { OpggKiwiAugmentRarity } from '@shared/types/champion-data/opgg'
 import { ArrowSort16Filled } from '@vicons/fluent'
 import { useTranslation } from 'i18next-vue'
-import { NCheckbox, NFlex, NIcon, NRadio, NRadioGroup, NSelect, SelectOption } from 'naive-ui'
+import { NCheckbox, NFlex, NIcon, NRadioGroup, NSelect, SelectOption } from 'naive-ui'
 import { computed, ref, watch, watchEffect } from 'vue'
 
 import { useOpggPage } from '../context'
@@ -211,7 +208,3 @@ watchEffect(() => {
   }
 })
 </script>
-
-<style scoped>
-@import '../augment-rarity.css';
-</style>

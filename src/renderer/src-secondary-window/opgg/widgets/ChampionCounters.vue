@@ -1,6 +1,7 @@
 <template>
   <SettingsSection
     v-if="matchups.advantage.length || matchups.disadvantage.length"
+    section-id="matchups"
     :title="t('opgg.champion.matchups')"
   >
     <template #headerSuffix>

@@ -1,3 +1,4 @@
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource/context'
 import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
 import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
@@ -32,13 +33,14 @@ export function createOpggSource(
       settings: store.settings,
       leagueClient: useLeagueClientStore(),
       extraAssets: useExtraAssetsStore(),
+      resources: useAkariResourceProvider(),
       client,
 
       get canRequest() {
         return store.sourceStates.opgg.canRequest
       }
     },
-    new OpggChampionDataLoader(api),
+    new OpggChampionDataLoader(api, context.logger),
     commands
   )
 

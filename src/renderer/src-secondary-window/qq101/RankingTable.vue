@@ -2,6 +2,7 @@
   <div ref="viewport" class="flex min-h-0 min-w-0 flex-1 flex-col">
     <NDataTable
       class="ranking-table min-h-0 flex-1"
+      :class="{ 'pair-ranking-table': board === 'synergies' }"
       :columns="columns"
       :data="filteredRows"
       :loading="loading"
@@ -55,12 +56,14 @@ const {
   mode,
   board,
   loading = false,
+  mayhemChampions,
   classicLanes = []
 } = defineProps<{
   rows: RankingRow[]
   mode: string
   board: string
   loading?: boolean
+  mayhemChampions?: Qq101AkariData<'mayhem'>['champions']
   classicLanes?: Qq101AkariData<'lanes'>['champions']
 }>()
 
@@ -75,6 +78,10 @@ const { getWinRateColor } = useWinRateTheme()
 const { width } = useElementSize(useTemplateRef('viewport'))
 const compact = computed(() => width.value < 640)
 const expanded = computed(() => width.value >= 780)
+const mayhemChampionById = computed(
+  () => new Map(mayhemChampions?.map((hero) => [hero.championId, hero]))
+)
+
 const {
   inputValue,
   committedValue,
@@ -148,7 +155,7 @@ const rowProps: DataTableCreateRowProps<RankingRow> = (row) =>
           }
         }
       }
-    : {}
+    : { class: 'readonly-row' }
 
 const renderName = (row: RankingRow) => {
   if (row.kind === 'augment') {
@@ -230,38 +237,15 @@ const renderName = (row: RankingRow) => {
 
   if (row.kind === 'pair') {
     return (
-      <div class="flex min-w-0 items-center gap-2 overflow-hidden">
-        {row.ids.map((id, index) => (
-          <div key={id} class="flex min-w-0 items-center gap-2">
-            {index > 0 ? (
-              <span aria-hidden="true" class="shrink-0 text-black/35 dark:text-white/35">
-                ×
-              </span>
-            ) : null}
-            <NPopover trigger="hover" delay={600} showArrow={false}>
-              {{
-                trigger: () => (
-                  <ChampionLink
-                    championId={id}
-                    disabled={loading}
-                    onSelect={() => emit('champion', id, row.position)}
-                  />
-                ),
-
-                default: () => (
-                  <div class="flex max-w-64 flex-col gap-2 text-xs">
-                    <span class="font-semibold">{resources.champions.name(id)}</span>
-                    <span>
-                      {t('qq101.columns.winRate')} · {percent(row.winRate)}
-                    </span>
-                    <span>
-                      {t('qq101.columns.pickRate')} · {percent(row.pickRate)}
-                    </span>
-                  </div>
-                )
-              }}
-            </NPopover>
-          </div>
+      <div class="grid auto-rows-6 items-center gap-1">
+        {row.ids.map((id) => (
+          <ChampionLink
+            key={id}
+            championId={id}
+            class="max-w-full justify-self-start"
+            disabled={loading}
+            onSelect={() => emit('champion', id)}
+          />
         ))}
       </div>
     )
@@ -292,6 +276,7 @@ const renderName = (row: RankingRow) => {
 
         {mode === 'classic' ? (
           <PositionLabels
+            iconsOnly
             positions={(
               classicLanes.find((hero) => hero.classicChampionId === id)?.positions ?? []
             ).map(positionLabel)}
@@ -303,9 +288,12 @@ const renderName = (row: RankingRow) => {
 }
 
 const columns = computed<DataTableColumns<RankingRow>>(() => {
+  const isPairBoard = board === 'synergies'
+
   const result: DataTableColumns<RankingRow> = [
     {
       ...rankColumnPresentation,
+      width: board === 'synergies' ? 50 : rankColumnPresentation.width,
       render: (row, index) =>
         row.kind === 'augment'
           ? ((useWinRank.value ? row.winRank : row.rank) ?? '—')
@@ -318,7 +306,7 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
         `qq101.columns.${board === 'augments' ? 'augment' : board === 'synergies' ? 'pair' : 'champion'}`
       ),
       key: 'name',
-      minWidth: board === 'synergies' ? 280 : compact.value ? 142 : 170,
+      minWidth: isPairBoard ? 128 : compact.value ? 142 : 170,
       filter: true,
       filterMultiple: false,
       filterOptionValue: committedValue.value || null,
@@ -378,15 +366,36 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     })
   }
 
+  if (isPairBoard) {
+    for (const metric of ['winRate', 'pickRate'] as const) {
+      result.push({
+        title: t(`qq101.columns.${metric}`),
+        key: `champion.${metric}`,
+        width: compact.value ? 60 : 84,
+        align: 'center',
+
+        render: (row) => (
+          <div class="grid auto-rows-6 items-center gap-1 text-black/65 tabular-nums dark:text-white/65">
+            {row.ids.map((id) => (
+              <span key={id}>{percent(mayhemChampionById.value.get(id)?.[metric])}</span>
+            ))}
+          </div>
+        )
+      })
+    }
+  }
+
   for (const metric of [
     'winRate',
     'pickRate',
     ...(hasBan.value && !compact.value ? (['banRate'] as const) : [])
   ] as const) {
     result.push({
-      title: t(`qq101.columns.${metric}`),
+      title: isPairBoard
+        ? t(metric === 'winRate' ? 'qq101.columns.duoWinRate' : 'qq101.columns.duoPickRate')
+        : t(`qq101.columns.${metric}`),
       key: metric,
-      width: compact.value ? 82 : 96,
+      width: isPairBoard ? 106 : compact.value ? 82 : 96,
       align: 'center',
       sorter: (a, b) => (a[metric] ?? -Infinity) - (b[metric] ?? -Infinity),
 
@@ -398,7 +407,7 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     })
   }
 
-  if (board !== 'synergies' && expanded.value) {
+  if (board === 'champions' && expanded.value) {
     result.push({
       title: t('qq101.columns.change'),
       key: 'change',
@@ -421,5 +430,25 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
 @reference '@renderer-shared/assets/css/tailwind.css';
 .ranking-table :deep(.n-data-table-th) {
   white-space: nowrap;
+}
+
+.pair-ranking-table :deep(.n-data-table-th) {
+  @apply px-1 text-xs;
+}
+
+.pair-ranking-table :deep(.n-data-table-td) {
+  @apply px-1 py-1.5;
+}
+
+.ranking-table :deep(.readonly-row) {
+  --n-merged-td-color-hover: transparent;
+}
+
+.ranking-table :deep(.readonly-row > td) {
+  --n-merged-td-color-hover: var(--n-merged-td-color);
+}
+
+.ranking-table :deep(.readonly-row > .n-data-table-td--sorting) {
+  --n-merged-td-color-hover: var(--n-merged-td-color-sorting);
 }
 </style>

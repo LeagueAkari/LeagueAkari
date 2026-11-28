@@ -48,6 +48,8 @@ qq101:
     tier: Tier
     winRate: Win rate
     pickRate: Pick rate
+    duoWinRate: Duo win rate
+    duoPickRate: Duo pick rate
     banRate: Ban rate
     change: Rank change
   search: Search names
@@ -81,12 +83,10 @@ qq101:
   details:
     loadingSection: 'Loading…'
     loadingHero: 'Loading champion data'
-    positionsFailed: 'Could not load champion positions'
     noPositions: 'No position data for this champion at the selected patch and tier'
     tryPatch: 'View {{patch}}'
-    navigation: 'On this page'
     back: 'Back to rankings'
-    sectionFailed: 'This section failed; other data remains available'
+    sectionFailed: 'Failed to load'
     waitingPosition: 'Waiting for a valid lane; check or retry Positions'
     heroStatsNote: 'These are champion-specific recommendations. Ratings and pick rates differ from global augment win rates.'
     recommendations: 'Mayhem champion guide'
@@ -105,9 +105,6 @@ qq101:
     starting: 'Starting items'
     boots: 'Boots'
     core: 'Core items'
-    fourth: 'Fourth item'
-    fifth: 'Fifth item'
-    sixth: 'Sixth item'
     items: 'Items'
     builds: 'Full builds'
     favorable: 'Favorable matchups'

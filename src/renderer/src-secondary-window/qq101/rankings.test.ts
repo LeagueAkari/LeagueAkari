@@ -22,7 +22,7 @@ function response(payload: object) {
 }
 const resources = {
   champions: { roles: (id: number) => (id <= 10 ? ['mage'] : ['tank']) },
-  augments: { display: () => null }
+  augments: { rarities: new Map() }
 } as unknown as AkariResourceProviderValue
 
 describe('QQ101 rankings projection', () => {

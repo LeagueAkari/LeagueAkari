@@ -1,5 +1,9 @@
 <template>
-  <SettingsSection v-if="balanceItems.length" :title="t('opgg.champion.balance.title')">
+  <SettingsSection
+    v-if="balanceItems.length"
+    section-id="balance"
+    :title="t('opgg.champion.balance.title')"
+  >
     <div class="p-3">
       <div class="grid grid-cols-4 gap-y-2">
         <div

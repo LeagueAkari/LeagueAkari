@@ -4,8 +4,9 @@ import { formatError } from '@shared/utils/errors'
 import { isAbortError } from '@shared/utils/queue-keeper'
 import isEqual from 'lodash/isEqual'
 
+import { CHAMPION_DATA_RENDERER_NAMESPACE } from '../context'
 import type { Qq101ChampionDataLoader } from './data-loader'
-import { Qq101DetailsController } from './details-controller'
+import { Qq101DetailsController, loadingDetailView } from './details-controller'
 import type {
   Qq101CurrentGameQuery,
   Qq101DetailSectionKey,
@@ -91,7 +92,9 @@ export class Qq101PagesController {
     const request = new AbortController()
     this._modeChanges.set(page.id, request)
 
-    this._replace({ ...page, view: null, modeChange: { status: 'loading' } })
+    const pendingView = page.query ? loadingDetailView(page.championId, page.query) : null
+
+    this._replace({ ...page, view: pendingView, modeChange: { status: 'loading' } })
 
     try {
       const requestedQuery = page.currentGame.requestedQuery
@@ -113,16 +116,9 @@ export class Qq101PagesController {
         query = requestedQuery
       }
 
-      if (request.signal.aborted) {
-        return
-      }
+      this._replace({ ...page, query, view: pendingView, modeChange: { status: 'idle' } })
 
-      this._replace({ ...page, query, view: null, modeChange: { status: 'idle' } })
-
-      await this._createDetails(page.id).select(
-        page.championId,
-        query.mode === 'ranked' ? (query.position ?? undefined) : undefined
-      )
+      await this._createDetails(page.id).select(page.championId)
     } catch (error) {
       if (request.signal.aborted || isAbortError(error)) {
         return
@@ -130,7 +126,14 @@ export class Qq101PagesController {
 
       const current = this.currentGamePage
       if (current?.id === page.id) {
-        this._replace({ ...current, modeChange: { status: 'error', message: formatError(error) } })
+        const message = formatError(error)
+        this._context.logger.warn(
+          CHAMPION_DATA_RENDERER_NAMESPACE,
+          `QQ101 current game page failed for champion ${page.championId}`,
+          page.currentGame.requestedQuery,
+          message
+        )
+        this._replace({ ...current, view: null, modeChange: { status: 'error', message } })
       }
     }
   }
@@ -201,10 +204,7 @@ export class Qq101PagesController {
     this.activate(id)
 
     const controller = this._createDetails(id)
-    await controller.select(
-      championId,
-      query.mode === 'ranked' ? (query.position ?? undefined) : undefined
-    )
+    await controller.select(championId)
   }
 
   private _createDetails(id: string) {
@@ -215,24 +215,19 @@ export class Qq101PagesController {
   }
 
   async updateHero(id: string, query: Qq101HeroQuery) {
-    if (this._state.pages.items.some((p) => p.id === id && p.currentGame)) {
-      return
-    }
-
-    return this._updateHero(id, query)
-  }
-
-  private async _updateHero(id: string, query: Qq101HeroQuery) {
     const page = this._state.pages.items.find((p) => p.id === id)
-    if (!page) {
+    if (!page || page.currentGame) {
       return
     }
 
     this._modeChanges.get(id)?.abort()
+    const position =
+      page.query && sameHeroQuery(page.query, query) && page.view?.mode === 'ranked'
+        ? page.view.position
+        : undefined
+
     this._replace({ ...page, query, modeChange: { status: 'idle' } })
-    await this._details
-      .get(id)
-      ?.select(page.championId, query.mode === 'ranked' ? (query.position ?? undefined) : undefined)
+    await this._details.get(id)?.select(page.championId, position ?? undefined)
   }
 
   async changeHeroMode(id: string, mode: 'ranked' | 'aram_mayhem') {
@@ -242,8 +237,13 @@ export class Qq101PagesController {
     }
 
     if (mode === 'aram_mayhem') {
-      await this.updateHero(id, { mode })
-      return
+      return this.updateHero(id, { mode })
+    }
+
+    const rankedQuery = { mode, tier: 255, position: null } as const
+    const cachedPatch = this._state.patches[0]
+    if (cachedPatch) {
+      return this.updateHero(id, { ...rankedQuery, patch: cachedPatch })
     }
 
     this._modeChanges.get(id)?.abort()
@@ -253,9 +253,7 @@ export class Qq101PagesController {
     this._replace({ ...page, modeChange: { status: 'loading' } })
 
     try {
-      const patches = this._state.patches.length
-        ? this._state.patches
-        : (await this._loader.loadPatches(controller.signal)).map((p) => p.name)
+      const patches = await this._loader.loadPatches(controller.signal)
       if (controller.signal.aborted) {
         return
       }
@@ -264,16 +262,19 @@ export class Qq101PagesController {
         throw new Error('QQ101 patch list is empty')
       }
 
-      this._state.patches = patches
-      await this.updateHero(id, { mode, patch: patches[0], tier: 255, position: null })
+      this._state.patches = patches.map((p) => p.name)
+      this._modeChanges.delete(id)
+
+      return this.updateHero(id, { ...rankedQuery, patch: patches[0].name })
     } catch (error) {
       if (controller.signal.aborted || isAbortError(error)) {
         return
       }
 
-      const current = this._state.pages.items.find((p) => p.id === id)
       const message = formatError(error)
       this._context.logger.warn('QQ101 hero mode change failed', message)
+
+      const current = this._state.pages.items.find((p) => p.id === id)
       if (current) {
         this._replace({ ...current, modeChange: { status: 'error', message } })
       }

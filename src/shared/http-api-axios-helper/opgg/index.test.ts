@@ -75,6 +75,12 @@ const capturedRequests: {
     query: { hl: 'zh_CN' }
   },
   {
+    name: 'augment catalog',
+    request: (api, signal) => api.getMetaAugments({ signal }),
+    path: '/api/meta/augments',
+    query: {}
+  },
+  {
     name: 'Mayhem augment metadata',
     request: (api, signal) => api.getMetaAramAugments({ locale: 'zh_CN', signal }),
     path: '/api/meta/aram-augments',

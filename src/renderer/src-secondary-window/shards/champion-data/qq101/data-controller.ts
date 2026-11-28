@@ -15,7 +15,6 @@ import { Qq101PagesController } from './pages-controller'
 export class Qq101ChampionDataController {
   readonly pages: Qq101PagesController
 
-  private _generation = 0
   private _abortController: AbortController | null = null
   private _pairRequest: AbortController | null = null
 
@@ -105,9 +104,9 @@ export class Qq101ChampionDataController {
 
     try {
       const data = await this._loader.loadPairs(query, request.signal)
-      request.signal.throwIfAborted()
-
-      this._state.pairs = { status: 'ready', data }
+      if (!request.signal.aborted) {
+        this._state.pairs = { status: 'ready', data }
+      }
     } catch (error) {
       if (request.signal.aborted) {
         return
@@ -138,7 +137,6 @@ export class Qq101ChampionDataController {
     this._pairRequest?.abort()
     this._state.pairs = { status: 'idle' }
 
-    this._generation += 1
     this._abortController?.abort()
     this._abortController = null
 
@@ -150,11 +148,10 @@ export class Qq101ChampionDataController {
       return false
     }
 
-    const generation = ++this._generation
     this._abortController?.abort()
 
-    const abortController = new AbortController()
-    this._abortController = abortController
+    this._abortController = new AbortController()
+    const { signal } = this._abortController
 
     this._state.isLoading = true
     this._state.error = null
@@ -174,38 +171,32 @@ export class Qq101ChampionDataController {
     }
 
     try {
-      const { query, patches } = await this._loader.resolveQuery(
-        preferences,
-        abortController.signal
-      )
-
-      abortController.signal.throwIfAborted()
+      const { query, patches } = await this._loader.resolveQuery(preferences, signal)
+      if (signal.aborted) {
+        return false
+      }
 
       this._state.requestedPreferences = query
       if (query.mode === 'ranked') {
         this._state.patches = patches
       }
 
-      const overview = await this._loader.loadOverview(query, abortController.signal)
+      const overview = await this._loader.loadOverview(query, signal)
 
-      abortController.signal.throwIfAborted()
-
-      if (generation !== this._generation || !this._enabled) {
+      if (signal.aborted) {
         return false
       }
 
       // Keep writes ordered too: a superseded IPC call may still be saving to storage.
       const write = this._preferencesWrite.then(async () => {
-        if (generation !== this._generation || !this._enabled) {
-          return
+        if (!signal.aborted) {
+          await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', query)
         }
-
-        await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', query)
       })
       this._preferencesWrite = write.catch(() => {})
       await write
 
-      if (generation !== this._generation || !this._enabled) {
+      if (signal.aborted) {
         return false
       }
 
@@ -225,15 +216,15 @@ export class Qq101ChampionDataController {
         }
 
         try {
-          const data = await this._loader.loadClassicLanes(abortController.signal)
+          const data = await this._loader.loadClassicLanes(signal)
 
-          if (generation === this._generation && this._enabled) {
+          if (!signal.aborted) {
             this._state.classicLanes = data.champions.length
               ? { status: 'ready', data }
               : { status: 'empty' }
           }
         } catch (error) {
-          if (generation === this._generation && !isAbortError(error)) {
+          if (!signal.aborted && !isAbortError(error)) {
             const message = formatError(error)
             this._state.classicLanes = { status: 'error', message }
 
@@ -243,10 +234,9 @@ export class Qq101ChampionDataController {
       }
 
       await pairs
-      abortController.signal.throwIfAborted()
-      return generation === this._generation
+      return !signal.aborted
     } catch (error) {
-      if (generation !== this._generation || isAbortError(error)) {
+      if (signal.aborted || isAbortError(error)) {
         return false
       }
 
@@ -257,7 +247,7 @@ export class Qq101ChampionDataController {
 
       return false
     } finally {
-      if (generation === this._generation) {
+      if (!signal.aborted) {
         this._abortController = null
         this._state.isLoading = false
       }

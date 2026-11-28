@@ -152,7 +152,6 @@ export interface OpggMayhemDetails extends OpggDetailsBase {
 export type OpggChampionDataDetails = OpggStandardDetails | OpggArenaDetails | OpggMayhemDetails
 
 export interface OpggChampionDataSnapshot {
-  generation: number
   activePage: number | null
   openedPages: number[]
   pages: Record<number, OpggChampionPage>

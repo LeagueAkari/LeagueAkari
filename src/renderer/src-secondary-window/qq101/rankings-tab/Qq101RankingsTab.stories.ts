@@ -1,4 +1,7 @@
-import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
+import {
+  provideAkariResourceProvider,
+  useAkariResourceProvider
+} from '@renderer-shared/providers/akari-resource'
 import type { Qq101ChampionDataOverview } from '@secondary-window/shards/champion-data/qq101/types'
 import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
@@ -20,6 +23,19 @@ const base = heroes.map((championId, index) => ({
   damageShare: 0.2,
   damageTakenShare: 0.2
 }))
+
+const classicChampions = base.map((row, index) => ({
+  ...row,
+  classicChampionId: row.championId + 60000,
+  position: 'ALL' as const,
+  strengthTier: `T${index % 5}`,
+  banRate: 0.02,
+  counterChampionIds: []
+}))
+const classicBaseIds = new Map(
+  classicChampions.map((row) => [row.classicChampionId, row.championId])
+)
+
 const overviews: Record<Qq101ChampionDataPreferences['mode'], Qq101ChampionDataOverview> = {
   ranked: {
     mode: 'ranked',
@@ -42,14 +58,7 @@ const overviews: Record<Qq101ChampionDataPreferences['mode'], Qq101ChampionDataO
     mode: 'classic',
     data: {
       date: '20260926',
-      champions: base.map((row, index) => ({
-        ...row,
-        classicChampionId: row.championId + 60000,
-        position: 'ALL',
-        strengthTier: `T${index % 5}`,
-        banRate: 0.02,
-        counterChampionIds: []
-      }))
+      champions: classicChampions
     }
   },
   aram: { mode: 'aram', data: { date: '20260926', champions: base } },
@@ -104,6 +113,16 @@ const meta = {
     setup() {
       const preferences = ref({ ...args.preferences })
       const resources = useAkariResourceProvider()
+
+      provideAkariResourceProvider({
+        ...resources,
+        champions: {
+          ...resources.champions,
+          name: (id) => resources.champions.name(classicBaseIds.get(id) ?? id),
+          icon: (id) => resources.champions.icon(classicBaseIds.get(id) ?? id)
+        }
+      })
+
       const pairQuery = ref<Qq101PairQuery>({ ...args.pairQuery })
       const pairs = computed(() => {
         const { championId, firstRole, secondRole } = pairQuery.value

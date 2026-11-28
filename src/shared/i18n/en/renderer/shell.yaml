@@ -219,6 +219,12 @@ backgroundTasks:
   emptyPlaceholder: No background tasks
 
 secondaryWindow:
+  sectionNavigation: On this page
+  itemProgression:
+    kind: Build statistics type
+    single: Items
+    singleStage: Item {{order}}
+    combinedStage: '{{order}} items'
   settings: Settings
   close: Close
   minimize: Minimize

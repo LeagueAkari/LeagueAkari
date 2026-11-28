@@ -195,22 +195,31 @@ export interface OpggMetaStatModsResponse {
   meta: OpggMetadataMeta
 }
 
-export interface OpggMetaAramAugment {
+/** /meta/augments and /meta/aram-augments, verified 2026-11-27. */
+export interface OpggMetaAugment {
   id: number
   name: string
   key: string
   largeIcon: string
   smallIcon: string
-  rarity: number
+  rarity: 1 | 4 | 8
   desc: string
   tooltip: string
+}
+
+export type OpggMetaAramAugment = OpggMetaAugment
+
+export interface OpggMetaAugmentsResponse {
+  data: OpggMetaAugment[]
+  meta: OpggMetadataMeta
 }
 
 export interface OpggMetaAramAugmentsResponse {
   data: OpggMetaAramAugment[]
   meta: OpggMetadataMeta & {
     source_version: string
-    augment_modifiers: { status: string; definitions: null }
+    augment_modifiers:
+      { status: 'missing'; definitions: null } | { status: 'available'; definitions: unknown[] }
   }
 }
 

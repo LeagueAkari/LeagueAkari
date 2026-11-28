@@ -8,24 +8,24 @@ opgg:
     retryApply: 'Retry application'
     status:
       disabled: 'Automatic runes are disabled'
-      waitingChampion: 'Waiting for a champion'
-      waitingLock: 'Waiting for champion lock-in'
+      waiting-champion: 'Waiting for a champion'
+      waiting-lock: 'Waiting for champion lock-in'
       loading: 'Loading recommendations'
       idle: 'Refresh to load recommendations'
-      missingPosition: 'Lane is unavailable; automatic runes are skipped'
-      unsupportedMode: 'This mode does not support automatic runes'
-      sourceUnavailable: 'The default source is unavailable; automatic runes are skipped'
+      missing-position: 'Lane is unavailable; automatic runes are skipped'
+      unsupported-mode: 'This mode does not support automatic runes'
+      source-unavailable: 'The default source is unavailable; automatic runes are skipped'
       preset: 'A saved rune preset takes priority; online runes will not be applied'
       paused: 'Window hidden; automatic application paused'
       disconnected: 'Client disconnected; automatic application paused'
-      inGame: 'Game started; recommendations are for viewing only'
+      in-game: 'Game started; recommendations are for viewing only'
       applied: 'Recommended runes applied'
       manual: 'Runes applied manually; automatic overwrite stopped for this selection'
       applying: 'Applying runes'
-      loadError: 'Recommendations failed to load; refresh to retry'
-      applyError: 'Rune application failed'
+      load-error: 'Recommendations failed to load; refresh to retry'
+      apply-error: 'Rune application failed'
       empty: 'No usable rune recommendation in this version'
-      otherSource: 'Automatic application uses the default source; this source is for browsing'
+      other-source: 'Automatic application uses the default source; this source is for browsing'
   tabs:
     label: OP.GG pages
     close: Close tab
@@ -164,6 +164,8 @@ opgg:
   view:
     loading: Loading data…
     notLoaded: No data loaded yet
+    loadFailed: Failed to load
+    retry: Retry
     replace: Provide
     create: Create
     noVersionFound: No version found
@@ -208,15 +210,9 @@ opgg:
     setRunesFailedMessage: 'Failed to set rune builds: {{reason}}'
     spellsSet: '[$t(common:appName)] Summoner spells set: {{spell1}} | {{spell2}}'
     runesSet: '[$t(common:appName)] {{action}} rune build: {{name}}'
-    sessionChampions:
-      title: Session Champions
   itemProgression:
     title: Build order
-    kind: Build statistics type
-    single: Items
     combined: Builds
-    singleStage: Item {{order}}
-    combinedStage: '{{order}} items'
     build: Build
     help: About build statistics
     description: Items are grouped by purchase order. Builds show the full sequence from the first item.

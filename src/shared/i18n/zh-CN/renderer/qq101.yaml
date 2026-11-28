@@ -47,6 +47,8 @@ qq101:
     tier: 梯队
     winRate: 胜率
     pickRate: 登场率
+    duoWinRate: 组合胜率
+    duoPickRate: 组合登场率
     banRate: 禁用率
     change: 排名变化
   search: 搜索名称
@@ -79,12 +81,10 @@ qq101:
   details:
     loadingSection: '正在加载…'
     loadingHero: '正在加载英雄数据'
-    positionsFailed: '英雄分路数据加载失败'
     noPositions: '当前版本和段位下，暂无该英雄的分路数据'
     tryPatch: '查看 {{patch}}'
-    navigation: '章节导航'
     back: '返回榜单'
-    sectionFailed: '此分区加载失败，其他数据仍可查看'
+    sectionFailed: '加载失败'
     waitingPosition: '等待有效分路；请检查分路分区或重试'
     heroStatsNote: '此处为英雄专属推荐；强化评级、选取率与全局强化胜率含义不同。'
     recommendations: '海克斯英雄攻略'
@@ -92,7 +92,7 @@ qq101:
     runes: '符文方案'
     summonerSpells: '召唤师技能'
     skillOrder: '技能加点'
-    build: '装备构筑'
+    build: '出装'
     matchups: '对线数据'
     synergies: '最佳搭档'
     trend: '历史强度趋势'
@@ -103,9 +103,6 @@ qq101:
     starting: '出门装'
     boots: '鞋子'
     core: '核心装'
-    fourth: '第四件装备'
-    fifth: '第五件装备'
-    sixth: '第六件装备'
     items: '装备'
     builds: '完整出装方案'
     favorable: '优势对线'

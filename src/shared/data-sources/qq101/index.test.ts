@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { Qq101DataSource } from '.'
 
 describe('QQ101 source layers', () => {
-  it('shares four request slots across independent consumers and sends pair filters verbatim', async () => {
+  it('shares four request slots, drops cancelled queued queries and sends pair filters verbatim', async () => {
+    const pending = Promise.withResolvers<void>()
     let active = 0
     let maximum = 0
     const requests: unknown[] = []
@@ -13,7 +14,7 @@ describe('QQ101 source layers', () => {
       adapter: async (config) => {
         requests.push(config.params)
         maximum = Math.max(maximum, ++active)
-        await new Promise((resolve) => setTimeout(resolve, 2))
+        await pending.promise
         active--
 
         return {
@@ -34,12 +35,24 @@ describe('QQ101 source layers', () => {
       }
     })
     const source = new Qq101DataSource(new Qq101HttpApiAxiosHelper(http))
-    const results = await Promise.all(
-      Array.from({ length: 12 }, () =>
-        source.getMayhemPairSynergies({ championId: 103, firstRole: 'mage', secondRole: 'tank' })
-      )
+    const query = { championId: 103, firstRole: 'mage', secondRole: 'tank' } as const
+    const batch = Promise.all(
+      Array.from({ length: 12 }, () => source.getMayhemPairSynergies(query))
     )
+
+    const controller = new AbortController()
+    const cancelled = source.getMayhemPairSynergies(
+      { ...query, championId: 120 },
+      { signal: controller.signal }
+    )
+    controller.abort()
+    await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
+
+    pending.resolve()
+    const results = await batch
+
     expect(maximum).toBe(4)
+    expect(requests).toHaveLength(12)
     expect(requests[0]).toEqual({ championid: 103, role1: 'mage', role2: 'tank' })
     expect(results[0].synergies[0]).toMatchObject({ rank: 430, winRate: 0.59 })
   })

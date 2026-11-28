@@ -218,6 +218,12 @@ backgroundTasks:
   emptyPlaceholder: 无后台任务
 
 secondaryWindow:
+  sectionNavigation: 章节导航
+  itemProgression:
+    kind: 出装统计类型
+    single: 单件装备
+    singleStage: 第 {{order}} 件
+    combinedStage: '{{order}} 件套'
   settings: 设置
   close: 关闭
   minimize: 最小化

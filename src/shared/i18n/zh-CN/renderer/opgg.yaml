@@ -9,23 +9,23 @@ opgg:
     status:
       idle: '刷新以加载推荐'
       disabled: '自动符文未启用'
-      waitingChampion: '等待选择英雄'
-      waitingLock: '等待锁定英雄'
+      waiting-champion: '等待选择英雄'
+      waiting-lock: '等待锁定英雄'
       loading: '正在加载推荐'
-      missingPosition: '缺少分路信息，无法自动配置'
-      unsupportedMode: '此模式不支持自动配置符文'
-      sourceUnavailable: '默认数据源不可用，本次不自动应用'
+      missing-position: '缺少分路信息，无法自动配置'
+      unsupported-mode: '此模式不支持自动配置符文'
+      source-unavailable: '默认数据源不可用，本次不自动应用'
       preset: '已配置自动符文，本次不应用在线推荐'
       paused: '窗口已隐藏，自动应用已暂停'
       disconnected: '客户端已断开，自动应用已暂停'
-      inGame: '游戏已开始，仅展示推荐'
+      in-game: '游戏已开始，仅展示推荐'
       applied: '已应用推荐符文'
       manual: '已手动应用符文，本轮不再自动覆盖'
       applying: '正在应用符文'
-      loadError: '推荐加载失败，请刷新重试'
-      applyError: '符文应用失败'
+      load-error: '推荐加载失败，请刷新重试'
+      apply-error: '符文应用失败'
       empty: '此版本暂无可用符文推荐'
-      otherSource: '自动应用使用默认数据源，此来源仅供浏览'
+      other-source: '自动应用使用默认数据源，此来源仅供浏览'
   tabs:
     label: OP.GG 页面
     close: 关闭标签页
@@ -164,6 +164,8 @@ opgg:
   view:
     loading: 正在加载数据…
     notLoaded: 暂未加载到数据
+    loadFailed: 加载失败
+    retry: 重试
     replace: 提供
     create: 创建
     noVersionFound: 未找到版本
@@ -208,15 +210,9 @@ opgg:
     setRunesFailedMessage: 设置符文配法失败：{{reason}}
     spellsSet: '[$t(common:appName)] 已设置召唤师技能: {{spell1}} | {{spell2}}'
     runesSet: '[$t(common:appName)] 已{{action}}符文配法: {{name}}'
-    sessionChampions:
-      title: 本局英雄
   itemProgression:
     title: 按顺序出装
-    kind: 出装统计类型
-    single: 单件装备
     combined: 装备组合
-    singleStage: 第 {{order}} 件
-    combinedStage: '{{order}} 件套'
     build: 出装
     help: 出装统计说明
     description: 单件按购买顺序统计；组合展示从第一件开始的完整出装顺序。

@@ -16,7 +16,6 @@ import type {
 } from '@shared/types/champion-data/opgg'
 import type {
   OpggAramChampionDetails,
-  OpggAramMayhemChampionAugmentsResponse,
   OpggArenaChampionOverview,
   OpggChampionCounter,
   OpggItemBuild,
@@ -251,16 +250,19 @@ function arenaRecommendations<
 }
 
 function kiwiGroups(
-  response: OpggAramMayhemChampionAugmentsResponse,
+  champion: Extract<OpggLoadedChampion, { mode: 'aram_mayhem' }>,
   resources: OpggProjectionResources
 ): OpggMayhemDetails['kiwiAugmentGroups'] {
-  const items: OpggChampionDataKiwiAugment[] = response.data.map((item) => {
+  const rarities = { 1: 'kSilver', 4: 'kGold', 8: 'kPrismatic' } as const
+  const items: OpggChampionDataKiwiAugment[] = champion.response.data.map((item) => {
+    const rarity = champion.augmentRarities?.get(item.id)
+
     return {
       augmentId: item.id,
       tier: item.tier,
       performance: item.performance,
       popular: item.popular,
-      rarity: resources.augmentRarity(item.id),
+      rarity: rarity === undefined ? resources.augmentRarity(item.id) : rarities[rarity],
       sortRanks: { default: 0, performance: 0, popular: 0 }
     }
   })
@@ -515,7 +517,7 @@ export function projectDetails(
     }
 
     case 'aram_mayhem':
-      result.kiwiAugmentGroups = kiwiGroups(champion.response, resources)
+      result.kiwiAugmentGroups = kiwiGroups(champion, resources)
       break
   }
 

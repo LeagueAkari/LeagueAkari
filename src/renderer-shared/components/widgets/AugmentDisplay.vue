@@ -33,7 +33,6 @@
       {{ formatRarity(augmentDisplay.rarity) }}
     </div>
 
-    <!-- for gtimg source -->
     <template v-if="augmentDisplay.tooltipHtml">
       <div class="my-2 h-px bg-black/10 dark:bg-white/10" />
       <div class="max-w-[min(400px,calc(100vw_-_48px))]" v-html="augmentDisplay.tooltipHtml" />
@@ -50,15 +49,23 @@
 <script setup lang="ts">
 defineOptions({ inheritAttrs: false })
 
-import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
+import {
+  type AugmentRarity,
+  useAkariResourceProvider
+} from '@renderer-shared/providers/akari-resource'
 import { useTranslation } from 'i18next-vue'
 import { NPopover } from 'naive-ui'
 import { computed } from 'vue'
 
 import LcuImage from '../LcuImage.vue'
 
-const { augmentId, size = 20 } = defineProps<{
+const {
+  augmentId,
+  rarity,
+  size = 20
+} = defineProps<{
   augmentId?: number
+  rarity?: AugmentRarity | null
   size?: number
 }>()
 
@@ -69,7 +76,8 @@ const augmentDisplay = computed(() => {
     return null
   }
 
-  return resources.augments.display(augmentId)
+  const display = resources.augments.display(augmentId)
+  return display && rarity ? { ...display, rarity } : display
 })
 
 const { t } = useTranslation()

@@ -45,7 +45,7 @@ export class OpggChampionDataController {
   }
 
   setup() {
-    const { state, settings, extraAssets, leagueClient } = this._context
+    const { state, settings, extraAssets, resources } = this._context
 
     this._publish(createOpggSnapshot(settings.opggPreferences))
 
@@ -65,11 +65,7 @@ export class OpggChampionDataController {
     )
 
     watch(
-      () => [
-        extraAssets.opgg.aramBalance,
-        extraAssets.gtimg.kiwiAugments,
-        leagueClient.gameData.augments
-      ],
+      [() => extraAssets.opgg.aramBalance, () => resources.augments.rarities],
       () => {
         const snapshot = state.snapshot
         const pages = { ...snapshot.pages }
@@ -363,7 +359,6 @@ export class OpggChampionDataController {
     const snapshot = this._context.state.snapshot
     this._publish({
       ...snapshot,
-      generation: snapshot.generation + 1,
       overview: clear ? null : snapshot.overview,
       overviewState: {
         ...snapshot.overviewState,
@@ -461,7 +456,6 @@ export class OpggChampionDataController {
     }
 
     const revision = ++this._sequence
-    const generation = this._context.state.snapshot.generation
     const currentGame =
       id === null ? undefined : this._context.state.snapshot.pages[id]?.currentGame
     if (currentGame?.unavailableReason) {
@@ -474,9 +468,7 @@ export class OpggChampionDataController {
 
     this._setPage(id, { status: 'loading', error: null, stale: true, revision })
 
-    const current = () =>
-      this._context.state.snapshot.generation === generation &&
-      this._page(id)?.revision === revision
+    const current = () => this._page(id)?.revision === revision
 
     const request = this._queue
       .replace('read', 'page:' + id, async ({ signal }) => {
@@ -485,12 +477,14 @@ export class OpggChampionDataController {
           signal,
           force && (id === null || Boolean(currentGame))
         )
-        signal.throwIfAborted()
+        if (!current()) {
+          return false
+        }
+
         const key = JSON.stringify(resolved.target)
         let overview = this._overviews.get(key)
         if (!overview || (force && (id === null || Boolean(currentGame)))) {
           overview = await this._loader.loadOverview(resolved.target, signal)
-          signal.throwIfAborted()
           if (!current()) {
             return false
           }
@@ -507,7 +501,6 @@ export class OpggChampionDataController {
           id === null
             ? null
             : await this._loader.loadChampion(overview, query.championId!, query.position, signal)
-        signal.throwIfAborted()
         if (!current()) {
           return false
         }
@@ -556,16 +549,11 @@ export class OpggChampionDataController {
   }
 
   private _project(champion: OpggLoadedChampion, position: OpggRankedPosition) {
-    const { leagueClient, extraAssets } = this._context
-    const resources: OpggProjectionResources = {
+    const { resources, extraAssets } = this._context
+    const projection: OpggProjectionResources = {
       aramBalance: extraAssets.opgg.aramBalance ?? [],
       augmentRarity: (id) => {
-        let rarity: string | undefined = leagueClient.gameData.augments[id]?.rarity
-
-        if (!rarity && extraAssets.gtimg.kiwiAugments) {
-          rarity =
-            extraAssets.gtimg.kiwiAugments.find((item) => item.augmentID === id)?.level ?? undefined
-        }
+        const rarity = resources.augments.rarities.get(id)
 
         if (rarity === 'kSilver' || rarity === 'kGold' || rarity === 'kPrismatic') {
           return rarity
@@ -575,7 +563,7 @@ export class OpggChampionDataController {
       }
     }
 
-    return projectDetails(champion, position, resources)
+    return projectDetails(champion, position, projection)
   }
 }
 

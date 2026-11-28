@@ -6,6 +6,7 @@
       champion.kind !== 'aram_mayhem' &&
       champion.summonerSpells.length
     "
+    section-id="summoner-spells"
     :title="t('opgg.champion.spells')"
   >
     <template #headerSuffix>

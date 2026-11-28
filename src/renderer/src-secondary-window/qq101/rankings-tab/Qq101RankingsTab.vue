@@ -26,6 +26,9 @@
         :mode="preferences.mode"
         :board="activeBoard"
         :loading="boardLoading"
+        :mayhem-champions="
+          displayOverview?.mode === 'aram_mayhem' ? displayOverview.data.champions : undefined
+        "
         :classic-lanes="classicLanes.status === 'ready' ? classicLanes.data.champions : []"
         @champion="(id, position) => emit('champion', id, position)"
       />

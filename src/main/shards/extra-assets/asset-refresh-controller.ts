@@ -13,14 +13,13 @@ export class ExtraAssetsRefreshController {
   private _gtimgHeroListTask = new TimeoutTask(this._updateGtimgHeroList.bind(this))
   private _gtimgKiwiAugmentsTask = new TimeoutTask(this._updateGtimgKiwiAugments.bind(this))
 
-  private _gtimgHeroListAbortController: AbortController | null = null
-  private _gtimgKiwiAugmentsAbortController: AbortController | null = null
-  private _disposeHeroListGateWatcher: (() => void) | null = null
+  private _gtimgAbortController: AbortController | null = null
+  private _disposeGtimgGateWatcher: (() => void) | null = null
 
   constructor(private readonly _context: ExtraAssetsMainContext) {}
 
   start() {
-    this._disposeHeroListGateWatcher = this._context.mobxUtils.reaction(
+    this._disposeGtimgGateWatcher = this._context.mobxUtils.reaction(
       () => {
         const gate = this._context.featureGating.getEvaluation(
           EXTRA_ASSETS_GTIMG_FEATURE_GATE,
@@ -29,12 +28,11 @@ export class ExtraAssetsRefreshController {
         return !gate.configured || gate.enabled
       },
       (enabled) => {
-        this._stopGtimgHeroList()
-        this._stopGtimgKiwiAugments()
+        this._stopGtimg()
         this._context.gtimg.setEnabled(enabled)
+
         if (enabled) {
-          this._gtimgHeroListAbortController = new AbortController()
-          this._gtimgKiwiAugmentsAbortController = new AbortController()
+          this._gtimgAbortController = new AbortController()
           void this._updateGtimgHeroList()
           void this._updateGtimgKiwiAugments()
         }
@@ -44,98 +42,73 @@ export class ExtraAssetsRefreshController {
   }
 
   dispose() {
-    this._disposeHeroListGateWatcher?.()
-    this._disposeHeroListGateWatcher = null
+    this._disposeGtimgGateWatcher?.()
+    this._disposeGtimgGateWatcher = null
+
     this._context.gtimg.setEnabled(false)
-    this._stopGtimgHeroList()
-    this._stopGtimgKiwiAugments()
+    this._stopGtimg()
   }
 
-  private _stopGtimgHeroList() {
-    this._gtimgHeroListAbortController?.abort()
-    this._gtimgHeroListAbortController = null
+  private _stopGtimg() {
+    this._gtimgAbortController?.abort()
+    this._gtimgAbortController = null
+
     this._gtimgHeroListTask.cancel()
+    this._gtimgKiwiAugmentsTask.cancel()
+
     this._context.gtimg.setHeroList(null)
     this._context.gtimg.setClassicHeroes(null)
+    this._context.gtimg.setKiwiAugments(null)
+
     for (const kind of ['items', 'perks', 'spells'] as const) {
       this._context.gtimg.setGuideCatalog({ kind, entries: {} })
     }
   }
 
-  private _stopGtimgKiwiAugments() {
-    this._gtimgKiwiAugmentsAbortController?.abort()
-    this._gtimgKiwiAugmentsAbortController = null
-    this._gtimgKiwiAugmentsTask.cancel()
-    this._context.gtimg.setKiwiAugments(null)
-  }
-
   private async _updateGtimgHeroList() {
-    const signal = this._gtimgHeroListAbortController?.signal
-
-    if (!signal || signal.aborted) {
+    const signal = this._gtimgAbortController?.signal
+    if (!signal) {
       return
     }
 
     const { gtimg, gtimgApi, logger } = this._context
 
-    try {
-      logger.info('Gtimg: updating "hero_list"')
-      await Promise.allSettled([
-        ...(['items', 'perks', 'spells'] as const).map(async (kind) => {
-          try {
-            const response = await gtimgApi.getGuideCatalog(kind, signal)
-            const catalog = parseGtimgGuideCatalog(kind, response.data)
-            if (!signal.aborted) {
-              gtimg.setGuideCatalog(catalog)
-            }
-          } catch (error) {
-            if (!signal.aborted) {
-              logger.warn(`Gtimg: failed to update ${kind}`, error)
-            }
-          }
-        }),
-        gtimgApi
-          .getHeroList(signal)
-          .then((heroes) => {
-            if (!signal.aborted) {
-              gtimg.setHeroList(parseGtimgHeroList(heroes))
-            }
-          })
-          .catch((error) => {
-            if (!signal.aborted) {
-              logger.warn('Gtimg: failed to update hero list', error)
-            }
-          }),
-        gtimgApi
-          .getClassicHeroes(signal)
-          .then((heroes) => {
-            if (!signal.aborted) {
-              gtimg.setClassicHeroes(heroes.heroes)
-            }
-          })
-          .catch((error) => {
-            if (!signal.aborted) {
-              logger.warn('Gtimg: failed to update classic hero list', error)
-            }
-          })
-      ])
-    } catch (error) {
-      if (signal.aborted) {
-        return
+    const update = async <T>(label: string, request: Promise<T>, publish: (data: T) => void) => {
+      try {
+        const data = await request
+        if (!signal.aborted) {
+          publish(data)
+        }
+      } catch (error) {
+        if (!signal.aborted) {
+          logger.warn(`Gtimg: failed to update ${label}`, error)
+        }
       }
+    }
 
-      logger.warn(`Gtimg: failed to update hero list, will retry`, error)
-    } finally {
-      if (!signal.aborted) {
-        this._gtimgHeroListTask.start({ delay: GTIMG_HERO_LIST_UPDATE_INTERVAL })
-      }
+    logger.info('Gtimg: updating "hero_list"')
+    await Promise.all([
+      ...(['items', 'perks', 'spells'] as const).map((kind) =>
+        update(kind, gtimgApi.getGuideCatalog(kind, signal), (response) => {
+          gtimg.setGuideCatalog(parseGtimgGuideCatalog(kind, response.data))
+        })
+      ),
+      update('hero list', gtimgApi.getHeroList(signal), (heroes) => {
+        gtimg.setHeroList(parseGtimgHeroList(heroes))
+      }),
+      update('classic hero list', gtimgApi.getClassicHeroes(signal), (heroes) => {
+        gtimg.setClassicHeroes(heroes.heroes)
+      })
+    ])
+
+    if (!signal.aborted) {
+      this._gtimgHeroListTask.start({ delay: GTIMG_HERO_LIST_UPDATE_INTERVAL })
     }
   }
 
   private async _updateGtimgKiwiAugments() {
-    const signal = this._gtimgKiwiAugmentsAbortController?.signal
-
-    if (!signal || signal.aborted) {
+    const signal = this._gtimgAbortController?.signal
+    if (!signal) {
       return
     }
 

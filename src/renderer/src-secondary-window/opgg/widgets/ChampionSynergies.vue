@@ -1,6 +1,7 @@
 <template>
   <SettingsSection
     v-if="champion && champion.kind === 'arena' && champion.synergies.length"
+    section-id="synergies"
     :title="t('opgg.champion.synergies')"
   >
     <template #headerSuffix>

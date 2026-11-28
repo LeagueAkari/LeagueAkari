@@ -1,5 +1,5 @@
 <template>
-  <SettingsSection v-if="items.length" :title="title">
+  <SettingsSection v-if="items.length" :section-id="sectionId" :title="title">
     <template #headerSuffix>
       <div class="flex items-center gap-2">
         <AddItemSetButton />
@@ -35,6 +35,7 @@ import RecommendationStats from '../RecommendationStats.vue'
 import AddItemSetButton from './AddItemSetButton.vue'
 
 defineProps<{
+  sectionId: string
   title: string
   items: OpggRecommendation<OpggItemBuild>[]
   columns: 1 | 2

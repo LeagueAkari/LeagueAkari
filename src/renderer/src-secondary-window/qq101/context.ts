@@ -9,7 +9,7 @@ import { type InjectionKey, computed, inject, provide } from 'vue'
 
 export type Qq101PageContext = ReturnType<typeof provideQq101Page>
 
-const Qq101PageContextKey: InjectionKey<Qq101PageContext> = Symbol('Qq101PageContext')
+export const Qq101PageContextKey: InjectionKey<Qq101PageContext> = Symbol('Qq101PageContext')
 
 export function provideQq101Page(id: () => string) {
   const { state, controller } = useChampionData().qq101

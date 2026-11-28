@@ -30,7 +30,7 @@ function sectionRecommendation<T, R>(
   }
 
   if (section.status === 'error') {
-    return { status: 'loadError', error: section.message }
+    return { status: 'load-error', error: section.message }
   }
 
   return { status: section.status === 'empty' ? 'empty' : 'loading' }
@@ -65,7 +65,7 @@ export function useQq101CurrentGame(
     return {
       championId: game.championId,
       query,
-      reason: query.mode === 'ranked' && !query.position ? ('missingPosition' as const) : null
+      reason: query.mode === 'ranked' && !query.position ? ('missing-position' as const) : null
     }
   })
 
@@ -85,7 +85,7 @@ export function useQq101CurrentGame(
 
   return (): RecommendedLoadout => {
     if (!enabled.value) {
-      return loadoutStatus('sourceUnavailable')
+      return loadoutStatus('source-unavailable')
     }
 
     if (!input.value) {
@@ -94,7 +94,7 @@ export function useQq101CurrentGame(
 
     const desired = request.value
     if (!desired || desired.query.mode === 'aram_mayhem') {
-      return loadoutStatus('unsupportedMode')
+      return loadoutStatus('unsupported-mode')
     }
 
     if (desired.reason) {
@@ -111,7 +111,7 @@ export function useQq101CurrentGame(
     }
 
     if (page.modeChange.status === 'error') {
-      return loadoutStatus('loadError', page.modeChange.message)
+      return loadoutStatus('load-error', page.modeChange.message)
     }
 
     if (page.view?.mode !== 'ranked') {

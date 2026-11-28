@@ -14,6 +14,7 @@ import type {
   OpggDoomChampionDetailsResponse,
   OpggDoomChampionsResponse,
   OpggMetaAramAugmentsResponse,
+  OpggMetaAugmentsResponse,
   OpggMetaChampionNamesResponse,
   OpggMetaChampionsResponse,
   OpggMetaItemsResponse,
@@ -385,6 +386,13 @@ export class OpggHttpApiAxiosHelper {
 
   getMetaRunePages(options: OpggLocalizedRequestOptions = {}) {
     return this._http.get<OpggMetaRunePagesResponse>('/api/meta/rune-pages', {
+      params: { hl: options.locale },
+      signal: options.signal
+    })
+  }
+
+  getMetaAugments(options: OpggLocalizedRequestOptions = {}) {
+    return this._http.get<OpggMetaAugmentsResponse>('/api/meta/augments', {
       params: { hl: options.locale },
       signal: options.signal
     })

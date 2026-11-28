@@ -14,11 +14,16 @@ export function useCurrentGameTabMenu(source: ChampionDataSourceId, isManaged: (
       return []
     }
 
-    if (game.status === 'preset') {
+    const { automation } = game
+    if (automation.status === 'skipped' && automation.reason === 'preset') {
       return [{ key: 'preset', label: t('opgg.automation.status.preset'), disabled: true }]
     }
 
-    if (source === store.effectiveDefaultSource && game.status === 'applyError') {
+    if (
+      source === store.effectiveDefaultSource &&
+      automation.status === 'error' &&
+      automation.reason === 'apply'
+    ) {
       return [
         {
           key: 'retry-apply',

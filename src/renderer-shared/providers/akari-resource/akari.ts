@@ -6,6 +6,7 @@ import { championBaseSplashUri } from '@renderer-shared/shards/league-client/gam
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { gtimgUrl, isGtimgUrl } from '@shared/shards/extra-assets'
 import { lcuUrl } from '@shared/shards/league-client'
+import { computed } from 'vue'
 
 import type {
   AkariResourceProviderValue,
@@ -33,7 +34,9 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     resolve(source: string) {
       const normalizedSource = source.trim()
 
-      if (!extra.gtimg.enabled && isGtimgUrl(normalizedSource)) return null
+      if (!extra.gtimg.enabled && isGtimgUrl(normalizedSource)) {
+        return null
+      }
 
       if (!normalizedSource) {
         return null
@@ -93,6 +96,22 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
 
     return extra.kiwiAugmentsMap?.[id]?.tooltip || undefined
   }
+
+  const augmentRarities = computed(() => {
+    const rarities = new Map<number, AugmentRarity>()
+
+    for (const augment of Object.values(extra.kiwiAugmentsMap)) {
+      if (augment.level) {
+        rarities.set(augment.augmentID, augment.level)
+      }
+    }
+
+    for (const augment of Object.values(leagueClient.gameData.augments)) {
+      rarities.set(augment.id, augment.rarity)
+    }
+
+    return rarities
+  })
 
   return {
     runtime: {
@@ -169,9 +188,7 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
         const champion = leagueClient.gameData.champions[id]
 
         if (!champion) {
-          return extra.heroListMap[id]
-            ? `https://game.gtimg.cn/images/lol/act/img/skin/big${id}000.jpg`
-            : null
+          return extra.heroListMap[id] ? gtimgUrl.championSplash(id) : null
         }
 
         return championBaseSplashUri(champion.alias)
@@ -337,6 +354,10 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     },
 
     augments: {
+      get rarities() {
+        return augmentRarities.value
+      },
+
       name(id: number) {
         const gtimgAugment = extra.kiwiAugmentsMap[id]
         return (

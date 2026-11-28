@@ -1,16 +1,19 @@
 import 'reflect-metadata'
 
+import { createAkariResourceProvider } from '@renderer-shared/providers/akari-resource/akari'
+import { AkariResourceProviderKey } from '@renderer-shared/providers/akari-resource/context'
 import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { createChampionDataContext } from '@secondary-window/context'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope } from 'vue'
+import { createApp, effectScope } from 'vue'
 
 import { ChampionDataRenderer } from '.'
 import { CHAMPION_DATA_MAIN_NAMESPACE, CHAMPION_DATA_QQ101_NAMESPACE } from './context'
 import { useChampionDataStore } from './store'
 
 vi.mock('@renderer-shared/i18n', () => ({ i18next: { t: (key: string) => key } }))
+vi.mock('i18next-vue', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 const api = vi.hoisted(() => ({
   getPatches: vi.fn(),
@@ -73,9 +76,14 @@ describe('champion data window initialization', () => {
       settingsSnapshot.resolve()
       await initialized
 
-      const window = scope.run(() =>
-        createChampionDataContext(shard.context, shard.api, {} as LeagueClientRenderer)
-      )!
+      const app = createApp({})
+      app.provide(AkariResourceProviderKey, createAkariResourceProvider())
+
+      const window = app.runWithContext(() =>
+        scope.run(() =>
+          createChampionDataContext(shard.context, shard.api, {} as LeagueClientRenderer)
+        )!
+      )
       const state = window.qq101.state
       await vi.waitFor(() => expect(state.isLoading).toBe(false))
 

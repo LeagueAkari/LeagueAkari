@@ -1,8 +1,7 @@
 import braveryIcon from '@renderer-shared/assets/champions/bravery-circle.png?inline'
 import { i18next } from '@renderer-shared/i18n'
 import { championBaseSplashUri } from '@renderer-shared/shards/league-client/game-data-assets'
-import type { GtimgClassicHero } from '@shared/data-sources/gtimg'
-import type { GtimgClassicHeroesResponse } from '@shared/data-sources/gtimg/responses'
+import { isGtimgUrl } from '@shared/shards/extra-assets'
 import type {
   Augment,
   ChampionSimple,
@@ -14,7 +13,7 @@ import type {
   Style,
   SummonerSpell
 } from '@shared/types/league-client/game-data'
-import { type MaybeRefOrGetter, shallowRef, toValue, watchEffect } from 'vue'
+import { type MaybeRefOrGetter, computed, shallowRef, toValue, watchEffect } from 'vue'
 
 import type {
   AkariResourceProviderValue,
@@ -164,7 +163,7 @@ function extractAkariLeagueClientPath(source: string) {
 function resolveCommunityDragonAssetUrl(source: string) {
   const normalizedSource = source.trim()
 
-  if (!normalizedSource) {
+  if (!normalizedSource || isGtimgUrl(normalizedSource)) {
     return null
   }
 
@@ -195,16 +194,10 @@ export function createStorybookAkariResourceProvider(
   options: StorybookAkariResourceProviderOptions
 ): AkariResourceProviderValue {
   const state = shallowRef(createEmptyState())
-  const classicHeroes = shallowRef(new Map<number, GtimgClassicHero>())
-  void fetchJson<GtimgClassicHeroesResponse>(
-    'https://game.gtimg.cn/images/lol/act/img/jade/js/heroes_index.js'
+  const augmentRarities = computed(
+    () => new Map(Array.from(state.value.augments, ([id, augment]) => [id, augment.rarity]))
   )
-    .then((catalog) => {
-      classicHeroes.value = new Map(catalog.heroes.map((hero) => [hero.heroId, hero]))
-    })
-    .catch(() => {
-      // Optional catalog; ordinary Storybook resources load independently.
-    })
+
   let loadingId = 0
 
   watchEffect(() => {
@@ -255,13 +248,10 @@ export function createStorybookAkariResourceProvider(
 
     champions: {
       roles(id) {
-        return classicHeroes.value.get(id)?.roles ?? state.value.champions.get(id)?.roles ?? []
+        return state.value.champions.get(id)?.roles ?? []
       },
 
       name(id) {
-        if (id >= 60000) {
-          return classicHeroes.value.get(id)?.name ?? String(id)
-        }
         if (id === -3) {
           return i18next.t('champions.bravery', { ns: 'common' })
         }
@@ -277,8 +267,7 @@ export function createStorybookAkariResourceProvider(
 
       icon(id) {
         if (id >= 60000) {
-          const hero = classicHeroes.value.get(id)
-          return hero ? { id, iconPath: hero.portrait } : null
+          return null
         }
 
         if (id === -3) {
@@ -421,6 +410,10 @@ export function createStorybookAkariResourceProvider(
     },
 
     augments: {
+      get rarities() {
+        return augmentRarities.value
+      },
+
       name(id) {
         return state.value.augments.get(id)?.nameTRA || id.toString()
       },

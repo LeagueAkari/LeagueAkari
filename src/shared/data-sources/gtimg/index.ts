@@ -7,13 +7,14 @@ import type {
   GtimgHeroListResponse,
   GtimgKiwiAugmentsResponse
 } from './responses'
+import { GTIMG_BASE_URL } from './urls'
 
 const axiosRetry = require('axios-retry').default as AxiosRetry
 
 export * from './types'
 
 export class GtimgApi {
-  static BASE_URL = 'https://game.gtimg.cn/'
+  static BASE_URL = GTIMG_BASE_URL
 
   getGuideCatalog<K extends keyof GtimgGuideResponses>(kind: K, signal?: AbortSignal) {
     const paths = {
@@ -51,7 +52,7 @@ export class GtimgApi {
 
   async getKiwiAugments(signal?: AbortSignal) {
     const { data } = await this._http.get<GtimgKiwiAugmentsResponse>(
-      'https://game.gtimg.cn/images/lol/act/img/js/kiwi/kiwi_augments.json',
+      '/images/lol/act/img/js/kiwi/kiwi_augments.json',
       { signal }
     )
     return data

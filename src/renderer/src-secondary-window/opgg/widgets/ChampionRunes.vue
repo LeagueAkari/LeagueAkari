@@ -6,6 +6,7 @@
       champion.kind !== 'aram_mayhem' &&
       champion.runes.length
     "
+    section-id="runes"
     :title="t('opgg.champion.runes')"
     :footer="t('opgg.champion.runesFooter')"
   >

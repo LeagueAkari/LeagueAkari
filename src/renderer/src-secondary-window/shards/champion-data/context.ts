@@ -22,22 +22,23 @@ export interface RuneTask {
   runes: ChampionRunesConfig
 }
 
-export type RuneAutomationStatus =
-  | 'idle'
-  | 'disabled'
-  | 'waitingChampion'
-  | 'waitingLock'
-  | 'loading'
-  | 'missingPosition'
-  | 'unsupportedMode'
-  | 'sourceUnavailable'
-  | 'preset'
-  | 'paused'
-  | 'disconnected'
-  | 'inGame'
-  | 'applied'
-  | 'manual'
-  | 'applying'
-  | 'loadError'
-  | 'applyError'
-  | 'empty'
+export type RuneAutomationState =
+  | { status: 'inactive'; reason: 'no-target' | 'disabled' | 'in-game' }
+  | {
+      status: 'waiting'
+      reason:
+        'champion' | 'lock' | 'presets' | 'recommendation' | 'refresh' | 'hidden' | 'disconnected'
+    }
+  | {
+      status: 'skipped'
+      reason:
+        | 'manual'
+        | 'preset'
+        | 'source-unavailable'
+        | 'unsupported-mode'
+        | 'missing-position'
+        | 'empty'
+    }
+  | { status: 'applying' }
+  | { status: 'applied' }
+  | { status: 'error'; reason: 'load' | 'apply'; message?: string }

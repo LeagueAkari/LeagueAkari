@@ -10,7 +10,6 @@ export function createOpggSnapshot(
   }
 ): OpggChampionDataSnapshot {
   return {
-    generation: 0,
     activePage: null,
     openedPages: [],
     pages: {},

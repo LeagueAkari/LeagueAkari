@@ -7,11 +7,17 @@ import type {
 import type { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import type { OpggChampionDataQuery } from '@shared/types/champion-data/opgg'
 import type { OpggRankedPosition } from '@shared/types/opgg'
+import { isAbortError } from '@shared/utils/queue-keeper'
+
+import type { OpggRendererContext } from './context'
 
 export class OpggChampionDataLoader {
   private readonly _versions = new Map<string, { versions: string[]; expiresAt: number }>()
 
-  constructor(private readonly _api: OpggHttpApiAxiosHelper) {}
+  constructor(
+    private readonly _api: OpggHttpApiAxiosHelper,
+    private readonly _logger: OpggRendererContext['logger']
+  ) {}
 
   async resolveTarget(
     query: OpggChampionDataQuery,
@@ -78,6 +84,7 @@ export class OpggChampionDataLoader {
         return {
           ...target,
           mode: target.mode,
+          augmentRarities: null,
           response: response.data
         }
       }
@@ -168,11 +175,17 @@ export class OpggChampionDataLoader {
         return null
       }
 
-      const response = await this._api.getAramMayhemChampionAugments(championId, { signal })
+      const [response, augmentRarities] = await Promise.all([
+        this._api.getAramMayhemChampionAugments(championId, { signal }),
+        overview.augmentRarities ?? this._loadAugmentRarities(signal)
+      ])
+
+      overview.augmentRarities ??= augmentRarities
 
       return {
         mode: 'aram_mayhem',
         summary,
+        augmentRarities: overview.augmentRarities,
         response: response.data
       }
     }
@@ -248,6 +261,20 @@ export class OpggChampionDataLoader {
           response: response.data
         }
       }
+    }
+  }
+
+  private async _loadAugmentRarities(signal: AbortSignal) {
+    try {
+      const { data } = await this._api.getMetaAugments({ signal })
+      return new Map(data.data.map(({ id, rarity }) => [id, rarity]))
+    } catch (error) {
+      if (isAbortError(error)) {
+        throw error
+      }
+
+      this._logger.warn('OP.GG augment catalog request failed', error)
+      return null
     }
   }
 }

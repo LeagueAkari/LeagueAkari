@@ -1,6 +1,9 @@
+import { createAkariResourceProvider } from '@renderer-shared/providers/akari-resource/akari'
 import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
+import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { createOpggSourceState } from '@secondary-window/opgg/source-context'
 import { projectDetails, projectOverview } from '@shared/data-adapter/opgg/projection'
+import { Level } from '@shared/data-sources/gtimg/types'
 import type { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import type {
   OpggRankedChampionDetailsResponse,
@@ -17,6 +20,7 @@ import { OpggChampionDataController } from './data-controller'
 import { OpggChampionDataLoader } from './data-loader'
 
 vi.mock('@renderer-shared/i18n', () => ({ i18next: { t: (key: string) => key } }))
+vi.mock('i18next-vue', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -105,13 +109,14 @@ function setup() {
     })),
     getAramMayhemChampionAugments: vi.fn(async () => ({
       data: { data: [{ id: 10, tier: null, performance: 60, popular: 2 }] }
-    }))
+    })),
+    getMetaAugments: vi.fn(async () => ({ data: { data: [{ id: 10, rarity: 8 }] } }))
   }
   setActivePinia(createPinia())
   const state = createOpggSourceState()
   useChampionDataStore().opgg.enabled = false
   const settings = useChampionDataStore().settings
-  const gameData = shallowReactive({ augments: {} as Record<number, { rarity: string }> })
+  const gameData = useLeagueClientStore().gameData
   const champSelect = shallowReactive({
     session: null as OpggRendererContext['leagueClient']['champSelect']['session'],
     disabledChampionIds: new Set<number>()
@@ -135,9 +140,13 @@ function setup() {
     },
     logger: { warn: vi.fn() },
     leagueClient: { champSelect, gameflow, gameData },
-    extraAssets: useExtraAssetsStore()
+    extraAssets: useExtraAssetsStore(),
+    resources: createAkariResourceProvider()
   } as unknown as OpggRendererContext
-  const loader = new OpggChampionDataLoader(api as unknown as OpggHttpApiAxiosHelper)
+  const loader = new OpggChampionDataLoader(
+    api as unknown as OpggHttpApiAxiosHelper,
+    context.logger
+  )
   const executor = new LoadoutExecutor(
     {} as ConstructorParameters<typeof LoadoutExecutor>[0],
     vi.fn()
@@ -461,7 +470,7 @@ describe('OP.GG renderer data flow', () => {
     pending.resolve({ data: details(1) })
   })
 
-  it('cancels old global generations and merges rapid query changes', async () => {
+  it('discards superseded results and merges rapid query changes', async () => {
     const { controller, state, enableWindow, api } = setup()
     await enableWindow()
     await controller.open(1)
@@ -550,19 +559,88 @@ describe('OP.GG renderer data flow', () => {
     expect(api.getRankedChampions).not.toHaveBeenCalled()
   })
 
-  it('reprojects late augment metadata without another network request', async () => {
+  it('uses the OP.GG catalog for Mayhem rarities with GTIMG off and no LCU data', async () => {
+    const { controller, state, api, enableWindow } = setup()
+    useExtraAssetsStore().gtimg.enabled = false
+
+    await enableWindow()
+    await controller.updateQuery({ mode: 'aram_mayhem' })
+    expect(api.getMetaAugments).not.toHaveBeenCalled()
+
+    await controller.open(1)
+    expect(state.snapshot.champion).toMatchObject({
+      kind: 'aram_mayhem',
+      kiwiAugmentGroups: [{ rarity: 'all' }, { rarity: 'kPrismatic' }]
+    })
+
+    await controller.refresh()
+    expect(api.getMetaAugments).toHaveBeenCalledOnce()
+  })
+
+  it('discards a late catalog when the OP.GG source is reset', async () => {
+    const { controller, state, api, enableWindow } = setup()
+    const pending = deferred<Awaited<ReturnType<typeof api.getMetaAugments>>>()
+    api.getMetaAugments.mockReturnValueOnce(pending.promise)
+
+    await enableWindow()
+    const first = controller.updateQuery({ mode: 'aram_mayhem', championId: 1 })
+    await vi.waitFor(() => expect(api.getMetaAugments).toHaveBeenCalledOnce())
+
+    controller.cancelAll(true)
+    await controller.refresh()
+
+    pending.resolve({ data: { data: [{ id: 10, rarity: 1 }] } })
+    expect(await first).toBe(false)
+
+    await controller.refresh()
+    expect(api.getMetaAugments).toHaveBeenCalledTimes(2)
+    expect(state.snapshot.champion).toMatchObject({
+      kiwiAugmentGroups: [{ rarity: 'all' }, { rarity: 'kPrismatic' }]
+    })
+  })
+
+  it('falls back while the OP.GG catalog is unavailable and prefers it once recovered', async () => {
     const { controller, state, api, gameData, enableWindow } = setup()
+    const { gtimg } = useExtraAssetsStore()
+    api.getMetaAugments.mockRejectedValueOnce(new Error('catalog unavailable'))
+
+    const rarities = () => {
+      const champion = state.snapshot.champion
+      assert(champion?.kind === 'aram_mayhem')
+      return champion.kiwiAugmentGroups.map((group) => group.rarity)
+    }
+
     await enableWindow()
     await controller.updateQuery({ mode: 'aram_mayhem', championId: 1 })
-    assert(state.snapshot.champion?.kind === 'aram_mayhem')
-    expect(state.snapshot.champion.kiwiAugmentGroups.map((group) => group.rarity)).toEqual(['all'])
-    gameData.augments = { 10: { rarity: 'kGold' } }
-    assert(state.snapshot.champion?.kind === 'aram_mayhem')
-    expect(state.snapshot.champion.kiwiAugmentGroups.map((group) => group.rarity)).toEqual([
-      'all',
-      'kGold'
-    ])
+    expect(rarities()).toEqual(['all'])
+
+    gtimg.kiwiAugments = [
+      {
+        augmentID: 10,
+        level: Level.KSilver,
+        name_cn: '',
+        name_en: '',
+        desc: '',
+        tooltip: '',
+        large_Icon: '',
+        small_Icon: ''
+      }
+    ]
+    expect(rarities()).toEqual(['all', 'kSilver'])
+
+    gtimg.enabled = false
+    expect(rarities()).toEqual(['all'])
+
+    gameData.augments = { 10: { id: 10, rarity: 'kGold', nameTRA: '', augmentSmallIconPath: '' } }
+    expect(rarities()).toEqual(['all', 'kGold'])
+
+    gtimg.enabled = true
+    expect(rarities()).toEqual(['all', 'kGold'])
     expect(api.getAramMayhemChampionAugments).toHaveBeenCalledTimes(1)
+
+    await controller.refresh()
+    expect(rarities()).toEqual(['all', 'kPrismatic'])
+
     await controller.updateQuery({ championId: null })
     expect(api.getAramMayhemTiers).toHaveBeenCalledTimes(1)
   })

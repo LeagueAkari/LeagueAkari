@@ -14,10 +14,10 @@ type DataStatus =
   | 'idle'
   | 'loading'
   | 'empty'
-  | 'loadError'
-  | 'missingPosition'
-  | 'unsupportedMode'
-  | 'sourceUnavailable'
+  | 'load-error'
+  | 'missing-position'
+  | 'unsupported-mode'
+  | 'source-unavailable'
 
 export type Recommendation<T> =
   { status: DataStatus; error?: string } | { status: 'ready'; value: T }

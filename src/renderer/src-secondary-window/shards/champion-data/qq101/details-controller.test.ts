@@ -102,6 +102,14 @@ describe('QQ101 hero browsing', () => {
     expect(state.loadedPreferences?.patch).toBe('16.19')
     expect(state.patches).toEqual(['16.20'])
 
+    const refresh = controller.pages.refresh(id)
+    expect(controller.pages.currentGamePage?.view).toMatchObject({
+      championId: 1,
+      position: 'MIDDLE',
+      sections: { runes: { status: 'idle' } }
+    })
+    await refresh
+
     controller.cancel()
   })
 
@@ -182,16 +190,10 @@ describe('QQ101 hero browsing', () => {
     })
     controller.cancel()
   })
-  it('opens a hero without fetching rankings, limits concurrent sections, and retries only a failed section', async () => {
+  it('opens a hero without fetching rankings and retries only a failed section', async () => {
     const { state, controller, loadRiftSection, loadOverview, logger } = setup()
-    let active = 0
-    let maximum = 0
     let failRunes = true
     loadRiftSection.mockImplementation(async (key, _query, championId) => {
-      active++
-      maximum = Math.max(active, maximum)
-      await new Promise((resolve) => setTimeout(resolve, 2))
-      active--
       if (key === 'runes' && failRunes) {
         throw new Error('runes unavailable')
       }
@@ -202,7 +204,6 @@ describe('QQ101 hero browsing', () => {
     })
     await controller.selectChampion(64)
     expect(loadOverview).not.toHaveBeenCalled()
-    expect(maximum).toBe(4)
     const view = state.detailView
     expect(view?.mode).toBe('ranked')
     if (view?.mode !== 'ranked') {
@@ -221,6 +222,13 @@ describe('QQ101 hero browsing', () => {
     expect(state.detailView?.mode === 'ranked' && state.detailView.sections.runes.status).toBe(
       'ready'
     )
+
+    const refresh = controller.pages.refresh()
+    expect(state.detailView).toMatchObject({
+      position: 'JUNGLE',
+      sections: { positions: { status: 'loading' }, runes: { status: 'idle' } }
+    })
+    await refresh
   })
 
   it('does not let an abandoned hero overwrite the new selection', async () => {
@@ -243,6 +251,31 @@ describe('QQ101 hero browsing', () => {
     expect(state.detailView?.championId).toBe(86)
     controller.pages.close(state.pages.activeId)
     expect(state.detailView).toBeNull()
+  })
+
+  it('loads the new patch on the same tab while the old lane lookup is still pending', async () => {
+    const { state, controller, loadRiftSection } = setup()
+    const oldPositions = Promise.withResolvers<Awaited<ReturnType<typeof loadRiftSection>>>()
+    loadRiftSection.mockReturnValueOnce(oldPositions.promise)
+
+    const opening = controller.selectChampion(103)
+    await vi.waitFor(() => expect(loadRiftSection).toHaveBeenCalledOnce())
+
+    await controller.pages.updateHero(state.pages.activeId, {
+      mode: 'ranked',
+      patch: '16.18',
+      tier: 26,
+      position: null
+    })
+
+    oldPositions.resolve({ championId: 103, date: '', positions: [{ position: 'TOP', share: 1 }] })
+    await opening
+
+    expect(state.detailView).toMatchObject({
+      patch: '16.18',
+      position: 'MIDDLE',
+      sections: { positions: { status: 'ready' }, build: { status: 'ready' } }
+    })
   })
 
   it('unlocks detail sections when a failed lane lookup is retried', async () => {

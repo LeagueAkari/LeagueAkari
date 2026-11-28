@@ -17,12 +17,24 @@
               type="button"
               :aria-pressed="tab.id === activeTab"
               :disabled="!tab.enabled"
-              class="group relative m-0 flex h-full shrink-0 cursor-pointer appearance-none items-center gap-1.5 border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal text-black/48 transition-colors focus-visible:outline-hidden enabled:hover:text-black/80 disabled:pointer-events-none disabled:opacity-35 dark:text-white/48 dark:enabled:hover:text-white/82"
+              class="group relative m-0 flex h-full shrink-0 cursor-pointer appearance-none items-center border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal text-black/48 transition-colors focus-visible:outline-hidden enabled:hover:text-black/80 disabled:pointer-events-none disabled:opacity-35 dark:text-white/48 dark:enabled:hover:text-white/82"
               :class="{
                 'text-blue-600! dark:text-blue-400!': tab.id === activeTab
               }"
               @click="$emit('select', tab.id)"
             >
+              <HorizontalExpand
+                v-if="tab.id === 'activity'"
+                :show="lcs.gameflow.phase === 'ChampSelect'"
+              >
+                <span class="flex pr-1.5">
+                  <span
+                    role="img"
+                    :aria-label="t('activity.champSelect.operations.title')"
+                    class="size-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                  />
+                </span>
+              </HorizontalExpand>
               <NIcon v-if="tab.id === 'activity'" :size="16"><Pulse /></NIcon>
               <OpggIcon v-else-if="tab.id === 'opgg'" class="size-4" />
               <span
@@ -31,7 +43,9 @@
               >
                 101
               </span>
-              <span class="underline-offset-4 group-focus-visible:underline">{{ tab.label }}</span>
+              <span class="pl-1.5 underline-offset-4 group-focus-visible:underline">{{
+                tab.label
+              }}</span>
               <span
                 v-if="tab.id === activeTab"
                 class="absolute right-0 bottom-0 left-0 h-0.5 rounded-t bg-blue-600 dark:bg-blue-400"
@@ -124,8 +138,10 @@
 
 <script setup lang="ts">
 import OpggIcon from '@renderer-shared/assets/icon/OpggIcon.vue'
+import HorizontalExpand from '@renderer-shared/components/HorizontalExpand.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
+import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { WindowManagerRenderer } from '@renderer-shared/shards/window-manager'
 import { useSecondaryWindowStore } from '@renderer-shared/shards/window-manager/store'
 import { Pin, PinFilled } from '@vicons/carbon'
@@ -150,6 +166,7 @@ defineEmits<{
 
 const { t } = useTranslation()
 const appCommon = useAppCommonStore()
+const lcs = useLeagueClientStore()
 const windowStore = useSecondaryWindowStore()
 const windowManager = useInstance(WindowManagerRenderer)
 
