@@ -1,9 +1,9 @@
-import { createChampionDataHttpClient } from '@main/utils/champion-data-http'
 import { IAkariShardInitDispose, Shard } from '@shared/akari-shard'
 import { GtimgApi } from '@shared/data-sources/gtimg'
 import { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import { OPGG_ARAM_BALANCE_SYNC_NAMESPACE } from '@shared/shards/extra-assets'
 
+import { createChampionDataHttpClient } from '../champion-data/http-client'
 import { FeatureGatingMain } from '../feature-gating'
 import { AkariLogger, LoggerFactoryMain } from '../logger-factory'
 import { MobxUtilsMain } from '../mobx-utils'

@@ -1,4 +1,5 @@
 import { AKARI_PROXY_REQUEST_ID_HEADER } from '@shared/akari-protocol/proxy-request-cancellation'
+import axios from 'axios'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { AkariProtocolDomainHandler } from '../akari-protocol/context'
@@ -39,12 +40,14 @@ describe('LeagueClient protocol proxy', () => {
   it('forwards cancellation and response status while removing the internal request ID', async () => {
     const protocol = createProtocol()
     const abort = new AbortController()
-    protocol.request.mockResolvedValue({
-      status: 404,
-      statusText: 'Not Found',
-      headers: { 'content-type': 'application/json' },
-      data: '{"error":"missing"}'
+    const http = axios.create({
+      adapter: 'fetch',
+      baseURL: 'https://localhost',
+      env: {
+        fetch: async () => Response.json({ error: 'missing' }, { status: 404 })
+      }
     })
+    protocol.request.mockImplementation((config) => http.request(config))
 
     const response = await protocol.handle(
       '/lol-summoner/v1/current-summoner',

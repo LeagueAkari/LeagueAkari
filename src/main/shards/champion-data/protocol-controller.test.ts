@@ -126,14 +126,39 @@ describe('champion data protocol forwarding', () => {
     }
   )
 
-  it('preserves an upstream HTTP error for the renderer helper', async () => {
-    const { request, fetch } = setup(true, 404)
-    const response = await request('akari://qq101/missing')
+  it('closes an unfinished upstream response before retrying', async () => {
+    const { request, fetch } = setup()
+    const cancel = vi.fn()
 
-    expect(response.status).toBe(404)
+    const body = new ReadableStream({
+      pull(controller) {
+        controller.enqueue(Uint8Array.of(1))
+      },
+      cancel
+    })
+    fetch.mockResolvedValueOnce(new Response(body, { status: 503 }))
+
+    const response = await request('akari://opgg/api/versions')
+
     expect(await response.json()).toEqual({ data: ['16.17'] })
-    expect(fetch).toHaveBeenCalledOnce()
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
+
+  it.each([
+    { status: 404, attempts: 1 },
+    { status: 503, attempts: 2 }
+  ])(
+    'forwards HTTP $status to the renderer after $attempts upstream attempts',
+    async ({ status, attempts }) => {
+      const { request, fetch } = setup(true, status)
+      const response = await request('akari://qq101/missing')
+
+      expect(response.status).toBe(status)
+      expect(await response.json()).toEqual({ data: ['16.17'] })
+      expect(fetch).toHaveBeenCalledTimes(attempts)
+    }
+  )
 
   it.each([
     { method: 'HEAD', status: 200 },

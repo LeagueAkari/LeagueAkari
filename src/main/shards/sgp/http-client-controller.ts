@@ -22,6 +22,11 @@ export class SgpHttpClientController {
     const { httpClient, state } = this.context
 
     httpClient.interceptors.request.use(async (config) => {
+      // Retries already carry the resolved server and token; the routing headers are gone.
+      if (config.raxConfig?.currentRetryAttempt) {
+        return config
+      }
+
       const preferredSgpServerId =
         (config.headers.get(AKARI_HEADER_SGP_SERVER_ID) as string | null) ||
         state.availability.sgpServerId

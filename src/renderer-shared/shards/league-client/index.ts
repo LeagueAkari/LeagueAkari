@@ -5,7 +5,6 @@ import type { LcuEvent } from '@shared/types/league-client/event'
 import { SummonerInfo } from '@shared/types/league-client/summoner'
 import { RadixEventEmitter } from '@shared/utils/event-emitter'
 import axios from 'axios'
-import axiosRetry from 'axios-retry'
 
 import { AkariProtocolRenderer } from '../akari-protocol'
 import { AkariIpcRenderer } from '../ipc'
@@ -49,9 +48,6 @@ export class LeagueClientRenderer {
     @Dep(SetupInAppScopeRenderer) private readonly _setupInAppScope: SetupInAppScopeRenderer,
     @Config() private _config?: LeagueClientRendererConfig
   ) {
-    axiosRetry(this.httpClient, {
-      retries: 2
-    })
     this._akariProtocol.installProxyRequestCancellation(this.httpClient)
 
     this.api = new LeagueClientHttpApiAxiosHelper(this.httpClient)

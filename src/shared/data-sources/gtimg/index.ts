@@ -1,5 +1,5 @@
 import type { AxiosInstance } from 'axios'
-import { AxiosRetry } from 'axios-retry'
+import * as rax from 'retry-axios'
 
 import type {
   GtimgClassicHeroesResponse,
@@ -8,8 +8,6 @@ import type {
   GtimgKiwiAugmentsResponse
 } from './responses'
 import { GTIMG_BASE_URL } from './urls'
-
-const axiosRetry = require('axios-retry').default as AxiosRetry
 
 export * from './types'
 
@@ -35,9 +33,7 @@ export class GtimgApi {
   }
 
   constructor(private readonly _http: AxiosInstance) {
-    axiosRetry(this._http, {
-      retries: 2
-    })
+    rax.attach(this._http)
   }
 
   async getHeroList(signal?: AbortSignal) {

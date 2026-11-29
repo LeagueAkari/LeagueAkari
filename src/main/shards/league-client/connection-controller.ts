@@ -5,14 +5,15 @@ import { UxCommandLine } from '@shared/shards/league-client-ux'
 import { RadixEventEmitter } from '@shared/utils/event-emitter'
 import { sleep } from '@shared/utils/sleep'
 import axios, { AxiosInstance, AxiosRequestConfig, isAxiosError } from 'axios'
-import { AxiosRetry } from 'axios-retry'
 import { compareShallow } from 'mobx'
 import { ClientRequestArgs } from 'node:http'
 import https from 'node:https'
 import PQueue from 'p-queue'
+import * as rax from 'retry-axios'
 import WebSocket from 'ws'
 
 import { LeagueClientUxMain } from '../league-client-ux'
+import { closeResponseStreamBeforeRetry } from '../network/axios-client'
 import {
   LEAGUE_CLIENT_CONNECT_RETRY_INTERVAL,
   LEAGUE_CLIENT_HTTP_PING_URL,
@@ -21,8 +22,6 @@ import {
   LeagueClientLcuUninitializedError,
   type LeagueClientMainContext
 } from './context'
-
-const axiosRetry = require('axios-retry').default as AxiosRetry
 
 export class LeagueClientConnectionController {
   private _httpClient: AxiosInstance | null = null
@@ -420,10 +419,13 @@ export class LeagueClientConnectionController {
       }),
       httpAgent: new https.Agent(),
       timeout: LEAGUE_CLIENT_REQUEST_TIMEOUT_MS,
-      proxy: false
+      proxy: false,
+      raxConfig: {
+        httpMethodsToRetry: ['GET', 'HEAD'],
+        onRetryAttempt: closeResponseStreamBeforeRetry
+      }
     })
-
-    axiosRetry(this._httpClient, { retries: 2 })
+    rax.attach(this._httpClient)
 
     try {
       await this._httpClient.get(LEAGUE_CLIENT_HTTP_PING_URL)

@@ -1,4 +1,3 @@
-import { createChampionDataHttpClient } from '@main/utils/champion-data-http'
 import { AKARI_PROXY_REQUEST_ID_HEADER } from '@shared/akari-protocol/proxy-request-cancellation'
 import { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import { Qq101HttpApiAxiosHelper } from '@shared/http-api-axios-helper/qq101'
@@ -12,6 +11,7 @@ import {
   CHAMPION_DATA_QQ101_FEATURE_GATE,
   type ChampionDataMainContext
 } from './context'
+import { createChampionDataHttpClient } from './http-client'
 
 export class ChampionDataProtocolController {
   private readonly _opggHttp: AxiosInstance
