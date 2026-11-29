@@ -2,15 +2,18 @@ import type { CurrentGamePage } from '@shared/shards/champion-data/automation'
 
 import type { OpggChampionDataPreferences } from '.'
 import type { OpggAramBalanceAdjustment } from '../../data-adapter/opgg-aram-balance'
-import type { OpggSkillCode } from '../opgg'
+import type { OpggRankedPosition, OpggSkillCode } from '../opgg'
 
-export interface OpggChampionDataQuery extends OpggChampionDataPreferences {
+interface OpggQueryFields extends OpggChampionDataPreferences {
   championId: number | null
   /** null follows the latest available version. */
   version: string | null
 }
 
-export type OpggChampionDataQueryUpdate = Partial<OpggChampionDataQuery>
+export type OpggChampionDataQuery = OpggQueryFields &
+  ({ championId: null } | { championId: number; position: OpggRankedPosition })
+
+export type OpggChampionDataQueryUpdate = Partial<OpggQueryFields>
 
 export interface OpggChampionDataCounter {
   championId: number
@@ -22,6 +25,7 @@ export interface OpggChampionDataCounter {
 
 export interface OpggChampionDataRow {
   championId: number
+  position?: OpggRankedPosition
   rank: number | null
   tier: number | null
   winRate: number | null
@@ -33,7 +37,7 @@ export interface OpggChampionDataRow {
   counters: OpggChampionDataCounter[]
 }
 
-export type OpggChampionDataSummary = Omit<OpggChampionDataRow, 'counters'> &
+export type OpggChampionDataSummary = Omit<OpggChampionDataRow, 'counters' | 'position'> &
   (
     | { kind: 'win-rate' }
     | { kind: 'placement'; averagePlace: number | null; firstPlaceRate: number | null }

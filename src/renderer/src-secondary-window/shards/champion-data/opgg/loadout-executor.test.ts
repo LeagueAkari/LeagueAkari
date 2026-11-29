@@ -49,7 +49,7 @@ function setup() {
 
     status: 'ready',
     version: '16.18',
-    query: { ...state.snapshot.query, championId: 1 }
+    query: { ...state.snapshot.query, championId: 1, position: 'top' }
   }
   state.snapshot.champion = projectDetails({ mode: 'ranked', response: raw }, 'top', {
     aramBalance: [],
@@ -239,7 +239,7 @@ describe('OP.GG recommendation application', () => {
     state.snapshot = {
       ...state.snapshot,
 
-      query: { ...state.snapshot.query, championId: 2 }
+      query: { ...state.snapshot.query, championId: 2, position: 'top' }
     }
     state.snapshot.pages = {}
     resolve({ data: { canAddCustomPage: true } })

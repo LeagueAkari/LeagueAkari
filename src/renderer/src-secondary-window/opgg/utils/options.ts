@@ -43,15 +43,17 @@ export function useModeOptions() {
   return { modeOptions }
 }
 
-export function usePositionOptions() {
+export function usePositionOptions(includeAll: () => boolean) {
   const { t } = useTranslation()
 
-  const positionOptions = computed(() =>
-    OPGG_RANKED_POSITIONS.map((position) => ({
+  const positionOptions = computed(() => {
+    const positions = includeAll() ? ['all', ...OPGG_RANKED_POSITIONS] : OPGG_RANKED_POSITIONS
+
+    return positions.map((position) => ({
       label: t(`opgg.filters.positions.${position}`),
       value: position
     }))
-  )
+  })
 
   return { positionOptions }
 }

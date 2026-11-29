@@ -25,7 +25,7 @@ import {
   statisticCellClass
 } from '@secondary-window/components/champion-statistics/table-presentation'
 import ChampionLink from '@secondary-window/components/champion-statistics/ChampionLink.vue'
-import PositionLabels from './PositionLabels.vue'
+import PositionLabels from '@secondary-window/components/champion-statistics/PositionLabels.vue'
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
 import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'

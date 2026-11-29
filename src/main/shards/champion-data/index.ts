@@ -38,7 +38,7 @@ import { ChampionDataSettings } from './state'
 
 const opggPreferencesSchema: z.ZodType<OpggChampionDataPreferences> = z.object({
   mode: z.enum(OPGG_CHAMPION_DATA_MODES),
-  position: z.enum(OPGG_RANKED_POSITIONS),
+  position: z.enum(['all', ...OPGG_RANKED_POSITIONS]),
   region: z.enum(OPGG_REGIONS),
   tier: z.enum(OPGG_TIER_FILTERS)
 })

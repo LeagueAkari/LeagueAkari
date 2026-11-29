@@ -21,7 +21,7 @@ export interface ChampionDataSourcePreferences {
 
 export interface OpggChampionDataPreferences {
   mode: OpggChampionDataMode
-  position: OpggRankedPosition
+  position: 'all' | OpggRankedPosition
   region: OpggRegion
   tier: OpggTierFilter
 }

@@ -1,4 +1,5 @@
 import { getOpggAramBalanceAdjustments } from '@shared/data-adapter/opgg-aram-balance'
+import type { OpggChampionDataPreferences } from '@shared/types/champion-data'
 import type { OpggChampionBalance } from '@shared/types/champion-data/opgg'
 import type {
   OpggArenaDetails,
@@ -18,6 +19,7 @@ import type {
   OpggAramChampionDetails,
   OpggArenaChampionOverview,
   OpggChampionCounter,
+  OpggChampionPositionStats,
   OpggItemBuild,
   OpggRankedChampionOverview
 } from '@shared/types/opgg'
@@ -101,27 +103,15 @@ function winRateSummary(
   return result
 }
 
-function rankedSummary(champion: OpggRankedChampionOverview, position: OpggRankedPosition) {
-  const result = winRateSummary(champion)
-  const selected = champion.positions.find((item) => item.name.toLowerCase() === position)
-
-  // 整体统计可以作为缺少位置统计时的摘要，但不能当作该位置的排名或梯队。
-  result.rank = null
-  result.tier = null
-
-  if (!selected) {
-    return result
+function rankedStats(stats: OpggChampionPositionStats) {
+  return {
+    rank: stats.tier_data.rank,
+    tier: stats.tier_data.tier,
+    winRate: stats.win_rate,
+    pickRate: stats.pick_rate,
+    banRate: stats.ban_rate,
+    play: stats.play
   }
-
-  const stats = selected.stats
-  result.rank = stats.tier_data.rank
-  result.tier = stats.tier_data.tier
-  result.winRate = stats.win_rate
-  result.pickRate = stats.pick_rate
-  result.banRate = stats.ban_rate
-  result.play = stats.play
-
-  return result
 }
 
 function arenaSummary(champion: OpggArenaChampionOverview) {
@@ -169,23 +159,34 @@ function overviewRow(
 
 export function projectOverview(
   overview: OpggLoadedOverview,
-  position: OpggRankedPosition
+  position: OpggChampionDataPreferences['position']
 ): OpggChampionDataRow[] {
   const rows: OpggChampionDataRow[] = []
 
   switch (overview.mode) {
     case 'ranked':
-    case 'flex':
-      for (const champion of overview.response.data) {
-        const selected = champion.positions.find((item) => item.name.toLowerCase() === position)
+    case 'flex': {
+      const ranked = overview.response.data.flatMap((champion) =>
+        champion.positions
+          .filter((lane) => position === 'all' || lane.name.toLowerCase() === position)
+          .map((lane) => ({
+            championId: champion.id,
+            position: lane.name.toLowerCase() as OpggRankedPosition,
+            ...rankedStats(lane.stats),
+            win: null,
+            loss: null,
+            counters: counters(lane.counters)
+          }))
+      )
 
-        if (!selected) {
-          continue
-        }
+      if (position === 'all') {
+        ranked.sort((a, b) => a.tier - b.tier || b.winRate - a.winRate)
 
-        rows.push(overviewRow(rankedSummary(champion, position), counters(selected.counters)))
+        return ranked.map((row, index) => ({ ...row, rank: index + 1 }))
       }
-      break
+
+      return ranked.sort((a, b) => a.rank - b.rank)
+    }
 
     case 'aram':
     case 'nexus_blitz':
@@ -379,9 +380,15 @@ export function projectDetails(
 
   switch (champion.mode) {
     case 'ranked':
-    case 'flex':
-      summary = rankedSummary(champion.response.data.summary, position)
+    case 'flex': {
+      const data = champion.response.data.summary
+      const selected = data.positions.find((item) => item.name.toLowerCase() === position)
+
+      summary = selected
+        ? { ...emptySummary(data.id), ...rankedStats(selected.stats) }
+        : { ...winRateSummary(data), rank: null, tier: null }
       break
+    }
 
     case 'aram':
     case 'nexus_blitz':

@@ -169,6 +169,47 @@ function setup() {
 }
 
 describe('OP.GG renderer data flow', () => {
+  it('ranks champion positions together and opens each row with its own lane', async () => {
+    const { controller, state, api, enableWindow } = setup()
+    const response = overview()
+    const [first, second] = response.data
+    response.data = [first, second]
+    second.positions = [second.positions[0]]
+
+    first.positions[0].stats.tier_data = { ...first.positions[0].stats.tier_data, tier: 2, rank: 2 }
+    first.positions[0].stats.win_rate = 0.65
+    second.positions[0].stats.win_rate = 0.55
+
+    api.getRankedChampions.mockResolvedValue({ data: response })
+    await enableWindow()
+
+    const rows = state.snapshot.overview!
+    expect(rows.map((row) => [row.championId, row.position, row.rank])).toEqual([
+      [1, 'mid', 1],
+      [2, 'top', 2],
+      [1, 'top', 3]
+    ])
+
+    for (const row of [rows[0], rows[2]]) {
+      await controller.open(row.championId, null, { position: row.position })
+      expect(api.getRankedChampion).toHaveBeenLastCalledWith(
+        'global',
+        row.championId,
+        row.position,
+        expect.anything()
+      )
+    }
+
+    expect(state.snapshot.openedPages).toHaveLength(2)
+
+    await controller.updateQuery({ position: 'top' }, false, null)
+    expect(state.snapshot.overview?.map((row) => [row.championId, row.rank])).toEqual([
+      [2, 1],
+      [1, 2]
+    ])
+    expect(api.getRankedChampions).toHaveBeenCalledOnce()
+  })
+
   it('keeps solo and flex pages and cached responses separate for the same champion', async () => {
     const { controller, state, api, enableWindow } = setup()
     api.getRankedChampion.mockImplementation(async (_region, id, _position, options) => {
@@ -333,6 +374,7 @@ describe('OP.GG renderer data flow', () => {
   it('reprojects position statistics while retaining stale data until the new page is ready', async () => {
     const { controller, state, api, enableWindow } = setup()
     await enableWindow()
+    await controller.updateQuery({ position: 'top' })
     await controller.open(1)
     expect(state.snapshot.overview?.[0]).toMatchObject({ tier: 0, pickRate: 0, banRate: 0 })
     const previous = state.snapshot.pages[1].champion
@@ -751,7 +793,7 @@ describe('OP.GG renderer data flow', () => {
     expect(state.snapshot.openedPages).toEqual([managed, ordinary])
     await controller.open(1, ordinary)
     expect(state.snapshot.activePage).toBe(ordinary)
-    await controller.syncCurrentGamePage({ ...query, championId: 2 }, null)
+    await controller.syncCurrentGamePage({ ...query, championId: 2, position: 'top' }, null)
     expect(controller.currentGamePageId).toBe(managed)
     expect(state.snapshot.activePage).toBe(ordinary)
     controller.removeCurrentGamePage()

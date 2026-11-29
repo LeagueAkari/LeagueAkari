@@ -6,7 +6,7 @@
       :data="data"
       :loading="isLoading"
       :columns="combinedColumns"
-      :row-key="(item) => item.championId"
+      :row-key="(row) => (row.position ? `${row.championId}:${row.position}` : row.championId)"
       virtual-scroll
       :row-props="rowProps"
       size="small"
@@ -29,6 +29,7 @@ import { useCompositionAwareInput } from '@renderer-shared/composables/useCompos
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import type { OpggChampionDataRow } from '@shared/types/champion-data/opgg'
 import { useMediaQuery } from '@vueuse/core'
+import PositionLabels from '@secondary-window/components/champion-statistics/PositionLabels.vue'
 import { useTranslation } from 'i18next-vue'
 import {
   DataTableColumn,
@@ -47,13 +48,14 @@ import TierBadge from '@secondary-window/components/champion-statistics/TierBadg
 const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
 
-const { champions, isLoading } = defineProps<{
+const { champions, isLoading, showPosition } = defineProps<{
   emptyDescription?: string
   champions: OpggChampionDataRow[] | null
   isLoading: boolean
+  showPosition: boolean
 }>()
 
-const emit = defineEmits<{ champion: [id: number] }>()
+const emit = defineEmits<{ champion: [row: OpggChampionDataRow] }>()
 
 const resources = useAkariResourceProvider()
 const { match } = useChampionNameMatch()
@@ -111,8 +113,15 @@ const columns: DataTableColumns<OpggChampionDataRow> = [
             class="size-8 shrink-0"
             src={resources.champions.icon(row.championId)?.iconPath ?? ''}
           />
-          <div class="ml-2 w-25 truncate text-left text-[13px] text-black/80 dark:text-white/80">
-            {resources.champions.name(row.championId)}
+          <div class="ml-2 flex w-25 min-w-0 flex-col items-start text-left text-[13px] text-black/80 dark:text-white/80">
+            <span class="max-w-full truncate">{resources.champions.name(row.championId)}</span>
+            {showPosition && row.position && (
+              <PositionLabels
+                positions={[
+                  { value: row.position, label: t(`opgg.filters.positions.${row.position}`) }
+                ]}
+              />
+            )}
           </div>
         </div>
       )
@@ -244,7 +253,7 @@ const data = computed(() =>
 )
 
 const rowProps: DataTableCreateRowProps<OpggChampionDataRow> = (row) => ({
-  onClick: () => emit('champion', row.championId),
+  onClick: () => emit('champion', row),
   class: 'cursor-pointer'
 })
 </script>

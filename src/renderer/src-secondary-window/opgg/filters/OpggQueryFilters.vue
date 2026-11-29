@@ -20,6 +20,7 @@
     <OpggPositionSelect
       v-if="query.mode === 'ranked' || query.mode === 'flex'"
       :value="query.position"
+      :include-all="query.championId === null"
       :disabled="readOnly"
       @update:value="emit('change', { position: $event })"
     />

@@ -1,4 +1,5 @@
 import type { OpggChampionDataQuery } from '@shared/types/champion-data/opgg'
+import type { OpggRankedPosition } from '@shared/types/opgg'
 import _ from 'lodash'
 import { type ComputedRef, computed, onScopeDispose, watch } from 'vue'
 
@@ -21,7 +22,7 @@ const modes: Partial<Record<string, OpggChampionDataQuery['mode']>> = {
   URF: 'urf',
   ARURF: 'urf'
 }
-const positions: Partial<Record<string, OpggChampionDataQuery['position']>> = {
+const positions: Partial<Record<string, OpggRankedPosition>> = {
   top: 'top',
   jungle: 'jungle',
   middle: 'mid',

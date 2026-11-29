@@ -24,7 +24,7 @@ export const useChampionDataStore = defineStore('shard:champion-data-renderer', 
     flashPosition: 'auto' as FlashPosition,
     opggPreferences: {
       mode: 'ranked',
-      position: 'top',
+      position: 'all',
       region: 'global',
       tier: 'all'
     } as OpggChampionDataPreferences,

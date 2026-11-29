@@ -28,6 +28,7 @@
       <OpggRankingsTab
         v-show="currentTab === 'champions' && !showStatus"
         :champions="champions"
+        :show-position="snapshot.overviewState.query.position === 'all'"
         :is-loading="snapshot.overviewState.status === 'loading'"
         class="h-full"
         @champion="openChampion"
@@ -98,7 +99,10 @@ import OpggChampionTab from './champion-tab/OpggChampionTab.vue'
 import OpggRankingsTab from './OpggRankingsTab.vue'
 import OpggTabToolbar from './OpggTabToolbar.vue'
 import { useChampionData } from '@secondary-window/context'
-import type { OpggChampionDataQueryUpdate } from '@shared/types/champion-data/opgg'
+import type {
+  OpggChampionDataQueryUpdate,
+  OpggChampionDataRow
+} from '@shared/types/champion-data/opgg'
 import OpggQueryFilters from './filters/OpggQueryFilters.vue'
 
 const { state, controller } = useChampionData().opgg
@@ -177,7 +181,10 @@ const refresh = () => refreshPage(activePage.value)
 
 const cancel = () => controller.cancel(activePage.value)
 
-const openChampion = (id: number) => run(() => controller.open(id, activePage.value))
+const openChampion = (row: OpggChampionDataRow) =>
+  run(() =>
+    controller.open(row.championId, null, row.position ? { position: row.position } : undefined)
+  )
 
 const changeQuery = (query: OpggChampionDataQueryUpdate) =>
   run(() => controller.update(query, activePage.value))

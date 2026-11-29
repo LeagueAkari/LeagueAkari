@@ -4,7 +4,7 @@ import type { OpggChampionDataSnapshot } from '@shared/types/champion-data/opgg'
 export function createOpggSnapshot(
   preferences: OpggChampionDataPreferences = {
     mode: 'ranked',
-    position: 'top',
+    position: 'all',
     region: 'global',
     tier: 'all'
   }

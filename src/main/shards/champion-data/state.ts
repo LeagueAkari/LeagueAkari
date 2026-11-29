@@ -13,7 +13,7 @@ export class ChampionDataSettings {
   flashPosition: FlashPosition = 'auto'
   opggPreferences: OpggChampionDataPreferences = {
     mode: 'ranked',
-    position: 'top',
+    position: 'all',
     region: 'global',
     tier: 'all'
   }

@@ -17,16 +17,17 @@ import {
   renderPositionLabel
 } from '@secondary-window/components/query-filter/select-presentation'
 import { NSelect } from 'naive-ui'
-import type { OpggRankedPosition } from '@shared/types/opgg'
+import type { OpggChampionDataPreferences } from '@shared/types/champion-data'
 import { usePositionOptions } from '../utils/options'
 import { useTranslation } from 'i18next-vue'
 
-defineProps<{
-  value: OpggRankedPosition
+const { includeAll } = defineProps<{
+  value: OpggChampionDataPreferences['position']
+  includeAll: boolean
 }>()
-const emit = defineEmits<FilterSelectEvents<OpggRankedPosition>>()
+const emit = defineEmits<FilterSelectEvents<OpggChampionDataPreferences['position']>>()
 
 const { t } = useTranslation()
 
-const { positionOptions } = usePositionOptions()
+const { positionOptions } = usePositionOptions(() => includeAll)
 </script>

@@ -41,8 +41,16 @@ it('keeps each page data and actions bound to its ID when the active tab changes
     activePage: 1,
     openedPages: [1, 2],
     pages: {
-      1: { ...overview, query: { ...overview.query, championId: 1 }, champion: null },
-      2: { ...overview, query: { ...overview.query, championId: 64 }, champion: null }
+      1: {
+        ...overview,
+        query: { ...overview.query, championId: 1, position: 'top' },
+        champion: null
+      },
+      2: {
+        ...overview,
+        query: { ...overview.query, championId: 64, position: 'jungle' },
+        champion: null
+      }
     }
   }
 

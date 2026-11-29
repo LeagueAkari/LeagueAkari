@@ -61,6 +61,7 @@ opgg:
       urf: URF
       none: None
     positions:
+      all: All positions
       top: Top
       jungle: Jungle
       mid: Mid

@@ -383,8 +383,12 @@ export class OpggChampionDataController {
     this._setPage(id, { status: 'idle', error: null, stale: true })
   }
 
-  private _mergeQuery(previous: OpggChampionDataQuery, update: OpggChampionDataQueryUpdate) {
-    const query = { ...previous, ...update }
+  private _mergeQuery(
+    previous: OpggChampionDataQuery,
+    update: OpggChampionDataQueryUpdate
+  ): OpggChampionDataQuery {
+    const { championId, position, ...query } = { ...previous, ...update }
+
     if (
       (query.mode !== previous.mode || query.region !== previous.region) &&
       update.version === undefined
@@ -392,7 +396,11 @@ export class OpggChampionDataController {
       query.version = null
     }
 
-    return query
+    if (championId === null) {
+      return { ...query, championId, position }
+    }
+
+    return { ...query, championId, position: position === 'all' ? 'top' : position }
   }
 
   async updateQuery(

@@ -61,6 +61,7 @@ opgg:
       urf: 无限火力
       none: 无
     positions:
+      all: 全部位置
       top: 上单
       jungle: 打野
       mid: 中单
