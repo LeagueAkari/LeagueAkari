@@ -16,7 +16,6 @@ export function createOpggSnapshot(
     overviewState: {
       status: 'idle',
       error: null,
-      revision: 0,
       stale: true,
       query: { ...preferences, championId: null, version: null },
       version: null,

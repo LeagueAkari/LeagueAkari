@@ -424,19 +424,21 @@ describe('OP.GG renderer data flow', () => {
   })
 
   it('ignores a late closed-page response, including when the same hero is reopened', async () => {
-    const { controller, state, enableWindow, api } = setup()
+    const { controller, state, context, enableWindow, api } = setup()
     await enableWindow()
     const pending = deferred<{ data: OpggRankedChampionDetailsResponse }>()
     api.getRankedChampion.mockImplementationOnce(() => pending.promise)
     const first = controller.open(1)
     await vi.waitFor(() => expect(api.getRankedChampion).toHaveBeenCalledTimes(1))
-    controller.close(1)
+    await controller.close(1)
     await expect(first).resolves.toBe(false)
     await controller.open(1)
     const newId = state.snapshot.activePage!
     const accepted = state.snapshot.pages[newId]
     pending.reject(new Error('old request failed'))
-    await Promise.resolve()
+    await new Promise<void>((resolve) => setImmediate(resolve))
+
+    expect(context.logger.warn).not.toHaveBeenCalled()
     expect(state.snapshot.pages[newId]).toBe(accepted)
     expect(state.snapshot.pages[1]).toBeUndefined()
     expect(state.snapshot.pages[newId].status).toBe('ready')
@@ -480,8 +482,13 @@ describe('OP.GG renderer data flow', () => {
     await vi.waitFor(() => expect(api.getRankedChampions).toHaveBeenCalledTimes(2))
     const second = controller.updateQuery({ position: 'mid' })
     await second
+    const accepted = state.snapshot.pages[1]
+
     pending.resolve({ data: overview() })
     await expect(first).resolves.toBe(false)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+
+    expect(state.snapshot.pages[1]).toBe(accepted)
     expect(state.snapshot.query).toMatchObject({ tier: 'gold_plus', position: 'mid' })
     expect(state.snapshot.pages[1].champion?.summary.winRate).toBe(0.6)
     expect(state.snapshot.pages[1].stale).toBe(false)
@@ -575,6 +582,34 @@ describe('OP.GG renderer data flow', () => {
 
     await controller.refresh()
     expect(api.getMetaAugments).toHaveBeenCalledOnce()
+  })
+
+  it('only uses the latest refresh to populate a shared augment catalog', async () => {
+    const { controller, state, api, enableWindow } = setup()
+    const older = deferred<Awaited<ReturnType<typeof api.getMetaAugments>>>()
+    const newer = deferred<Awaited<ReturnType<typeof api.getMetaAugments>>>()
+    api.getMetaAugments.mockRejectedValueOnce(new Error('offline'))
+
+    await enableWindow()
+    await controller.open(1, null, { mode: 'aram_mayhem' })
+    api.getMetaAugments.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+
+    const first = controller.refresh()
+    await vi.waitFor(() => expect(api.getMetaAugments).toHaveBeenCalledTimes(2))
+
+    const second = controller.refresh()
+    await vi.waitFor(() => expect(api.getMetaAugments).toHaveBeenCalledTimes(3))
+    expect(await first).toBe(false)
+
+    older.resolve({ data: { data: [{ id: 10, rarity: 1 }] } })
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(state.snapshot.status).toBe('loading')
+
+    newer.resolve({ data: { data: [{ id: 10, rarity: 8 }] } })
+    expect(await second).toBe(true)
+    expect(state.snapshot.champion).toMatchObject({
+      kiwiAugmentGroups: [{ rarity: 'all' }, { rarity: 'kPrismatic' }]
+    })
   })
 
   it('discards a late catalog when the OP.GG source is reset', async () => {

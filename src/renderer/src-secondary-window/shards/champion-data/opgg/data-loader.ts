@@ -179,6 +179,7 @@ export class OpggChampionDataLoader {
         this._api.getAramMayhemChampionAugments(championId, { signal }),
         overview.augmentRarities ?? this._loadAugmentRarities(signal)
       ])
+      signal.throwIfAborted()
 
       overview.augmentRarities ??= augmentRarities
 

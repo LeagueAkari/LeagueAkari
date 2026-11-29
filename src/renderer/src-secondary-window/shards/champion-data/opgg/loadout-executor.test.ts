@@ -65,7 +65,6 @@ function setup() {
       champion: state.snapshot.champion,
       status: 'ready',
       error: null,
-      revision: 1,
       stale: false
     }
   }
@@ -208,7 +207,7 @@ describe('OP.GG recommendation application', () => {
     const original = state.snapshot.pages[1]
     state.snapshot.pages = {
       ...state.snapshot.pages,
-      2: { ...original, revision: 2, query: { ...original.query, position: 'mid' } }
+      2: { ...original, query: { ...original.query, position: 'mid' } }
     }
     state.snapshot.openedPages = [1, 2]
     state.snapshot.activePage = 1

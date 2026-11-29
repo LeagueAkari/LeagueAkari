@@ -25,7 +25,6 @@ import { OpggLoadoutExecutor } from './loadout-executor'
 export class OpggChampionDataController {
   private readonly _queue = new QueueKeeper([{ id: 'read', options: { concurrency: 1 } }])
 
-  private _sequence = 0
   private _pageSequence = 0
 
   private readonly _overviews = new Map<string, OpggLoadedOverview>()
@@ -135,8 +134,7 @@ export class OpggChampionDataController {
           champion: null,
           status: 'idle',
           error: null,
-          stale: true,
-          revision: ++this._sequence
+          stale: true
         }
       }
     })
@@ -271,7 +269,6 @@ export class OpggChampionDataController {
           champion: null,
           status: 'idle',
           error: null,
-          revision: ++this._sequence,
           stale: true
         }
       }
@@ -364,8 +361,7 @@ export class OpggChampionDataController {
         ...snapshot.overviewState,
         status: 'idle',
         error: null,
-        stale: true,
-        revision: ++this._sequence
+        stale: true
       },
       pages: Object.fromEntries(
         Object.entries(snapshot.pages).map(([id, page]) => [
@@ -375,8 +371,7 @@ export class OpggChampionDataController {
             champion: clear ? null : page.champion,
             status: 'idle',
             error: null,
-            stale: true,
-            revision: ++this._sequence
+            stale: true
           }
         ])
       )
@@ -385,7 +380,7 @@ export class OpggChampionDataController {
 
   cancelPage(id: number | null) {
     this._queue.cancelById('page:' + id)
-    this._setPage(id, { status: 'idle', error: null, stale: true, revision: ++this._sequence })
+    this._setPage(id, { status: 'idle', error: null, stale: true })
   }
 
   private _mergeQuery(previous: OpggChampionDataQuery, update: OpggChampionDataQueryUpdate) {
@@ -451,101 +446,96 @@ export class OpggChampionDataController {
   }
 
   private async _request(id: number | null, force = false): Promise<boolean> {
-    if (!this._enabled() || !this._page(id)) {
+    const page = this._page(id)
+    if (!this._enabled() || !page) {
       return false
     }
 
-    const revision = ++this._sequence
     const currentGame =
       id === null ? undefined : this._context.state.snapshot.pages[id]?.currentGame
     if (currentGame?.unavailableReason) {
       return false
     }
 
-    const query = {
-      ...(currentGame?.requestedQuery ?? this._page(id).query)
-    }
-
-    this._setPage(id, { status: 'loading', error: null, stale: true, revision })
-
-    const current = () => this._page(id)?.revision === revision
-
-    const request = this._queue
-      .replace('read', 'page:' + id, async ({ signal }) => {
-        const resolved = await this._loader.resolveTarget(
-          query,
-          signal,
-          force && (id === null || Boolean(currentGame))
-        )
-        if (!current()) {
-          return false
-        }
-
-        const key = JSON.stringify(resolved.target)
-        let overview = this._overviews.get(key)
-        if (!overview || (force && (id === null || Boolean(currentGame)))) {
-          overview = await this._loader.loadOverview(resolved.target, signal)
-          if (!current()) {
-            return false
-          }
-
-          this._overviews.set(key, overview)
-          // Bound the session cache; open pages retain their rendered data.
-          if (this._overviews.size > 24) {
-            this._overviews.delete(this._overviews.keys().next().value!)
-          }
-        }
-
-        const version = resolved.target.mode === 'aram_mayhem' ? null : resolved.target.version
-        const champion =
-          id === null
-            ? null
-            : await this._loader.loadChampion(overview, query.championId!, query.position, signal)
-        if (!current()) {
-          return false
-        }
-
-        const patch = {
-          query: { ...query, version },
-          version,
-          versions: resolved.versions,
-          status: 'ready' as const,
-          error: null,
-          stale: false
-        }
-        if (id === null) {
-          this._publish({
-            ...this._context.state.snapshot,
-            overview: projectOverview(overview, query.position),
-            overviewState: { ...this._page(null), ...patch }
-          })
-        } else {
-          if (champion) {
-            this._loaded.set(id, { champion, position: query.position })
-          } else {
-            this._loaded.delete(id)
-          }
-
-          this._setPage(id, {
-            ...patch,
-            champion: champion ? this._project(champion, query.position) : null
-          })
-        }
-
+    const query = { ...(currentGame?.requestedQuery ?? page.query) }
+    const refreshOverview = force && (id === null || Boolean(currentGame))
+    const request = this._queue.replace('read', 'page:' + id, async ({ signal }) => {
+      try {
+        await this._loadPage(id, query, refreshOverview, signal)
         return true
-      })
-      .catch((error) => {
-        if (!isAbortError(error) && current()) {
+      } catch (error) {
+        if (!signal.aborted && !isAbortError(error)) {
           const message = formatError(error)
           this._setPage(id, { status: 'error', error: message, stale: true })
-
           this._context.logger.warn('OP.GG page request failed', message)
         }
 
         return false
-      })
+      }
+    })
 
-    return request
+    this._setPage(id, { status: 'loading', error: null, stale: true })
+    return request.catch(() => false)
+  }
+
+  private async _loadPage(
+    id: number | null,
+    query: OpggChampionDataQuery,
+    refreshOverview: boolean,
+    signal: AbortSignal
+  ) {
+    const { target, versions } = await this._loader.resolveTarget(query, signal, refreshOverview)
+    signal.throwIfAborted()
+
+    const key = JSON.stringify(target)
+    let overview = this._overviews.get(key)
+    if (!overview || refreshOverview) {
+      overview = await this._loader.loadOverview(target, signal)
+      signal.throwIfAborted()
+
+      this._overviews.set(key, overview)
+      if (this._overviews.size > 24) {
+        this._overviews.delete(this._overviews.keys().next().value!)
+      }
+    }
+
+    const version = target.mode === 'aram_mayhem' ? null : target.version
+    const patch = {
+      query: { ...query, version },
+      version,
+      versions,
+      status: 'ready' as const,
+      error: null,
+      stale: false
+    }
+
+    if (query.championId === null) {
+      this._publish({
+        ...this._context.state.snapshot,
+        overview: projectOverview(overview, query.position),
+        overviewState: { ...this._page(null), ...patch }
+      })
+      return
+    }
+
+    const champion = await this._loader.loadChampion(
+      overview,
+      query.championId,
+      query.position,
+      signal
+    )
+    signal.throwIfAborted()
+
+    if (champion) {
+      this._loaded.set(id!, { champion, position: query.position })
+    } else {
+      this._loaded.delete(id!)
+    }
+
+    this._setPage(id, {
+      ...patch,
+      champion: champion ? this._project(champion, query.position) : null
+    })
   }
 
   private _project(champion: OpggLoadedChampion, position: OpggRankedPosition) {

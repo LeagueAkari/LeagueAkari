@@ -21,7 +21,7 @@ function sameHeroQuery(a: Qq101HeroQuery, b: Qq101HeroQuery) {
 }
 
 export class Qq101PagesController {
-  private _sequence = 0
+  private _pageSequence = 0
   private readonly _details = new Map<string, Qq101DetailsController>()
   private readonly _modeChanges = new Map<string, AbortController>()
 
@@ -57,7 +57,7 @@ export class Qq101PagesController {
       return
     }
 
-    const id = previous?.id ?? `qq101-${++this._sequence}`
+    const id = previous?.id ?? `qq101-${++this._pageSequence}`
     const page: Qq101Page = {
       id,
       championId,
@@ -191,7 +191,7 @@ export class Qq101PagesController {
       return
     }
 
-    const id = `qq101-${++this._sequence}`
+    const id = `qq101-${++this._pageSequence}`
     const page: Qq101Page = {
       id,
       championId,

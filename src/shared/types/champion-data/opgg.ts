@@ -168,7 +168,6 @@ export interface OpggChampionDataSnapshot {
 export interface OpggPageState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   error: string | null
-  revision: number
   stale: boolean
 }
 
