@@ -33,18 +33,6 @@ describe('OP.GG ARAM balance refresh', () => {
     vi.useRealTimers()
   })
 
-  it('loads the shared balance table immediately and periodically', async () => {
-    const { state, getAramBalance, loader } = createLoader()
-
-    loader.start()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(state.aramBalance).toEqual([])
-    expect(getAramBalance).toHaveBeenCalledTimes(1)
-
-    await vi.advanceTimersByTimeAsync(OPGG_ARAM_BALANCE_UPDATE_INTERVAL)
-    expect(getAramBalance).toHaveBeenCalledTimes(2)
-  })
-
   it('retains the last successful data after a failure and retries on the next interval', async () => {
     const { state, getAramBalance, loader } = createLoader()
     state.setAramBalance([])

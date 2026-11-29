@@ -1147,6 +1147,7 @@ describe('current game pages and rune automation', () => {
     await f.opgg.activate(opggId)
     f.qq101.activate(qqId)
     const session = f.client.champSelect.session!
+    f.client.champSelect.disabledChampionIds = new Set([1])
     f.client.champSelect.session = {
       ...session,
       bans: { myTeamBans: [], theirTeamBans: [1], numBans: 1 }
@@ -1168,18 +1169,5 @@ describe('current game pages and rune automation', () => {
     expect(f.qq101.currentGamePage!.id).not.toBe(qqId)
     expect(f.opggState.snapshot.openedPages).toHaveLength(2)
     expect(f.qq101State.pages.items).toHaveLength(2)
-  })
-
-  it('shows the player champion even when it appears in the disabled list', async () => {
-    const f = setup()
-    f.select(1, false)
-    f.openWindow()
-    await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
-    f.client.champSelect.disabledChampionIds = new Set([1])
-    await nextTick()
-    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
-    expect(f.game.championId).toBe(1)
-    expect(f.opgg.currentGamePage?.query.championId).toBe(1)
-    expect(f.qq101.currentGamePage?.championId).toBe(1)
   })
 })

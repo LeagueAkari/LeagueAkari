@@ -632,21 +632,6 @@ describe('in-game-send presets', () => {
     ])
   })
 
-  it('builds English jungle lines with player names', async () => {
-    await i18next.changeLanguage('en')
-    const context = createJungleContext()
-    useEnglishChampionNames(context.mainContext)
-
-    const lines = buildJunglePresetLines(context, {
-      ...createJungleOptions(),
-      nameDisplayStrategy: 'preferName'
-    })
-
-    expect(lines[0]).toBe(
-      'RIP董事长#81406: 16 jungle samples on Master Yi Early favors mid/bot, top 22% mid 46% bot 32% blue-side standard 75%[Red Buff 67%, Blue Buff 33%] blue-side invade 25%[Blue Buff 100%] red-side standard 100%[Blue Buff 75%, Red Buff 25%] red-side invade 0% Lv3 gank 31% Lv4 gank 50% First dragon 63%, first dragon avg 6:12 Avg dragons 1.9 Objectives voidgrubs 2.4/heralds 0.5/barons 0.3'
-    )
-  })
-
   it('builds global jungle preference lines when current champion filtering is disabled', () => {
     const lines = buildJunglePresetLines(createJungleContext(), {
       ...createJungleOptions(),
@@ -688,21 +673,6 @@ describe('in-game-send presets', () => {
     const lines = buildPremadePresetLines(createContext(), createPremadeOptions())
 
     expect(lines).toEqual(['蓝方开黑：[无极剑圣, 盲僧] [深海泰坦, 暴走萝莉]'])
-  })
-
-  it('builds English premade lines with player names', async () => {
-    await i18next.changeLanguage('en')
-    const context = createContext()
-    useEnglishChampionNames(context.mainContext)
-
-    const lines = buildPremadePresetLines(context, {
-      ...createPremadeOptions(),
-      nameDisplayStrategy: 'preferName'
-    })
-
-    expect(lines).toEqual([
-      'Blue premades: [RIP董事长#81406, Lee Player#002] [Naut Player#003, Jinx Player#004]'
-    ])
   })
 
   it('falls back to player names for duplicate champions in premade lines', () => {

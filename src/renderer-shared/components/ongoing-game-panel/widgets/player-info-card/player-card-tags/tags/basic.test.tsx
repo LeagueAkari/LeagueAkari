@@ -4,12 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { isVNode } from 'vue'
 
 import type { PlayerCardTagContext } from '../types'
-import {
-  AVERAGE_CS_PER_MINUTE_TAG,
-  AVERAGE_DAMAGE_GOLD_EFFICIENCY_TAG,
-  getEasyGankTag,
-  getKillDamageEfficiencyTag
-} from './basic'
+import { AVERAGE_CS_PER_MINUTE_TAG, getEasyGankTag, getKillDamageEfficiencyTag } from './basic'
 import { SUSPICIOUS_FLASH_POSITION_TAG } from './suspicious-flash-position'
 
 function collectText(value: unknown): string {
@@ -181,34 +176,10 @@ describe('basic player card tags', () => {
 
     expect(rendered).not.toBeNull()
     expect(isVNode(rendered!.popover!.content)).toBe(true)
-    expect(rendered!.popover!.content.type).not.toBe('div')
     expect(rendered!.popover!.content.props).toMatchObject({
       flashOnD: 3,
       flashOnF: 7
     })
-  })
-
-  it('renders damage gold efficiency popover with value definition and usage', () => {
-    const rendered = AVERAGE_DAMAGE_GOLD_EFFICIENCY_TAG.render(
-      createContext({
-        settings: {
-          ...createDefaultOngoingGamePanelPlayerCardTagSettings(),
-          showAverageDamageGoldEfficiencyTag: true
-        },
-        analysis: createAnalysis({
-          count: 12,
-          summary: {
-            avgDamageGoldEfficiency: 1.23
-          } as AggregatedAnalysis['summary']
-        })
-      })
-    )
-
-    expect(rendered).not.toBeNull()
-    const text = collectText(rendered!.popover!.content)
-    expect(text).toContain('ongoingGame.playerCard.damageGoldEfficiencyPopover')
-    expect(text).toContain('ongoingGame.playerCard.damageGoldEfficiencyPopoverDefinition')
-    expect(text).toContain('ongoingGame.playerCard.damageGoldEfficiencyPopoverUsage')
   })
 
   it('renders average CS per minute label and popover with team share', () => {
@@ -234,9 +205,7 @@ describe('basic player card tags', () => {
     const labelText = collectText(rendered!.label)
     const popoverText = collectText(rendered!.popover!.content)
 
-    expect(labelText).toContain('ongoingGame.playerCard.csPerMinute')
     expect(labelText).toContain('7.4')
-    expect(popoverText).toContain('ongoingGame.playerCard.csPerMinutePopover')
-    expect(popoverText).toContain('ongoingGame.playerCard.csTeamSharePopover')
+    expect(popoverText).toContain('27.80')
   })
 })

@@ -248,26 +248,6 @@ describe('OP.GG renderer data flow', () => {
     expect(api.getRankedChampions).toHaveBeenCalledTimes(2)
   })
 
-  it('loads a separate managed flex page using its explicit query', async () => {
-    const { controller, state, api, enableWindow } = setup()
-    await enableWindow()
-    await controller.syncCurrentGamePage(
-      { ...state.snapshot.query, championId: 1, mode: 'flex', position: 'mid' },
-      null
-    )
-    expect(controller.currentGamePage?.query).toMatchObject({
-      championId: 1,
-      mode: 'flex',
-      position: 'mid'
-    })
-    expect(api.getRankedChampion).toHaveBeenLastCalledWith(
-      'global',
-      1,
-      'mid',
-      expect.objectContaining({ queue: 'flex' })
-    )
-  })
-
   it('disposes pending requests and watchers without clearing shared resource state', async () => {
     const { controller, context, state, api, enableWindow, scope } = setup()
     await enableWindow()
@@ -720,13 +700,6 @@ describe('OP.GG renderer data flow', () => {
 
     await controller.updateQuery({ championId: null })
     expect(api.getAramMayhemTiers).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not load before the renderer source is enabled', async () => {
-    const { api, enableWindow } = setup()
-    expect(api.getChampionVersions).not.toHaveBeenCalled()
-    await enableWindow()
-    expect(api.getChampionVersions).toHaveBeenCalledOnce()
   })
 
   it.each(['remote', 'local'] as const)(

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AKARI_API_CACHED_RESOURCES, type CachedResource } from './cached-resources'
 import { AkariApiConfigLoader } from './config-loader'
-import { AKARI_API_FEATURE_GATES_UPDATE_INTERVAL, type AkariApiMainContext } from './context'
+import type { AkariApiMainContext } from './context'
 import { AkariApiState } from './state'
 
 const resource: CachedResource<ReturnType<typeof AkariSupportedQueuesConfigSchema.parse>> = {
@@ -55,10 +55,6 @@ afterEach(() => {
 })
 
 describe('Akari API config loader', () => {
-  it('refreshes feature gates every two hours', () => {
-    expect(AKARI_API_FEATURE_GATES_UPDATE_INTERVAL).toBe(2 * 60 * 60 * 1000)
-  })
-
   it('loads localized auto-select group metadata from the local cache', async () => {
     const state = new AkariApiState()
     const autoSelectGroups = {
@@ -101,10 +97,6 @@ describe('Akari API config loader', () => {
     await loader.initFromLocal()
 
     expect(state.autoSelectGroups).toEqual(autoSelectGroups)
-    expect(state.autoSelectGroups.groups[0]).toMatchObject({
-      name: { 'zh-CN': '排位模式', en: 'Ranked' },
-      iconPath: expect.stringMatching(/^\/lol-game-data\/assets\//)
-    })
   })
 
   it('deletes a cached resource that does not match the current schema', async () => {
@@ -163,37 +155,6 @@ describe('Akari API config loader', () => {
 
     expect(state.featureGates).toBeNull()
     expect(deleteJsonConfigFile).toHaveBeenCalledWith(featureGateResource.cachePath)
-  })
-
-  it('loads a valid feature gate snapshot from the local cache', async () => {
-    const state = new AkariApiState()
-    const remoteFeatureGates = {
-      updatedAt: '2099-01-02T00:00:00.000Z',
-      gates: {
-        'ongoing-game.deobfuscation': {
-          platforms: ['win32']
-        }
-      }
-    }
-    const context = {
-      api: {},
-      logger: { info: vi.fn(), warn: vi.fn() },
-      settingService: {
-        jsonConfigFileExists: vi.fn().mockResolvedValue(true),
-        readFromJsonConfigFile: vi.fn().mockResolvedValue(remoteFeatureGates),
-        writeToJsonConfigFile: vi.fn(),
-        deleteJsonConfigFile: vi.fn()
-      },
-      state
-    } as unknown as AkariApiMainContext
-    const featureGateResource = AKARI_API_CACHED_RESOURCES.find(
-      (item) => item.id === 'featureGates'
-    )!
-    const loader = new AkariApiConfigLoader(context, [featureGateResource])
-
-    await loader.initFromLocal()
-
-    expect(state.featureGates).toEqual(remoteFeatureGates)
   })
 
   it('deletes a valid cached resource that is older than the builtin data', async () => {

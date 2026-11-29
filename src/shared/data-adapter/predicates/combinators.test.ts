@@ -75,44 +75,18 @@ describe('gameCreationInTimeRange', () => {
     vi.useRealTimers()
   })
 
-  it('matches the last 3 hours', () => {
+  it.each([
+    ['last3Hours', 3],
+    ['last12Hours', 12],
+    ['last24Hours', 24],
+    ['last7Days', 7 * 24]
+  ] as const)('includes the exact lower bound for %s', (range, hours) => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-20T15:30:00+08:00'))
+    const cutoff = Date.now() - hours * 60 * 60 * 1000
+    const predicate = gameCreationInTimeRange(range)
 
-    const predicate = gameCreationInTimeRange('last3Hours')
-
-    expect(predicate(createScope(Date.now() - 3 * 60 * 60 * 1000))).toBe(true)
-    expect(predicate(createScope(Date.now() - 3 * 60 * 60 * 1000 - 1))).toBe(false)
-  })
-
-  it('matches the last 12 hours', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-20T15:30:00+08:00'))
-
-    const predicate = gameCreationInTimeRange('last12Hours')
-
-    expect(predicate(createScope(Date.now() - 12 * 60 * 60 * 1000))).toBe(true)
-    expect(predicate(createScope(Date.now() - 12 * 60 * 60 * 1000 - 1))).toBe(false)
-  })
-
-  it('matches the last 24 hours', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-20T15:30:00+08:00'))
-
-    const predicate = gameCreationInTimeRange('last24Hours')
-
-    expect(predicate(createScope(Date.now() - 24 * 60 * 60 * 1000))).toBe(true)
-    expect(predicate(createScope(Date.now() - 24 * 60 * 60 * 1000 - 1))).toBe(false)
-  })
-
-  it('matches rolling recent-day ranges', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-05-20T15:30:00+08:00'))
-
-    const predicate = gameCreationInTimeRange('last7Days')
-
-    expect(predicate(createScope(Date.now() - 7 * 24 * 60 * 60 * 1000))).toBe(true)
-    expect(predicate(createScope(Date.now() - 7 * 24 * 60 * 60 * 1000 - 1))).toBe(false)
+    expect(predicate(createScope(cutoff))).toBe(true)
+    expect(predicate(createScope(cutoff - 1))).toBe(false)
   })
 })
 

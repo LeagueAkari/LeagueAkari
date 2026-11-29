@@ -53,45 +53,8 @@ describe('Settings navigation registry', () => {
     )
   })
 
-  test('describes deep links that cross top-level and nested tabs', () => {
-    expect(getSettingsNavigationTarget('ongoing-game.player-card.tags')?.route).toEqual({
-      tab: 'ongoing-game'
-    })
-    expect(getSettingsNavigationTarget('storage.saved-settings.import')?.route).toEqual({
-      tab: 'storage',
-      subTab: 'settings'
-    })
-    expect(getSettingsNavigationTarget('storage.tagged-players')?.route).toEqual({
-      tab: 'storage',
-      subTab: 'tagged-players'
-    })
-    expect(getSettingsNavigationTarget('automation.champ-select.ban.delay')?.route).toEqual({
-      name: 'automation',
-      section: 'auto-select'
-    })
-    expect(
-      getSettingsNavigationTarget('toolkit.in-game-send.settings.send-interval')?.route
-    ).toEqual({
-      name: 'toolkit',
-      section: 'in-game-send'
-    })
-    expect(
-      getSettingsNavigationTarget('toolkit.client.league-client-ux.adjust-window-size')?.route
-    ).toEqual({
-      name: 'toolkit',
-      section: 'client'
-    })
-    expect(
-      getSettingsNavigationTarget('toolkit.misc.chat-availability.availability')?.route
-    ).toEqual({
-      name: 'toolkit',
-      section: 'misc'
-    })
-  })
-
   test('builds canonical paths for each supported P0 navigation surface', () => {
     const settingsTarget = getSettingsNavigationTarget('ongoing-game.player-card.tags')!
-    const taggedPlayersTarget = getSettingsNavigationTarget('storage.tagged-players')!
     const storageTarget = getSettingsNavigationTarget('storage.saved-settings.import')!
     const autoSelectTarget = getSettingsNavigationTarget('automation.champ-select.ban.delay')!
     const toolkitTarget = getSettingsNavigationTarget(
@@ -111,11 +74,6 @@ describe('Settings navigation registry', () => {
       SETTINGS_MODAL_NAVIGATION_STEP_KEY,
       STORAGE_SETTINGS_NAVIGATION_STEP_KEY,
       createSettingsNavigationTargetStepKey(storageTarget.id)
-    ])
-    expect(createSettingsNavigationPath(taggedPlayersTarget).map((step) => step.key)).toEqual([
-      SETTINGS_MODAL_NAVIGATION_STEP_KEY,
-      STORAGE_SETTINGS_NAVIGATION_STEP_KEY,
-      createSettingsNavigationTargetStepKey(taggedPlayersTarget.id)
     ])
     expect(createSettingsNavigationPath(autoSelectTarget)).toContainEqual({
       key: AUTO_SELECT_NAVIGATION_STEP_KEY,

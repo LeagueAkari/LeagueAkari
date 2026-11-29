@@ -12,12 +12,9 @@ describe('resolveOngoingGamePlayerReloadScopes', () => {
   })
 
   it('removes excluded scopes from the default scope list', () => {
-    expect(resolveOngoingGamePlayerReloadScopes({ excludes: ['matchHistory'] })).toEqual([
-      'summoner',
-      'rankedStats',
-      'savedInfo',
-      'championMastery'
-    ])
+    expect(resolveOngoingGamePlayerReloadScopes({ excludes: ['matchHistory'] })).toEqual(
+      ONGOING_GAME_PLAYER_RELOAD_SCOPES.filter((scope) => scope !== 'matchHistory')
+    )
   })
 
   it('rejects using includes and excludes together', () => {

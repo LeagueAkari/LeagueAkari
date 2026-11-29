@@ -36,21 +36,12 @@ describe('usePlayerTabsStore', () => {
       store.createTab(createTab(id))
     }
 
+    store.setCurrentTab('tab-1')
     store.moveTabToIndex('tab-1', 2)
     expect(store.tabs.map((tab) => tab.id)).toEqual(['tab-2', 'tab-3', 'tab-1', 'tab-4'])
 
     store.moveTabToIndex('tab-4', 1)
     expect(store.tabs.map((tab) => tab.id)).toEqual(['tab-2', 'tab-4', 'tab-3', 'tab-1'])
-  })
-
-  it('keeps the current tab selected while reordering', () => {
-    const store = usePlayerTabsStore()
-
-    store.createTab(createTab('tab-1'))
-    store.createTab(createTab('tab-2'), { setCurrent: true })
-
-    store.moveTabToIndex('tab-2', 0)
-
-    expect(store.currentTabId).toBe('tab-2')
+    expect(store.currentTabId).toBe('tab-1')
   })
 })

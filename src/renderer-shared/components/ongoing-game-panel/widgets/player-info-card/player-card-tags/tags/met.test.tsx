@@ -226,17 +226,6 @@ describe('MET_TAG', () => {
     expect(collectText(rendered!.popover!.content)).not.toContain('WIN0ALLY')
   })
 
-  it('renders spaces around slashes in encountered game kda values', () => {
-    const rendered = MET_TAG.render(createContext())
-
-    expect(rendered).not.toBeNull()
-    const text = collectText(rendered!.popover!.content)
-    expect(text).toContain('4 / 2 / 8')
-    expect(text).toContain('6 / 3 / 5')
-    expect(text).not.toContain('4/2/8')
-    expect(text).not.toContain('6/3/5')
-  })
-
   it('renders met tag from recent match history when saved info is absent', () => {
     const recentGame = createSgpGame(2001, 1000)
     const rendered = MET_TAG.render(

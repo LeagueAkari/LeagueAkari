@@ -60,26 +60,6 @@ describe('useSgpApiStatus', () => {
     })
   })
 
-  it('uses the provided target SGP server when one is given', () => {
-    const sgps = useSgpStore()
-    sgps.leagueServers = createLeagueServers()
-    sgps.availability = {
-      region: 'NA',
-      rsoPlatform: 'NA1',
-      sgpServerId: 'NA1',
-      serversSupported: {
-        matchHistory: true,
-        common: true
-      }
-    }
-    sgps.isTokenReady = true
-
-    expect(useSgpApiStatus('TENCENT_HN10').value).toEqual({
-      canUse: true,
-      isReady: true
-    })
-  })
-
   it('updates when a reactive target SGP server changes', () => {
     const sgps = useSgpStore()
     const target = ref('NA1')

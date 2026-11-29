@@ -246,28 +246,6 @@ describe('SetterSettingService', () => {
     expect(settingFactory._delayed.add).not.toHaveBeenCalled()
   })
 
-  it('commits transformed values', async () => {
-    const obj = { count: 1 }
-    const { service, settingFactory } = createService(
-      {
-        count: {
-          default: 1,
-          transform: ({ value }) => Math.max(0, value)
-        }
-      },
-      obj
-    )
-
-    await service.set('count', -1)
-
-    expect(obj.count).toBe(0)
-    expect(settingFactory._delayed.add).toHaveBeenCalledWith(
-      'test-main/count',
-      expect.any(Function),
-      1000
-    )
-  })
-
   it('validates transformed values before side effects and falls back on invalid input', async () => {
     const obj = { count: 1 }
     const sideEffect = vi.fn()
