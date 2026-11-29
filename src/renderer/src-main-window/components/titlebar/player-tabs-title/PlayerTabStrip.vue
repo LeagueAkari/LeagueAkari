@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers'
 import { PointerActivationConstraints } from '@dnd-kit/dom'
 import {
@@ -94,7 +95,7 @@ const emit = defineEmits<{
 const { t } = useTranslation()
 const root = useTemplateRef<HTMLElement>('root')
 const tabsList = useTemplateRef<HTMLElement>('tabsList')
-const scrollbar = useTemplateRef('scrollbar')
+const viewport = useScrollbarViewport('scrollbar')
 const dragInProgress = ref(false)
 let dragFinishedAt = 0
 
@@ -152,9 +153,6 @@ const contextMenuOptions = computed<DropdownMixedOption[]>(() => [
   }
 ])
 
-const getScrollContainer = () =>
-  scrollbar.value?.scrollbarInstRef?.containerRef as HTMLElement | undefined
-
 const findTabElement = (id: string) => {
   const elements = root.value?.querySelectorAll<HTMLElement>('[data-player-tab-id]')
 
@@ -167,7 +165,7 @@ const scrollToTab: PlayerTabStripExpose['scrollToTab'] = async (
 ) => {
   await nextTick()
 
-  const container = getScrollContainer()
+  const container = viewport.value
   const tab = findTabElement(id)
 
   if (!container || !tab) {
@@ -214,7 +212,7 @@ defineExpose<PlayerTabStripExpose>({ scrollToTab })
 
 const handleWheel = (event: WheelEvent) => {
   const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY * 0.75
-  getScrollContainer()?.scrollBy({ left: delta })
+  viewport.value?.scrollBy({ left: delta })
 }
 
 const handleTabActivate = (id: string) => {

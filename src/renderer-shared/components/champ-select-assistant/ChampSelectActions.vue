@@ -43,20 +43,21 @@
 
 <script setup lang="ts">
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { useScrollFollow } from '@renderer-shared/composables/useScrollFollow'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { Action } from '@shared/types/league-client/champ-select'
 import { useTranslation } from 'i18next-vue'
 import { NCard, NScrollbar, NTimeline, NTimelineItem } from 'naive-ui'
-import { computed, useTemplateRef } from 'vue'
+import { computed } from 'vue'
 
 const { t } = useTranslation()
 
 const lcs = useLeagueClientStore()
 
-const scrollbarEl = useTemplateRef('scrollbar')
+const viewport = useScrollbarViewport('scrollbar')
 
-useScrollFollow(() => scrollbarEl.value?.scrollbarInstRef?.containerRef, { threshold: 4 })
+useScrollFollow(viewport, { threshold: 4 })
 
 const formatActionTypeText = (action: Action) => {
   let actionName: string

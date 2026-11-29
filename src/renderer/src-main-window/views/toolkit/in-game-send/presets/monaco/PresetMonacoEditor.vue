@@ -71,7 +71,6 @@ import { loadJavaScriptMonaco, loadMonaco, type MonacoApi } from './load-monaco'
 const props = defineProps<{
   modelKey: string
   initialValue: string
-  modelUri: string
   variant: 'javascript' | 'plain-text'
   maxLength: number
   expandedTitle: string
@@ -125,10 +124,15 @@ watch(
         return
       }
 
+      const modelUri =
+        props.variant === 'javascript'
+          ? `inmemory://league-akari/in-game-send-template/${props.modelKey}.js`
+          : `inmemory://league-akari/in-game-send-fixed-text/${props.modelKey}.txt`
+
       const model = monacoApi.editor.createModel(
         props.initialValue,
         props.variant === 'javascript' ? 'javascript' : 'plaintext',
-        monacoApi.Uri.parse(props.modelUri)
+        monacoApi.Uri.parse(modelUri)
       )
 
       modelSubscription = model.onDidChangeContent(() => handleModelChange(model))

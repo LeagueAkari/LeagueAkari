@@ -3,10 +3,7 @@
     title="章节导航"
     description="点击章节定位，或滚动下方的内容。章节进入视口时，对应按钮高亮。"
   >
-    <SettingsSectionProvider
-      :viewport="scrollbar?.scrollbarInstRef?.containerRef"
-      v-slot="{ visibleSections, scrollToSection }"
-    >
+    <SettingsSectionProvider :viewport="viewport" v-slot="{ visibleSections, scrollToSection }">
       <nav aria-label="章节导航" class="mb-3 flex flex-wrap items-center gap-2">
         <NButton
           v-for="section in sections"
@@ -47,11 +44,12 @@
 </template>
 
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { SettingsSectionProvider } from '@renderer-shared/components/settings-navigation/section-scope'
 import { NButton, NCheckbox, NScrollbar } from 'naive-ui'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
 
 import StoryPanel from '../StoryPanel.vue'
 
@@ -92,7 +90,7 @@ const sections = [
   }
 ]
 
-const scrollbar = useTemplateRef('scrollbar')
+const viewport = useScrollbarViewport('scrollbar')
 const showStatistics = ref(true)
 
 const displayedSections = computed(() =>

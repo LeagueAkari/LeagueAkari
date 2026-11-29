@@ -191,6 +191,7 @@
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { useScrollFollow } from '@renderer-shared/composables/useScrollFollow'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
@@ -230,7 +231,7 @@ const sgps = useSgpStore()
 const as = useAppCommonStore()
 
 const inputEl = useTemplateRef('inputEl')
-const scrollbarEl = useTemplateRef('scrollbarEl')
+const viewport = useScrollbarViewport('scrollbarEl')
 
 const handleSearchKeydown = (event: KeyboardEvent) => {
   if (event.isComposing) {
@@ -252,7 +253,7 @@ const handleMouseUp = (event: MouseEvent, puuid: string, sgpServerId: string | n
   }
 }
 
-useScrollFollow(() => scrollbarEl.value?.scrollbarInstRef?.containerRef, {
+useScrollFollow(viewport, {
   threshold: 4,
   behavior: 'smooth'
 })

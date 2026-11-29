@@ -122,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import ItemDisplay from '@renderer-shared/components/widgets/ItemDisplay.vue'
@@ -176,7 +177,7 @@ const GRID_GAP = 8
 const VIRTUAL_ROW_HEIGHT = 80
 
 const listContainer = useTemplateRef<HTMLElement>('listContainer')
-const listScrollbar = useTemplateRef('listScrollbar')
+const listViewport = useScrollbarViewport('listScrollbar')
 const { width: listWidth } = useElementSize(listContainer)
 const columnCount = computed(() =>
   Math.max(1, Math.floor((listWidth.value + GRID_GAP) / (CARD_MIN_WIDTH + GRID_GAP)))
@@ -286,7 +287,7 @@ const {
 })
 
 watchEffect(() => {
-  virtualContainerProps.ref.value = listScrollbar.value?.scrollbarInstRef?.containerRef ?? null
+  virtualContainerProps.ref.value = listViewport.value
 })
 
 watch([selectedCategory, searchText, columnCount], () => {

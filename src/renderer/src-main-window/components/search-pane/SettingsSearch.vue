@@ -94,6 +94,7 @@
 </template>
 
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import {
   ChevronRight12Regular as ChevronRight12RegularIcon,
   Search20Regular as Search20RegularIcon
@@ -142,7 +143,7 @@ const secondaryWindow = useSecondaryWindowStore()
 const styles = useCssModule()
 const activeIndex = ref(0)
 const searchInput = useTemplateRef<InputInst>('search-input')
-const resultsScrollbar = useTemplateRef('results-scrollbar')
+const resultsViewport = useScrollbarViewport('results-scrollbar')
 const searchInputThemeOverrides = {
   color: 'transparent',
   colorFocus: 'transparent'
@@ -230,7 +231,7 @@ const {
 })
 
 watchEffect(() => {
-  virtualContainerProps.ref.value = resultsScrollbar.value?.scrollbarInstRef?.containerRef ?? null
+  virtualContainerProps.ref.value = resultsViewport.value
 })
 
 const focusSearchInput = () => {
@@ -239,7 +240,7 @@ const focusSearchInput = () => {
 
 const scrollActiveResultIntoView = () => {
   void nextTick(() => {
-    const container = resultsScrollbar.value?.scrollbarInstRef?.containerRef
+    const container = resultsViewport.value
     if (!container || activeIndex.value < 0) {
       return
     }

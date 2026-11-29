@@ -1,6 +1,6 @@
 <template>
   <div class="relative flex h-full min-h-0 flex-col">
-    <SettingsSectionProvider :viewport="scrollbar?.scrollbarInstRef?.containerRef">
+    <SettingsSectionProvider :viewport="viewport">
       <ChampionSectionNavigation v-if="showContent" source="opgg" />
       <NScrollbar
         v-if="championId"
@@ -112,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { SettingsSectionProvider } from '@renderer-shared/components/settings-navigation/section-scope'
 import ChampionSectionNavigation from '@secondary-window/components/champion-tab/ChampionSectionNavigation.vue'
 import ChampionTabHeaderStat from '@secondary-window/components/champion-tab/ChampionTabHeaderStat.vue'
@@ -120,7 +121,7 @@ import ChampionTabHeader from '@secondary-window/components/champion-tab/Champio
 import ChampionTabPlaceholder from '@secondary-window/components/champion-tab/ChampionTabPlaceholder.vue'
 import { useTranslation } from 'i18next-vue'
 import { NScrollbar } from 'naive-ui'
-import { computed, useTemplateRef } from 'vue'
+import { computed } from 'vue'
 
 import { useOpggPage } from '../context'
 import { useWinRateTheme } from '@secondary-window/components/champion-statistics/theme'
@@ -139,7 +140,7 @@ const { championId, champion, position, mode, isLoading, isDataStale, error } = 
 
 const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
-const scrollbar = useTemplateRef('scrollbar')
+const viewport = useScrollbarViewport('scrollbar')
 
 const stats = computed(() => champion.value?.summary ?? null)
 const isEmpty = computed(() => champion.value && !champion.value.hasContent)

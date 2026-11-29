@@ -191,7 +191,6 @@
             class="min-h-0 flex-1"
             :model-key="selectedItem.id"
             :initial-value="selectedDraft.code"
-            :model-uri="`inmemory://league-akari/in-game-send-template/${selectedItem.id}.js`"
             variant="javascript"
             :max-length="codeMaxLength"
             :expanded-title="t('expandedTitle', { title: getDisplayTitle(selectedDraft.title) })"

@@ -179,7 +179,6 @@
           class="flex-1"
           :model-key="selectedItem.id"
           :initial-value="draftContent"
-          :model-uri="`inmemory://league-akari/in-game-send-fixed-text/${selectedItem.id}.txt`"
           variant="plain-text"
           :max-length="contentMaxLength"
           :expanded-title="t('expandedTitle', { title: getDisplayTitle(draftTitle) })"

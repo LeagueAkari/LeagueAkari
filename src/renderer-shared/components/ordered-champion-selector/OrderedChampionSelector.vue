@@ -166,6 +166,7 @@
 <script setup lang="ts">
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { useScrollFollow } from '@renderer-shared/composables/useScrollFollow'
 import { isChampionNameMatch } from '@shared/utils/string-match'
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
@@ -175,7 +176,7 @@ import { Search as SearchIcon } from '@vicons/carbon'
 import { useVirtualList } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { NButton, NCheckbox, NIcon, NInput, NPopconfirm, NScrollbar, NSpin } from 'naive-ui'
-import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 
 import ChampionPositionFilter from './ChampionPositionFilter.vue'
 import SortableChampionRow from './SortableChampionRow.vue'
@@ -203,8 +204,8 @@ const props = withDefaults(
 const selectedChampionIds = defineModel<number[]>({ default: () => [] })
 const { t } = useTranslation()
 const dragModifiers = [RestrictToVerticalAxis]
-const candidateScrollbar = useTemplateRef('candidateScrollbar')
-const selectedScrollbar = useTemplateRef('selectedScrollbar')
+const candidateViewport = useScrollbarViewport('candidateScrollbar')
+const selectedViewport = useScrollbarViewport('selectedScrollbar')
 const selectedPosition = ref<OrderedChampionPosition | null>(null)
 const {
   inputValue: filterInput,
@@ -214,7 +215,7 @@ const {
   handleCompositionEnd: handleFilterCompositionEnd
 } = useCompositionAwareInput()
 
-useScrollFollow(() => selectedScrollbar.value?.scrollbarInstRef?.containerRef, {
+useScrollFollow(selectedViewport, {
   threshold: 4,
   behavior: 'smooth'
 })
@@ -258,8 +259,7 @@ const {
 })
 
 watchEffect(() => {
-  candidateVirtualContainerProps.ref.value =
-    candidateScrollbar.value?.scrollbarInstRef?.containerRef ?? null
+  candidateVirtualContainerProps.ref.value = candidateViewport.value
 })
 
 watch([filterQuery, selectedPosition], () => {

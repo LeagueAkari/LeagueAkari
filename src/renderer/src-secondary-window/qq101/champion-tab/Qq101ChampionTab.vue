@@ -31,7 +31,7 @@
         />
       </template>
     </div>
-    <SettingsSectionProvider :viewport="scrollbar?.scrollbarInstRef?.containerRef">
+    <SettingsSectionProvider :viewport="viewport">
       <ChampionSectionNavigation source="qq101" />
       <NScrollbar ref="scrollbar" class="min-h-0 flex-1" content-class="flex min-h-full flex-col">
         <ChampionTabFrame :champion-id="view.championId" content-class="gap-3">
@@ -346,6 +346,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import '@secondary-window/components/query-filter/filter-row.css'
 import Qq101ModeSelect from '../filters/Qq101ModeSelect.vue'
 import Qq101TierSelect from '../filters/Qq101TierSelect.vue'
@@ -368,7 +369,7 @@ import { useQq101Page } from '../context'
 import { useTranslation } from 'i18next-vue'
 import kebabCase from 'lodash/kebabCase'
 import { NButton, NFlex, NRadioGroup, NScrollbar } from 'naive-ui'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
 import RecommendationList from './RecommendationList.vue'
 import WinRateChart from './WinRateChart.vue'
 import ChampionSectionNavigation from '@secondary-window/components/champion-tab/ChampionSectionNavigation.vue'
@@ -398,7 +399,7 @@ const {
 const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
 const lcs = useLeagueClientStore()
-const scrollbar = useTemplateRef('scrollbar')
+const viewport = useScrollbarViewport('scrollbar')
 
 const view = computed(() => page.value.view!)
 const modeChange = computed(() => page.value.modeChange)
