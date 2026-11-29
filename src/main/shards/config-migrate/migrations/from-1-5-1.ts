@@ -1,6 +1,6 @@
 import { createChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
-import type { OpggChampionDataPreferences } from '@shared/types/champion-data'
-import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
+import type { SecondaryWindowAutoShowStage } from '@shared/shards/window-manager'
+import type { FlashPosition, OpggChampionDataPreferences } from '@shared/types/champion-data'
 import { Like } from 'typeorm'
 
 import { Setting } from '../../storage/entities/Settings'
@@ -16,7 +16,7 @@ const SECONDARY_WINDOW = 'window-manager-main/secondary-window'
 // The preferences written by the v1.5.1 renderer. Non-lane modes also saved "none".
 interface OpggPreferences151 extends Omit<OpggChampionDataPreferences, 'position'> {
   position: OpggChampionDataPreferences['position'] | 'none'
-  flashPosition: OpggFlashPosition
+  flashPosition: FlashPosition
 }
 
 async function migrateSecondaryWindow({ manager }: MigrationContext) {
@@ -33,10 +33,20 @@ async function migrateSecondaryWindow({ manager }: MigrationContext) {
   const auxEnabled = saved.get(`${OLD_AUX_WINDOW}/enabled`) ?? true
   const opggEnabled = saved.get(`${OLD_OPGG_WINDOW}/enabled`) ?? true
 
+  const autoShowStages: SecondaryWindowAutoShowStage[] = []
+  if (auxEnabled && (saved.get(`${OLD_AUX_WINDOW}/autoShow`) ?? true)) {
+    autoShowStages.push('lobby')
+  }
+
+  if (opggEnabled && (saved.get(`${OLD_OPGG_WINDOW}/autoShow`) ?? true)) {
+    autoShowStages.push('champ-select')
+  }
+
+  autoShowStages.push('in-game')
+
   const settings = {
     enabled: auxEnabled || opggEnabled,
-    autoShowInLobby: auxEnabled && (saved.get(`${OLD_AUX_WINDOW}/autoShow`) ?? true),
-    autoShowInChampSelect: opggEnabled && (saved.get(`${OLD_OPGG_WINDOW}/autoShow`) ?? true),
+    autoShowStages,
     showSkinSelector: saved.get(`${OLD_AUX_WINDOW}/showSkinSelector`) ?? false
   }
 
@@ -68,7 +78,7 @@ async function migrateChampionDataSettings({ manager }: MigrationContext) {
   if (preferences) {
     const { flashPosition, position, ...query } = preferences
 
-    await manager.save(Setting.create('champion-data-main/opggFlashPosition', flashPosition))
+    await manager.save(Setting.create('champion-data-main/flashPosition', flashPosition))
     await manager.save(
       Setting.create('champion-data-main/opggPreferences', {
         ...query,

@@ -291,12 +291,12 @@ settings:
         label: Enable Secondary Window
         description: View current activity, champion select controls, and champion data. Disabling this closes the secondary window.
         descriptionWithIcon: Open it from the quick icon on the right side of the title bar ({icon}) or from "Secondary Window" in the tray menu.
-      autoShowInLobby:
-        label: Show During Lobby and Matchmaking
-        description: Automatically show the secondary window during lobby, matchmaking, and ready check.
-      autoShowInChampSelect:
-        label: Show During Champion Select
-        description: Automatically show the secondary window when champion select starts.
+      autoShowStages:
+        label: Automatically Show Window
+        description: Show the window when a selected stage begins. Lobby includes matchmaking and ready check.
+        lobby: Lobby
+        champ-select: Champion Select
+        in-game: In Game
       opacity:
         label: Window Opacity
         description: Adjust the transparency level of the secondary window.

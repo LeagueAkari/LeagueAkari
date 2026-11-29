@@ -1,7 +1,8 @@
-import type {
-  BackgroundMaterialSetting,
-  DownloadTask,
-  MainWindowCloseAction
+import {
+  type BackgroundMaterialSetting,
+  type DownloadTask,
+  type MainWindowCloseAction,
+  SECONDARY_WINDOW_AUTO_SHOW_STAGES
 } from '@shared/shards/window-manager'
 import { defineStore } from 'pinia'
 import { ref, shallowReactive, shallowRef } from 'vue'
@@ -63,8 +64,7 @@ export const useSecondaryWindowStore = defineStore(
   () => {
     const settings = shallowReactive({
       enabled: true,
-      autoShowInLobby: true,
-      autoShowInChampSelect: true,
+      autoShowStages: [...SECONDARY_WINDOW_AUTO_SHOW_STAGES],
       opacity: 0.9,
       pinned: true,
       showShortcut: null as string | null,

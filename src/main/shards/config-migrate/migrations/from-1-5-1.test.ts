@@ -53,6 +53,7 @@ describe('from 1.5.1 migration', () => {
       [`${AUX}/enabled`]: true,
       [`${AUX}/autoShow`]: false,
       [`${AUX}/showSkinSelector`]: true,
+      [`${AUX}/trackedBounds`]: { x: 250, y: 300, width: 300, height: 460 },
       [`${AUX}/opacity`]: 0.5,
       [`${AUX}/quickCloseTip`]: true,
       [`${OPGG}/enabled`]: true,
@@ -69,8 +70,7 @@ describe('from 1.5.1 migration', () => {
     expect(Object.fromEntries([...settings].map(([key, setting]) => [key, setting.value]))).toEqual(
       {
         [`${SECONDARY}/enabled`]: true,
-        [`${SECONDARY}/autoShowInLobby`]: false,
-        [`${SECONDARY}/autoShowInChampSelect`]: true,
+        [`${SECONDARY}/autoShowStages`]: ['champ-select', 'in-game'],
         [`${SECONDARY}/showSkinSelector`]: true,
         [`${SECONDARY}/trackedBounds`]: bounds,
         [`${SECONDARY}/opacity`]: 0.8,
@@ -83,23 +83,20 @@ describe('from 1.5.1 migration', () => {
   })
 
   it.each([
-    [false, true, true, false, true],
-    [false, false, false, false, false]
-  ])(
-    'respects disabled windows when aux=%s and opgg=%s',
-    async (aux, opgg, enabled, lobby, selection) => {
-      const { settings, context } = setup({
-        [`${AUX}/enabled`]: aux,
-        [`${OPGG}/enabled`]: opgg
-      })
+    [true, true, true, ['lobby', 'champ-select', 'in-game']],
+    [true, false, true, ['lobby', 'in-game']],
+    [false, false, false, ['in-game']]
+  ])('respects disabled windows when aux=%s and opgg=%s', async (aux, opgg, enabled, stages) => {
+    const { settings, context } = setup({
+      [`${AUX}/enabled`]: aux,
+      [`${OPGG}/enabled`]: opgg
+    })
 
-      await migrateFrom151(context)
+    await migrateFrom151(context)
 
-      expect(settings.get(`${SECONDARY}/enabled`)?.value).toBe(enabled)
-      expect(settings.get(`${SECONDARY}/autoShowInLobby`)?.value).toBe(lobby)
-      expect(settings.get(`${SECONDARY}/autoShowInChampSelect`)?.value).toBe(selection)
-    }
-  )
+    expect(settings.get(`${SECONDARY}/enabled`)?.value).toBe(enabled)
+    expect(settings.get(`${SECONDARY}/autoShowStages`)?.value).toEqual(stages)
+  })
 
   it('moves the actual released OP.GG preferences and removes retired automation settings', async () => {
     const { settings, context } = setup({
@@ -124,7 +121,7 @@ describe('from 1.5.1 migration', () => {
       region: 'kr',
       tier: 'diamond_plus'
     })
-    expect(settings.get('champion-data-main/opggFlashPosition')?.value).toBe('f')
+    expect(settings.get('champion-data-main/flashPosition')?.value).toBe('f')
     expect(settings.get('champion-data-main/automation')?.value).toEqual({
       enabled: true,
       opgg: { region: 'kr', tier: 'diamond_plus' },

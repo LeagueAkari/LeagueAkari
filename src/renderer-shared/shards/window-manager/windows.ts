@@ -1,3 +1,5 @@
+import type { SecondaryWindowAutoShowStage } from '@shared/shards/window-manager'
+
 import { BaseAkariWindowRenderer } from './base-akari-window'
 import {
   CD_TIMER_WINDOW_MAIN_NAMESPACE,
@@ -62,16 +64,8 @@ export class AkariSecondaryWindow extends BaseAkariWindowRenderer<
     )
   }
 
-  setAutoShowInLobby(value: boolean) {
-    return this._context.setting.set(SECONDARY_WINDOW_MAIN_NAMESPACE, 'autoShowInLobby', value)
-  }
-
-  setAutoShowInChampSelect(value: boolean) {
-    return this._context.setting.set(
-      SECONDARY_WINDOW_MAIN_NAMESPACE,
-      'autoShowInChampSelect',
-      value
-    )
+  setAutoShowStages(stages: SecondaryWindowAutoShowStage[]) {
+    return this._context.setting.set(SECONDARY_WINDOW_MAIN_NAMESPACE, 'autoShowStages', stages)
   }
 
   setEnabled(value: boolean) {

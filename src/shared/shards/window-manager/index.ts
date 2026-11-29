@@ -2,6 +2,9 @@ export type MainWindowCloseAction = 'minimize-to-tray' | 'quit' | 'ask'
 
 export type BackgroundMaterialSetting = 'none' | 'system'
 
+export const SECONDARY_WINDOW_AUTO_SHOW_STAGES = ['lobby', 'champ-select', 'in-game'] as const
+export type SecondaryWindowAutoShowStage = (typeof SECONDARY_WINDOW_AUTO_SHOW_STAGES)[number]
+
 export type DownloadTaskState = 'progressing' | 'completed' | 'interrupted' | 'cancelled'
 
 export interface DownloadTask {

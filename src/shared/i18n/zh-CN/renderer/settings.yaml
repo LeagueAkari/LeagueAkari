@@ -289,12 +289,12 @@ settings:
         label: 启用副窗口
         description: 查看进行中的活动、选人操作与英雄数据。禁用后将关闭副窗口。
         descriptionWithIcon: 可通过标题栏右侧的快捷图标 ({icon})，或托盘区右键菜单中的“副窗口”打开
-      autoShowInLobby:
-        label: 大厅和匹配时自动显示
-        description: 进入大厅、匹配或接受对局阶段时，自动显示副窗口
-      autoShowInChampSelect:
-        label: 选人时自动显示
-        description: 进入英雄选择阶段时，自动显示副窗口
+      autoShowStages:
+        label: 自动显示时机
+        description: 进入所选阶段时显示副窗口。房间阶段包括匹配和对局确认。
+        lobby: 房间
+        champ-select: 英雄选择
+        in-game: 游戏内
       opacity:
         label: 副窗口不透明度
         description: 副窗口的半透明状态

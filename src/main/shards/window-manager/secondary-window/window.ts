@@ -1,5 +1,10 @@
 import { GameClientMain } from '@main/shards/game-client'
 import icon from '@resources/LA_ICON.ico?asset&asarUnpack'
+import {
+  SECONDARY_WINDOW_AUTO_SHOW_STAGES,
+  type SecondaryWindowAutoShowStage
+} from '@shared/shards/window-manager'
+import { isInActiveGame } from '@shared/types/league-client/gameflow'
 import { compareShallow, computed } from 'mobx'
 import { z } from 'zod'
 
@@ -37,8 +42,10 @@ export class AkariSecondaryWindow extends BaseAkariWindow<
       repositionWindowIfInvisible: true,
       settingSchema: {
         enabled: { default: settings.enabled, schema: z.boolean() },
-        autoShowInLobby: { default: settings.autoShowInLobby, schema: z.boolean() },
-        autoShowInChampSelect: { default: settings.autoShowInChampSelect, schema: z.boolean() },
+        autoShowStages: {
+          default: settings.autoShowStages,
+          schema: z.array(z.enum(SECONDARY_WINDOW_AUTO_SHOW_STAGES))
+        },
         showShortcut: { default: settings.showShortcut, schema: z.string().nullable() },
         showSkinSelector: { default: settings.showSkinSelector, schema: z.boolean() }
       },
@@ -58,32 +65,37 @@ export class AkariSecondaryWindow extends BaseAkariWindow<
   }
 
   private _watchSecondaryWindow() {
-    const showTiming = computed(() => {
-      if (!this.state.ready || this._leagueClient.state.connectionState !== 'connected') {
-        return null
+    const currentStage = computed<SecondaryWindowAutoShowStage | null>(() => {
+      const { phase } = this._leagueClient.data.gameflow
+      if (isInActiveGame(phase)) {
+        return 'in-game'
       }
 
-      switch (this._context.leagueClient.data.gameflow.phase) {
+      switch (phase) {
         case 'Lobby':
         case 'Matchmaking':
         case 'ReadyCheck':
-          return this.settings.autoShowInLobby ? 'lobby' : null
-
+          return 'lobby'
         case 'ChampSelect':
-          return this.settings.autoShowInChampSelect &&
-            !this._leagueClient.data.champSelect.session?.isSpectating
+          return this._leagueClient.data.champSelect.session?.isSpectating === false
             ? 'champ-select'
             : null
+        default:
+          return null
       }
-
-      return null
     })
 
-    // 按阶段展示窗口；离开该阶段后保留用户正在浏览的页面。
     this._context.mobxUtils.reaction(
-      () => showTiming.get(),
-      (timing) => {
-        if (timing) {
+      () => {
+        if (!this.settings.enabled || !this.state.ready || !this._leagueClient.state.isConnected) {
+          return null
+        }
+
+        const stage = currentStage.get()
+        return stage && this.settings.autoShowStages.includes(stage) ? stage : null
+      },
+      (stage) => {
+        if (stage) {
           this.showOrRestore()
         }
       },
@@ -154,12 +166,6 @@ export class AkariSecondaryWindow extends BaseAkariWindow<
   }
 
   protected override getSettingPropKeys() {
-    return [
-      'enabled',
-      'autoShowInLobby',
-      'autoShowInChampSelect',
-      'showShortcut',
-      'showSkinSelector'
-    ] as const
+    return ['enabled', 'autoShowStages', 'showShortcut', 'showSkinSelector'] as const
   }
 }

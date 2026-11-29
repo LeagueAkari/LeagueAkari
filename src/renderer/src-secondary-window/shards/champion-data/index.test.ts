@@ -94,7 +94,7 @@ describe('champion data window initialization', () => {
       const loadedOverview = state.overview
       await shard.setFlashPosition('f')
 
-      expect(call).toHaveBeenCalledWith(CHAMPION_DATA_MAIN_NAMESPACE, 'setOpggFlashPosition', 'f')
+      expect(call).toHaveBeenCalledWith(CHAMPION_DATA_MAIN_NAMESPACE, 'setFlashPosition', 'f')
       expect(state.overview).toBe(loadedOverview)
       expect(api.getTierList).toHaveBeenCalledOnce()
 

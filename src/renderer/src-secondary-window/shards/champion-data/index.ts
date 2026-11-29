@@ -4,8 +4,7 @@ import { LoggerRenderer } from '@renderer-shared/shards/logger'
 import { PiniaMobxUtilsRenderer } from '@renderer-shared/shards/pinia-mobx-utils'
 import { Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
 import type { ChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
-import type { ChampionDataSourcePreferences } from '@shared/types/champion-data'
-import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
+import type { ChampionDataSourcePreferences, FlashPosition } from '@shared/types/champion-data'
 
 import {
   CHAMPION_DATA_MAIN_NAMESPACE,
@@ -42,8 +41,8 @@ export class ChampionDataRenderer implements IAkariShardInitDispose {
     return this.context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setAutomation', settings)
   }
 
-  setFlashPosition(value: OpggFlashPosition): Promise<void> {
-    return this.context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setOpggFlashPosition', value)
+  setFlashPosition(value: FlashPosition): Promise<void> {
+    return this.context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setFlashPosition', value)
   }
 
   setSourcePreferences(preferences: ChampionDataSourcePreferences): Promise<void> {

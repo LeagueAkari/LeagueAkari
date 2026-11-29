@@ -95,7 +95,7 @@ import { useSecondaryWindowStore } from '@renderer-shared/shards/window-manager/
 import { ChampionDataRenderer } from '@secondary-window/shards/champion-data'
 import { useChampionDataStore } from '@secondary-window/shards/champion-data/store'
 import type { ChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
-import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
+import type { FlashPosition } from '@shared/types/champion-data'
 import { ArrowBack } from '@vicons/ionicons5'
 import { useTranslation } from 'i18next-vue'
 import {
@@ -120,12 +120,12 @@ const controller = useInstance(ChampionDataRenderer)
 const store = useChampionDataStore()
 const message = useMessage()
 
-const flashPosition = computed(() => store.settings.opggFlashPosition)
+const flashPosition = computed(() => store.settings.flashPosition)
 const automation = computed(() => store.settings.automation)
 
 const savingAutomation = ref(false)
 
-const setFlashPosition = async (value: OpggFlashPosition) => {
+const setFlashPosition = async (value: FlashPosition) => {
   try {
     await controller.setFlashPosition(value)
   } catch (error) {

@@ -1,16 +1,16 @@
 import { createChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
 import { createChampionDataSourcePreferences } from '@shared/shards/champion-data/source-preferences'
 import type {
+  FlashPosition,
   OpggChampionDataPreferences,
   Qq101ChampionDataPreferences
 } from '@shared/types/champion-data'
-import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
 import { makeAutoObservable, observableRef } from 'mobx'
 
 export class ChampionDataSettings {
   automation = createChampionDataAutomationSettings()
   sourcePreferences = createChampionDataSourcePreferences()
-  opggFlashPosition: OpggFlashPosition = 'auto'
+  flashPosition: FlashPosition = 'auto'
   opggPreferences: OpggChampionDataPreferences = {
     mode: 'ranked',
     position: 'top',

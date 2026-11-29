@@ -2,10 +2,10 @@ import { createChampionDataAutomationSettings } from '@shared/shards/champion-da
 import { createChampionDataSourcePreferences } from '@shared/shards/champion-data/source-preferences'
 import {
   CHAMPION_DATA_SOURCE_ORDER,
+  type FlashPosition,
   type OpggChampionDataPreferences,
   type Qq101ChampionDataPreferences
 } from '@shared/types/champion-data'
-import type { OpggFlashPosition } from '@shared/types/champion-data/opgg'
 import { defineStore } from 'pinia'
 import { computed, shallowReactive } from 'vue'
 
@@ -21,7 +21,7 @@ export const useChampionDataStore = defineStore('shard:champion-data-renderer', 
   const settings = shallowReactive({
     automation: createChampionDataAutomationSettings(),
     sourcePreferences: createChampionDataSourcePreferences(),
-    opggFlashPosition: 'auto' as OpggFlashPosition,
+    flashPosition: 'auto' as FlashPosition,
     opggPreferences: {
       mode: 'ranked',
       position: 'top',

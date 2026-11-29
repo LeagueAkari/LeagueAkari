@@ -31,30 +31,25 @@
           />
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.secondary.auto-show-lobby"
-          :label="t('settings.multiWindow.secondaryWindow.autoShowInLobby.label')"
-          :label-description="t('settings.multiWindow.secondaryWindow.autoShowInLobby.description')"
-          :label-width="400"
+          setting-id="multi-window.secondary.auto-show-stages"
+          :label="t('settings.multiWindow.secondaryWindow.autoShowStages.label')"
+          :label-description="t('settings.multiWindow.secondaryWindow.autoShowStages.description')"
+          :gap="16"
         >
-          <NSwitch
-            size="small"
-            :value="secondaryWindowStore.settings.autoShowInLobby"
-            @update:value="(val) => wm.secondaryWindow.setAutoShowInLobby(val)"
-          />
-        </SettingsRow>
-        <SettingsRow
-          setting-id="multi-window.secondary.auto-show-champ-select"
-          :label="t('settings.multiWindow.secondaryWindow.autoShowInChampSelect.label')"
-          :label-description="
-            t('settings.multiWindow.secondaryWindow.autoShowInChampSelect.description')
-          "
-          :label-width="400"
-        >
-          <NSwitch
-            size="small"
-            :value="secondaryWindowStore.settings.autoShowInChampSelect"
-            @update:value="(val) => wm.secondaryWindow.setAutoShowInChampSelect(val)"
-          />
+          <NCheckboxGroup
+            :value="secondaryWindowStore.settings.autoShowStages"
+            @update:value="setAutoShowStages"
+          >
+            <div class="flex flex-wrap justify-end gap-x-4 gap-y-1">
+              <NCheckbox
+                v-for="stage in SECONDARY_WINDOW_AUTO_SHOW_STAGES"
+                :key="stage"
+                :value="stage"
+              >
+                {{ t(`settings.multiWindow.secondaryWindow.autoShowStages.${stage}`) }}
+              </NCheckbox>
+            </div>
+          </NCheckboxGroup>
         </SettingsRow>
         <SettingsRow
           setting-id="multi-window.secondary.shortcut"
@@ -286,8 +281,18 @@ import {
   useSecondaryWindowStore
 } from '@renderer-shared/shards/window-manager/store'
 import { Window24Filled as Window24FilledIcon } from '@vicons/fluent'
+import { SECONDARY_WINDOW_AUTO_SHOW_STAGES } from '@shared/shards/window-manager'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
-import { NButton, NRadio, NRadioGroup, NScrollbar, NSlider, NSwitch } from 'naive-ui'
+import {
+  NButton,
+  NCheckbox,
+  NCheckboxGroup,
+  NRadio,
+  NRadioGroup,
+  NScrollbar,
+  NSlider,
+  NSwitch
+} from 'naive-ui'
 
 import ShortcutSelector from '@main-window/components/ShortcutSelector.vue'
 
@@ -299,4 +304,10 @@ const ogws = useOngoingGameWindowStore()
 const ctws = useCdTimerWindowStore()
 
 const wm = useInstance(WindowManagerRenderer)
+
+const setAutoShowStages = (values: (string | number)[]) => {
+  return wm.secondaryWindow.setAutoShowStages(
+    SECONDARY_WINDOW_AUTO_SHOW_STAGES.filter((stage) => values.includes(stage))
+  )
+}
 </script>

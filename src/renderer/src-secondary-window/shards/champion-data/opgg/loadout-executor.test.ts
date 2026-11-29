@@ -167,7 +167,7 @@ describe('OP.GG recommendation application', () => {
   ] as const)('uses the persisted Flash setting: %s', async (flashPosition, spell1Id, spell2Id) => {
     const { executor, championSelect, context } = setup()
 
-    context.settings.opggFlashPosition = flashPosition
+    context.settings.flashPosition = flashPosition
 
     await executor.apply({ ...pageIdentity, recommendationId: 'spells:0', kind: 'spells' })
     expect(championSelect.setSummonerSpells).toHaveBeenCalledWith({ spell1Id, spell2Id })

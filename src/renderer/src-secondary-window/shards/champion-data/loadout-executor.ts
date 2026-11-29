@@ -64,7 +64,7 @@ export class LoadoutExecutor implements ChampionDataCommands {
 
   async setSummonerSpells(config: SummonerSpellsConfig) {
     const store = useChampionDataStore()
-    const flashPosition = store.settings.opggFlashPosition
+    const flashPosition = store.settings.flashPosition
 
     return this.apply('spells', async (signal) => {
       const api = this._client.api.champSelect

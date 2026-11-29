@@ -12,8 +12,6 @@ export interface OpggChampionDataQuery extends OpggChampionDataPreferences {
 
 export type OpggChampionDataQueryUpdate = Partial<OpggChampionDataQuery>
 
-export type OpggFlashPosition = 'auto' | 'd' | 'f'
-
 export interface OpggChampionDataCounter {
   championId: number
   play: number

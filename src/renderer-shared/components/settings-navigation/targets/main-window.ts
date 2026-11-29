@@ -268,14 +268,9 @@ export const mainWindowTargets = [
         descriptionKey: 'settings.multiWindow.secondaryWindow.enabled.description'
       },
       {
-        id: 'multi-window.secondary.auto-show-lobby',
-        labelKey: 'settings.multiWindow.secondaryWindow.autoShowInLobby.label',
-        descriptionKey: 'settings.multiWindow.secondaryWindow.autoShowInLobby.description'
-      },
-      {
-        id: 'multi-window.secondary.auto-show-champ-select',
-        labelKey: 'settings.multiWindow.secondaryWindow.autoShowInChampSelect.label',
-        descriptionKey: 'settings.multiWindow.secondaryWindow.autoShowInChampSelect.description'
+        id: 'multi-window.secondary.auto-show-stages',
+        labelKey: 'settings.multiWindow.secondaryWindow.autoShowStages.label',
+        descriptionKey: 'settings.multiWindow.secondaryWindow.autoShowStages.description'
       },
       {
         id: 'multi-window.secondary.shortcut',

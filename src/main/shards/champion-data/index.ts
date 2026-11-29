@@ -85,8 +85,8 @@ export class ChampionDataMain implements IAkariShardInitDispose {
           default: this.settings.sourcePreferences,
           schema: championDataSourcePreferencesSchema
         },
-        opggFlashPosition: {
-          default: this.settings.opggFlashPosition,
+        flashPosition: {
+          default: this.settings.flashPosition,
           schema: z.enum(['auto', 'd', 'f'])
         },
         opggPreferences: {
@@ -122,7 +122,7 @@ export class ChampionDataMain implements IAkariShardInitDispose {
     this._mobxUtils.propSync(ChampionDataMain.id, 'settings', this.settings, [
       'automation',
       'sourcePreferences',
-      'opggFlashPosition',
+      'flashPosition',
       'opggPreferences',
       'qq101Preferences'
     ])

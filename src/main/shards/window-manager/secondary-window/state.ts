@@ -1,10 +1,10 @@
+import { SECONDARY_WINDOW_AUTO_SHOW_STAGES } from '@shared/shards/window-manager'
 import { Rectangle } from 'electron'
 import { makeAutoObservable, observableRef } from 'mobx'
 
 export class SecondaryWindowSettings {
   enabled: boolean = true
-  autoShowInLobby: boolean = true
-  autoShowInChampSelect: boolean = true
+  autoShowStages = [...SECONDARY_WINDOW_AUTO_SHOW_STAGES]
   opacity: number = 1
   pinned: boolean = true
   showShortcut: string | null = null
@@ -16,14 +16,6 @@ export class SecondaryWindowSettings {
 
   setPinned(pinned: boolean) {
     this.pinned = pinned
-  }
-
-  setAutoShowInLobby(autoShow: boolean) {
-    this.autoShowInLobby = autoShow
-  }
-
-  setAutoShowInChampSelect(autoShow: boolean) {
-    this.autoShowInChampSelect = autoShow
   }
 
   setEnabled(enabled: boolean) {
@@ -39,7 +31,7 @@ export class SecondaryWindowSettings {
   }
 
   constructor() {
-    makeAutoObservable(this)
+    makeAutoObservable(this, { autoShowStages: observableRef })
   }
 }
 

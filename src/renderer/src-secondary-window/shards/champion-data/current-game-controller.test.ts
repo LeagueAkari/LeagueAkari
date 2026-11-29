@@ -308,7 +308,7 @@ describe('current game pages and rune automation', () => {
     if (selection.status !== 'ready') {
       throw new Error('Expected ready spells')
     }
-    f.store.settings.opggFlashPosition = 'f'
+    f.store.settings.flashPosition = 'f'
     await f.runes.setSummonerSpells(selection.value)
     expect(f.champSelectApi.setSummonerSpells).toHaveBeenCalledWith({ spell1Id: 14, spell2Id: 4 })
     expect(f.perks.putPage).toHaveBeenCalledOnce()

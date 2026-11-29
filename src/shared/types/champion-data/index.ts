@@ -12,6 +12,8 @@ export const CHAMPION_DATA_SOURCE_ORDER = ['opgg', 'qq101'] as const
 
 export type ChampionDataSourceId = (typeof CHAMPION_DATA_SOURCE_ORDER)[number]
 
+export type FlashPosition = 'auto' | 'd' | 'f'
+
 export interface ChampionDataSourcePreferences {
   enabled: Record<ChampionDataSourceId, boolean>
   defaultSource: ChampionDataSourceId | null
