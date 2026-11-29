@@ -1,5 +1,32 @@
 activity:
   title: In Progress
+  header:
+    phase:
+      lobby: In lobby
+      matchmaking: In queue
+      ready-check: Match found
+      champ-select: Champion select
+      in-game: In game
+      spectating: Spectating
+    accept: Accept match
+    decline: Decline match
+    accepted: Match accepted
+    declined: Match declined
+    switchAccept: Accept instead
+    switchDecline: Decline instead
+    untilAccept: until auto-accept
+    untilQueue: until queue starts
+    estimate: 'Est. {{estimate}}'
+    estimateWithLimit: 'Est. {{estimate}} · Max {{limit}}'
+    lowPriority: 'Low priority · {{total}} total'
+    lobbyPenalty: 'Queue penalty · {{time}}'
+    waitingForMembers_one: 'Waiting for {{count}} player'
+    waitingForMembers_other: 'Waiting for {{count}} players'
+    waitingForInvitees: Waiting for invited players
+    stop: Stop matchmaking
+    stopAndDisable: Stop and turn off auto-queue
+    cancelAccept: Cancel auto-accept for this match
+    cancelQueue: Cancel auto-queue
   championBench:
     title: Champion Bench
     notInBenchMode: Not currently in a bench mode
@@ -61,31 +88,6 @@ activity:
         label: Pre-Matchmaking Delay
       autoMatchmakingWaitForInvitees:
         label: Wait for Invitees
-    panel:
-      map: Map
-      gameMode: Mode
-      wait: Waiting
-      atMost: At Most
-      autoAccept:
-        acceptIn: Auto-accept in {{seconds}} s
-        cancelButton: Cancel this auto-accept
-        declineButton: Decline Match
-        acceptButton: Accept Match
-        accepted: Accepted
-        pending: Waiting to accept match
-        subtitle1: Matches already accepted can still be declined
-        subtitle2: Matches already canceled can still be accepted
-        declined: Declined
-      matchmaking:
-        stopAndDisable: Stop matchmaking and disable auto-matchmaking
-        stop: Stop matchmaking
-        cancel: Cancel this auto-matchmaking
-        searching: Searching
-        searchIn: Searching {{seconds}} s
-        waitingForPenalty: Waiting for dodge timer {{seconds}} s
-        waitingForMembers_one: Auto-matchmaking requires {{count}} player
-        waitingForMembers_other: Auto-matchmaking requires {{count}} players
-        waitingForInvitees: Waiting for invited members
   skinSelection:
     skins_one: '{{count}} skin available'
     skins_other: '{{count}} skins available'
@@ -93,9 +95,7 @@ activity:
     success: Skin applied successfully
     failed: Skin application failed
   placeholder:
-    inProgress: In Progress
     idle: No active activities
-    spectating: Spectating
   automationPlan:
     autoPick:
       title: Auto Pick

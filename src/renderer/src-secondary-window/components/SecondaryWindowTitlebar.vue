@@ -10,14 +10,14 @@
       <NTooltip v-for="tab in tabs" :key="tab.id" placement="bottom" :disabled="tab.enabled">
         <template #trigger>
           <span
-            class="flex shrink-0 [-webkit-app-region:no-drag]"
+            class="flex min-w-0 [-webkit-app-region:no-drag]"
             :class="{ 'cursor-not-allowed': !tab.enabled }"
           >
             <button
               type="button"
               :aria-pressed="tab.id === activeTab"
               :disabled="!tab.enabled"
-              class="group relative m-0 flex h-full shrink-0 cursor-pointer appearance-none items-center border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal text-black/48 transition-colors focus-visible:outline-hidden enabled:hover:text-black/80 disabled:pointer-events-none disabled:opacity-35 dark:text-white/48 dark:enabled:hover:text-white/82"
+              class="group relative m-0 flex h-full min-w-0 cursor-pointer appearance-none items-center border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal text-black/48 transition-colors focus-visible:outline-hidden enabled:hover:text-black/80 disabled:pointer-events-none disabled:opacity-35 dark:text-white/48 dark:enabled:hover:text-white/82"
               :class="{
                 'text-blue-600! dark:text-blue-400!': tab.id === activeTab
               }"
@@ -35,17 +35,17 @@
                   />
                 </span>
               </HorizontalExpand>
-              <NIcon v-if="tab.id === 'activity'" :size="16"><Pulse /></NIcon>
-              <OpggIcon v-else-if="tab.id === 'opgg'" class="size-4" />
+              <NIcon v-if="tab.id === 'activity'" :size="16" class="shrink-0"><Pulse /></NIcon>
+              <OpggIcon v-else-if="tab.id === 'opgg'" class="size-4 shrink-0" />
               <span
                 v-else
-                class="flex h-4 min-w-5 items-center justify-center rounded-sm border border-current px-0.5 text-[9px] leading-none font-bold"
+                class="flex h-4 min-w-5 shrink-0 items-center justify-center rounded-sm border border-current px-0.5 text-[9px] leading-none font-bold"
               >
                 101
               </span>
-              <span class="pl-1.5 underline-offset-4 group-focus-visible:underline">{{
+              <MarqueeText class="ml-1.5 underline-offset-4 group-focus-visible:underline">{{
                 tab.label
-              }}</span>
+              }}</MarqueeText>
               <span
                 v-if="tab.id === activeTab"
                 class="absolute right-0 bottom-0 left-0 h-0.5 rounded-t bg-blue-600 dark:bg-blue-400"
@@ -139,6 +139,7 @@
 <script setup lang="ts">
 import OpggIcon from '@renderer-shared/assets/icon/OpggIcon.vue'
 import HorizontalExpand from '@renderer-shared/components/HorizontalExpand.vue'
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'

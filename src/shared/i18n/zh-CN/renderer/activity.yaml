@@ -1,5 +1,31 @@
 activity:
   title: 进行中
+  header:
+    phase:
+      lobby: 房间内
+      matchmaking: 匹配中
+      ready-check: 对局确认
+      champ-select: 英雄选择
+      in-game: 游戏进行中
+      spectating: 观战中
+    accept: 接受对局
+    decline: 拒绝对局
+    accepted: 对局已接受
+    declined: 对局已拒绝
+    switchAccept: 转为接受
+    switchDecline: 转为拒绝
+    untilAccept: 后自动接受
+    untilQueue: 后开始匹配
+    estimate: '预计 {{estimate}}'
+    estimateWithLimit: '预计 {{estimate}} · 最多 {{limit}}'
+    lowPriority: '低优先级等待 · 共 {{total}}'
+    lobbyPenalty: '惩罚等待 · {{time}}'
+    waitingForMembers: '等待队伍达到 {{count}} 人'
+    waitingForInvitees: 等待受邀玩家加入
+    stop: 停止匹配
+    stopAndDisable: 停止并关闭自动匹配
+    cancelAccept: 取消本次自动接受
+    cancelQueue: 取消自动匹配
   championBench:
     title: 英雄选择台
     notInBenchMode: 当前不在随机模式中
@@ -60,39 +86,13 @@ activity:
         label: 匹配前等待时间
       autoMatchmakingWaitForInvitees:
         label: 等待邀请中成员
-    panel:
-      map: 地图
-      gameMode: 模式中
-      wait: 等待
-      atMost: 最多
-      autoAccept:
-        acceptIn: 自动接受 {{seconds}} s
-        cancelButton: 取消本次自动接受
-        declineButton: 拒绝对局
-        acceptButton: 接受对局
-        accepted: 已接受
-        pending: 等待接受对局
-        subtitle1: 已经接受的对局仍可拒绝
-        subtitle2: 已经取消的对局仍可接受
-        declined: 已拒绝
-      matchmaking:
-        stopAndDisable: 停止匹配并取消自动匹配
-        stop: 停止匹配
-        cancel: 取消本次自动匹配
-        searching: 匹配中
-        searchIn: 匹配中 {{seconds}} s
-        waitingForPenalty: 等待秒退计时器 {{seconds}} s
-        waitingForMembers: 自动匹配需达到 {{count}} 人
-        waitingForInvitees: 等待邀请中成员
   skinSelection:
     skins: '{{count}} 款皮肤可用'
     button: 应用
     success: 应用皮肤成功
     failed: 应用皮肤失败
   placeholder:
-    inProgress: 游戏进行中
     idle: 当前没有进行中的活动
-    spectating: 等待观战中
   automationPlan:
     autoPick:
       title: 自动选择

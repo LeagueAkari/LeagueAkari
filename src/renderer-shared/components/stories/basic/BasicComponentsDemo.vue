@@ -16,6 +16,15 @@
       </div>
     </StoryPanel>
 
+    <StoryPanel title="Marquee text">
+      <div class="grid max-w-48 gap-3 text-sm">
+        <MarqueeText>召唤师峡谷</MarqueeText>
+        <MarqueeText>排位赛 · 跨赛区冠军邀请赛（季末冠军争夺战）</MarqueeText>
+        <MarqueeText>Summoner’s Rift · Northern Lights Championship Edition</MarqueeText>
+        <MarqueeText class="w-2">极窄宽度</MarqueeText>
+      </div>
+    </StoryPanel>
+
     <StoryPanel title="Tooltip">
       <div class="flex flex-col gap-3 text-sm">
         <TooltipWithIcon tooltip="TooltipWithIcon uses Naive UI popover and no app shard.">
@@ -50,6 +59,7 @@ import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import CopyableText from '../../CopyableText.vue'
 import ExternalLink from '../../ExternalLink.vue'
 import LeagueAkariSpan from '../../LeagueAkariSpan.vue'
+import MarqueeText from '../../MarqueeText.vue'
 import TooltipWithIcon from '../../TooltipWithIcon.vue'
 import StoryPanel from '../StoryPanel.vue'
 </script>

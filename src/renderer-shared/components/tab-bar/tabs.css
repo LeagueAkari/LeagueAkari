@@ -176,14 +176,6 @@
     @apply brightness-60;
   }
 
-  .akari-tab-bar .tab-bar-name {
-    @apply min-w-0 flex-1 overflow-hidden text-left whitespace-nowrap;
-  }
-
-  .akari-tab-bar .tab-bar-name.is-overflowing {
-    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
-  }
-
   .akari-tab-bar .tab-bar-label {
     @apply m-0 flex h-full min-w-0 items-center gap-2 rounded-xl border-0 bg-transparent px-2.5 py-0 text-xs leading-none font-medium whitespace-nowrap text-inherit outline-none;
     font-family: inherit;

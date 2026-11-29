@@ -13,7 +13,7 @@
           trigger="hover"
           placement="top"
           :delay="TAB_INPUT.tooltipDelayMs"
-          :disabled="isDragSource"
+          :disabled="isDragSource || !slots.tooltip"
         >
           <template #trigger>
             <button
@@ -35,12 +35,12 @@
                   <component :is="tab.icon" v-if="tab.icon" class="size-3.5 shrink-0" />
                 </slot>
               </span>
-              <span ref="name" class="tab-bar-name" :class="{ 'is-overflowing': nameOverflows }">
+              <MarqueeText class="flex-1 text-left">
                 <slot name="text" :tab="tab" :active="active">{{ tab.name }}</slot>
-              </span>
+              </MarqueeText>
             </button>
           </template>
-          <slot name="tooltip" :tab="tab" :active="active">{{ tab.name }}</slot>
+          <slot name="tooltip" :tab="tab" :active="active" />
         </NPopover>
 
         <div
@@ -80,10 +80,9 @@
 
 <script setup lang="ts">
 import { useSortable } from '@dnd-kit/vue/sortable'
-import { useOverflow } from '@renderer-shared/composables/useOverflowDetection'
-import { useMutationObserver } from '@vueuse/core'
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { NPopover } from 'naive-ui'
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 import type { TabBarTab } from './tab-order'
 import { TAB_INPUT, TAB_MOTION } from './tab-settings'
@@ -110,28 +109,17 @@ const emit = defineEmits<{
 
 const element = useTemplateRef<HTMLElement>('element')
 const handle = useTemplateRef<HTMLElement>('handle')
-const name = useTemplateRef<HTMLElement>('name')
 
 defineExpose({
   getElement: () => element.value,
   focus: () => handle.value?.focus({ preventScroll: true })
 })
 
-const { horizontal: nameOverflows, update: updateNameOverflow } = useOverflow(name)
-
 const actions = computed(() =>
   (tab.actions ?? []).filter((action) => action.kind !== 'close' || tab.closable !== false)
 )
 
 const isFixed = computed(() => tab.fixedPosition !== undefined)
-
-watch(() => tab.name, updateNameOverflow, { flush: 'post' })
-
-useMutationObserver(name, updateNameOverflow, {
-  childList: true,
-  characterData: true,
-  subtree: true
-})
 
 const { isDragSource } = useSortable({
   id: computed(() => tab.id),
