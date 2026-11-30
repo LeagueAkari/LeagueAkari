@@ -24,7 +24,7 @@ vi.mock('./http-api', () => ({
   createChampionDataApis: () => ({ qq101: api })
 }))
 
-describe('champion data window initialization', () => {
+describe('champion data initialization in the secondary window', () => {
   afterEach(() => {
     setActivePinia(undefined)
     vi.clearAllMocks()

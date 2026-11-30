@@ -140,7 +140,7 @@ titlebar:
     noticeOk: Got it
     noticeSeeMore: See More
     github: Project GitHub
-    secondaryWindow: Champion Data
+    secondaryWindow: $t(settings.multiWindow.secondaryWindow.title)
     backgroundTasks: Background Tasks
     themeSelector:
       title: Theme Palette
@@ -219,6 +219,7 @@ backgroundTasks:
   emptyPlaceholder: No background tasks
 
 secondaryWindow:
+  backToActivity: Back to $t(activity.title)
   sectionNavigation: On this page
   itemProgression:
     kind: Build statistics type

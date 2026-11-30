@@ -139,7 +139,7 @@ titlebar:
     noticeOk: 确认
     noticeSeeMore: 查看详情
     github: 项目主页
-    secondaryWindow: 英雄数据
+    secondaryWindow: $t(settings.multiWindow.secondaryWindow.title)
     backgroundTasks: 后台任务
     themeSelector:
       title: 主题配色
@@ -218,6 +218,7 @@ backgroundTasks:
   emptyPlaceholder: 无后台任务
 
 secondaryWindow:
+  backToActivity: 返回「$t(activity.title)」
   sectionNavigation: 章节导航
   itemProgression:
     kind: 出装统计类型

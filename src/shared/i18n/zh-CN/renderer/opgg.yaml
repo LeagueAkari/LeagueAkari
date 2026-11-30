@@ -30,13 +30,6 @@ opgg:
     label: OP.GG 页面
     close: 关闭标签页
     closeOthers: 关闭其他标签页
-  titlebar:
-    title: 英雄数据
-    close: 关闭
-    minimize: 最小化
-    pin: 置顶
-    unpin: 取消置顶
-    repositionToAlignLeagueClientUx: 贴附到客户端
   filters:
     refresh: 刷新
     champions: 梯队
@@ -172,8 +165,6 @@ opgg:
     noVersionFound: 未找到版本
     dataUnavailable: 当前数据源不支持此模式或暂不可用
     settings:
-      title: 英雄数据设置
-      back: 返回英雄数据
       sections:
         window: 窗口设置
         sources: 数据源
@@ -195,15 +186,6 @@ opgg:
           d: D（左侧）
           f: F（右侧）
           auto: 自动
-      autoApplyRunes:
-        label: 自动应用符文
-        description: 若英雄数据匹配当前模式，自动应用最高出场率的符文。仅当英雄数据窗口启用且可见时生效
-      autoApplySpells:
-        label: 自动应用召唤师技能
-        description: 若英雄数据匹配当前模式，自动应用最高出场率的召唤师技能。仅当英雄数据窗口启用且可见时生效
-      autoApplyItems:
-        label: 自动应用装备方案
-        description: 若英雄数据匹配当前模式，自动应用装备方案。仅当英雄数据窗口启用且可见时生效
     success: '请求已发送: {{reason}}'
     summonerSpells: 召唤师技能
     runes: 符文配法

@@ -6,7 +6,7 @@
           <NButton
             quaternary
             size="small"
-            :aria-label="t('opgg.view.settings.back')"
+            :aria-label="t('secondaryWindow.backToActivity')"
             @click="router.push('/')"
           >
             <template #icon
@@ -14,7 +14,7 @@
             ></template>
           </NButton>
         </template>
-        {{ t('opgg.view.settings.back') }}
+        {{ t('secondaryWindow.backToActivity') }}
       </NTooltip>
       <div
         role="heading"

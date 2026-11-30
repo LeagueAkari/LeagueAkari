@@ -30,13 +30,6 @@ opgg:
     label: OP.GG pages
     close: Close tab
     closeOthers: Close other tabs
-  titlebar:
-    title: Champion Data
-    close: Close
-    minimize: Minimize
-    pin: Pin
-    unpin: Unpin
-    repositionToAlignLeagueClientUx: Align with League Client UX
   filters:
     refresh: Refresh
     champions: Tier
@@ -172,8 +165,6 @@ opgg:
     noVersionFound: No version found
     dataUnavailable: The selected source does not support this mode or is unavailable
     settings:
-      title: Champion Data Settings
-      back: Back to Champion Data
       sections:
         window: Window
         sources: Data Sources
@@ -195,15 +186,6 @@ opgg:
           d: D (Left)
           f: F (Right)
           auto: Automatic
-      autoApplyRunes:
-        label: Auto Apply Runes
-        description: Automatically apply the highest pick rate runes if the champion data matches the current mode. Only effective when the champion data window is enabled and visible
-      autoApplySpells:
-        label: Auto Apply Summoner Spells
-        description: Automatically apply the highest pick rate summoner spells if the champion data matches the current mode. Only effective when the champion data window is enabled and visible
-      autoApplyItems:
-        label: Auto Apply Item Builds
-        description: Automatically apply item builds if the champion data matches the current mode. Only effective when the champion data window is enabled and visible
     success: 'Request sent: {{reason}}'
     summonerSpells: Summoner Spells
     runes: Rune Builds
