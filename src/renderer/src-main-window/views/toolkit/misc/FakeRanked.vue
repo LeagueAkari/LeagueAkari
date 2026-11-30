@@ -130,12 +130,12 @@ const handleSet = async () => {
     await am.setRankedStatus(rankedStatus)
 
     if (!lcs.isConnected) {
-      message.success(t('toolkit.fakeRanked.saved'), { duration: 1000 })
+      message.success(() => t('toolkit.fakeRanked.saved'), { duration: 1000 })
       return
     }
 
     await am.applyRankedStatus(rankedStatus)
-    message.success(t('toolkit.fakeRanked.commonSuccess'), { duration: 1000 })
+    message.success(() => t('toolkit.fakeRanked.commonSuccess'), { duration: 1000 })
   } catch (error) {
     notification.warning({
       title: () => t('toolkit.fakeRanked.set.failedNotification.title'),

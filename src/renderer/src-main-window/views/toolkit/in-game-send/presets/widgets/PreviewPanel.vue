@@ -92,9 +92,9 @@ async function handleCopy() {
 
   try {
     await writeClipboardText(previewText.value)
-    message.success(t('copied'))
+    message.success(() => t('copied'))
   } catch (error) {
-    message.error(t('copyFailed'))
+    message.error(() => t('copyFailed'))
   }
 }
 </script>

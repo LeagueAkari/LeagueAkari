@@ -106,7 +106,7 @@ const handleSelect = async (championId: number, complete: boolean) => {
     }
   } catch (error: any) {
     logger.warn(componentName, 'Failed to swap or pick champion', error)
-    message.warning(t('activity.championBench.swapFailed', { reason: error.message }))
+    message.warning(() => t('activity.championBench.swapFailed', { reason: error.message }))
   } finally {
     isSelecting.value = false
   }

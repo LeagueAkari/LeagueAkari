@@ -688,12 +688,14 @@ const handleMainWindowBackgroundModeUpdate = (value: string | number | boolean) 
 const dialog = useDialog()
 const handleDisableHardwareAcceleration = (val: boolean) => {
   dialog.warning({
-    title: val
-      ? t('settings.app.misc.disableHardwareAccelerationDialog.disableText')
-      : t('settings.app.misc.disableHardwareAccelerationDialog.enableText'),
-    content: val
-      ? t('settings.app.misc.disableHardwareAccelerationDialog.disableConfirmation')
-      : t('settings.app.misc.disableHardwareAccelerationDialog.enableConfirmation'),
+    title: () =>
+      val
+        ? t('settings.app.misc.disableHardwareAccelerationDialog.disableText')
+        : t('settings.app.misc.disableHardwareAccelerationDialog.enableText'),
+    content: () =>
+      val
+        ? t('settings.app.misc.disableHardwareAccelerationDialog.disableConfirmation')
+        : t('settings.app.misc.disableHardwareAccelerationDialog.enableConfirmation'),
     positiveText: t('settings.app.misc.disableHardwareAccelerationDialog.positiveText'),
     negativeText: t('settings.app.misc.disableHardwareAccelerationDialog.negativeText'),
     onPositiveClick: async () => {
@@ -704,8 +706,8 @@ const handleDisableHardwareAcceleration = (val: boolean) => {
 
 const handleUninstallApp = () => {
   dialog.warning({
-    title: t('settings.app.misc.uninstallApp.title'),
-    content: t('settings.app.misc.uninstallApp.content'),
+    title: () => t('settings.app.misc.uninstallApp.title'),
+    content: () => t('settings.app.misc.uninstallApp.content'),
     positiveText: t('settings.app.misc.uninstallApp.positiveText'),
     negativeText: t('settings.app.misc.uninstallApp.negativeText'),
     onPositiveClick: async () => {

@@ -197,12 +197,14 @@ const handleOpenSelfTab = () => {
   }
 }
 
-const launch = async (fn: () => Promise<any>, name: string) => {
+const launch = async (fn: () => Promise<any>, name: () => string) => {
   try {
     await fn()
-    message.success(t('startup.launcher.successMessage', { name }))
+    message.success(() => t('startup.launcher.successMessage', { name: name() }))
   } catch (error) {
-    message.error(t('startup.launcher.failedMessage', { name, reason: (error as any).message }))
+    message.error(() =>
+      t('startup.launcher.failedMessage', { name: name(), reason: (error as any).message })
+    )
   }
 }
 
@@ -219,7 +221,7 @@ const launchItems = computed(() => {
       name: t('startup.launcher.tcls'),
       imgUrl: leagueIco,
       path: cis.tclsExecutablePath,
-      launch: () => launch(ci.launchTencentTcls.bind(ci), t('startup.launcher.tcls'))
+      launch: () => launch(ci.launchTencentTcls.bind(ci), () => t('startup.launcher.tcls'))
     })
   }
 
@@ -228,7 +230,8 @@ const launchItems = computed(() => {
       name: t('startup.launcher.weGame'),
       imgUrl: weGameIco,
       path: cis.weGameLauncherExecutablePath,
-      launch: () => launch(ci.launchWeGameLeagueOfLegends.bind(ci), t('startup.launcher.weGame'))
+      launch: () =>
+        launch(ci.launchWeGameLeagueOfLegends.bind(ci), () => t('startup.launcher.weGame'))
     })
   }
 
@@ -237,7 +240,8 @@ const launchItems = computed(() => {
       name: t('startup.launcher.riotClient'),
       imgUrl: riotClient,
       path: cis.officialRiotClientExecutablePath,
-      launch: () => launch(ci.launchDefaultRiotClient.bind(ci), t('startup.launcher.riotClient'))
+      launch: () =>
+        launch(ci.launchDefaultRiotClient.bind(ci), () => t('startup.launcher.riotClient'))
     })
   }
 

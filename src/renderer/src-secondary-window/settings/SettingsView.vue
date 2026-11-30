@@ -139,7 +139,7 @@ const saveAutomation = async (value: ChampionDataAutomationSettings) => {
   try {
     await controller.setAutomation(value)
   } catch {
-    message.error(t('opgg.view.settings.sources.saveFailed'))
+    message.error(() => t('opgg.view.settings.sources.saveFailed'))
   } finally {
     savingAutomation.value = false
   }

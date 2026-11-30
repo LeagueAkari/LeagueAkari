@@ -149,8 +149,8 @@ const handlePageUpdate = (value: string | number) => {
 
   if (requireSummonerConfirmation.value) {
     dialog.warning({
-      title: t('titlebar.search.streamerModeTitle'),
-      content: t('titlebar.search.streamerModeWarning'),
+      title: () => t('titlebar.search.streamerModeTitle'),
+      content: () => t('titlebar.search.streamerModeWarning'),
       positiveText: t('titlebar.search.continue'),
       negativeText: t('titlebar.search.cancel'),
       onPositiveClick: () => selectSummonerPage(true)

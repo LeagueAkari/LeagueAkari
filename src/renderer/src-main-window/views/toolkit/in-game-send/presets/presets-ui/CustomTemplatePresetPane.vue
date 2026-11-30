@@ -491,7 +491,7 @@ async function handleCreate() {
     selectedId.value = item.id
   } catch (error) {
     logger.warn(componentName, 'Failed to create custom template', error)
-    message.error(t('createFailed'))
+    message.error(() => t('createFailed'))
   } finally {
     isCreating.value = false
   }
@@ -513,10 +513,10 @@ async function handleSave() {
     draftCodeLength.value = code.length
     isDirty.value = false
     isEditingTitle.value = false
-    message.success(t('saved'))
+    message.success(() => t('saved'))
   } catch (error) {
     logger.warn(componentName, 'Failed to save custom template', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   } finally {
     isSaving.value = false
   }
@@ -547,10 +547,10 @@ async function handleDelete(id: string) {
     if (selectedId.value === id) {
       selectedId.value = nextSelectedId
     }
-    message.success(t('deleted'))
+    message.success(() => t('deleted'))
   } catch (error) {
     logger.warn(componentName, 'Failed to delete custom template', error)
-    message.error(t('deleteFailed'))
+    message.error(() => t('deleteFailed'))
   } finally {
     if (pendingTitleEditItemId.value === id) {
       pendingTitleEditItemId.value = null
@@ -591,7 +591,7 @@ async function handleSetShortcut(target: InGameSendPresetTarget, shortcutId: str
     })
   } catch (error) {
     logger.warn(componentName, 'Failed to update custom template shortcut', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   }
 }
 
@@ -605,7 +605,7 @@ async function handleDryRun(target: InGameSendPresetTarget) {
     previewedLines.value = { targetId: target, createdAt: Date.now(), lines }
   } catch (error) {
     logger.warn(componentName, 'Custom template dry run failed', error)
-    message.error(t('runFailed'))
+    message.error(() => t('runFailed'))
   }
 }
 
@@ -618,7 +618,7 @@ async function handleSend(target: InGameSendPresetTarget) {
     return await customTemplatePreset.send(selectedItem.value.id, target)
   } catch (error) {
     logger.warn(componentName, 'Custom template send failed', error)
-    message.error(t('runFailed'))
+    message.error(() => t('runFailed'))
     return false
   }
 }

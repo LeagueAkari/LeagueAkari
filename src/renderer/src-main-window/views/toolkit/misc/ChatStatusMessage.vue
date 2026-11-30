@@ -94,12 +94,12 @@ const handleSetChatStatusMessage = async () => {
     }
 
     if (!lcs.isConnected) {
-      message.success(t('toolkit.chatStatusMessage.message.saved'))
+      message.success(() => t('toolkit.chatStatusMessage.message.saved'))
       return
     }
 
     await am.applyStatusMessage(text.value)
-    message.success(t('toolkit.chatStatusMessage.message.success'))
+    message.success(() => t('toolkit.chatStatusMessage.message.success'))
   } catch (error) {
     notification.warning({
       title: () => t('toolkit.chatStatusMessage.message.failedNotification.title'),

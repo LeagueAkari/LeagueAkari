@@ -169,7 +169,7 @@ const saveSources = async (preferences: ChampionDataSourcePreferences) => {
   try {
     await championData.setSourcePreferences(preferences)
   } catch {
-    message.error(t('opgg.view.settings.sources.saveFailed'))
+    message.error(() => t('opgg.view.settings.sources.saveFailed'))
   } finally {
     saving.value = false
   }

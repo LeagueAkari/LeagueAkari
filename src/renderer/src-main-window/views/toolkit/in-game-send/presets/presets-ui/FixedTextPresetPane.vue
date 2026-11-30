@@ -439,12 +439,12 @@ const saveCurrent = async () => {
     draftContent.value = content
     draftContentLength.value = content.length
     isDirty.value = false
-    message.success(t('saved'))
+    message.success(() => t('saved'))
 
     return true
   } catch (error) {
     logger.warn(componentName, 'Failed to update fixed text preset', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
     return false
   } finally {
     isSaving.value = false
@@ -524,7 +524,7 @@ const handleCreate = async () => {
     titleInputRef.value?.focus()
   } catch (error) {
     logger.warn(componentName, 'Failed to create fixed text preset', error)
-    message.error(t('createFailed'))
+    message.error(() => t('createFailed'))
   } finally {
     isCreating.value = false
   }
@@ -550,10 +550,10 @@ const handleDelete = async (id: string) => {
       isEditingTitle.value = false
     }
 
-    message.success(t('deleted'))
+    message.success(() => t('deleted'))
   } catch (error) {
     logger.warn(componentName, 'Failed to delete fixed text preset', error)
-    message.error(t('deleteFailed'))
+    message.error(() => t('deleteFailed'))
   }
 }
 
@@ -586,10 +586,10 @@ const handleShortcutUpdate = async (shortcutId: string | null) => {
 
   try {
     await fixedTextPreset.setShortcut(selectedItem.value.id, shortcutId)
-    message.success(t('saved'))
+    message.success(() => t('saved'))
   } catch (error) {
     logger.warn(componentName, 'Failed to update fixed text preset shortcut', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   }
 }
 
@@ -602,7 +602,7 @@ const handleSend = async () => {
 
   if (sent) {
     const title = getTrimmedTitle(selectedItem.value.title)
-    message.success(title ? t('sendSucceededWithTitle', { title }) : t('sendSucceeded'))
+    message.success(() => (title ? t('sendSucceededWithTitle', { title }) : t('sendSucceeded')))
   }
 }
 </script>

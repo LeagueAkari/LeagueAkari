@@ -73,13 +73,13 @@ export function provideQq101Page(id: () => string) {
     try {
       await controller.applyRunes(pageId.value, index)
 
-      message.success(t('opgg.automation.status.applied'))
+      message.success(() => t('opgg.automation.status.applied'))
     } catch (error) {
       if (isAbortError(error)) {
         return
       }
 
-      message.warning(t('opgg.view.setRunesFailedMessage', { reason: String(error) }))
+      message.warning(() => t('opgg.view.setRunesFailedMessage', { reason: String(error) }))
     }
   }
 

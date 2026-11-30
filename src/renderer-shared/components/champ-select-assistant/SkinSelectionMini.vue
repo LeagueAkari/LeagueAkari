@@ -173,10 +173,10 @@ const handleSetSkin = async (skinId: number) => {
 
   try {
     await lc.api.champSelect.setSkin(skinId)
-    message.success(t('activity.skinSelection.success'))
+    message.success(() => t('activity.skinSelection.success'))
   } catch (error) {
     logger.warn(componentName, 'Failed to set champion select skin', error)
-    message.warning(t('activity.skinSelection.failed'))
+    message.warning(() => t('activity.skinSelection.failed'))
   } finally {
     isSettingSkin.value = false
   }

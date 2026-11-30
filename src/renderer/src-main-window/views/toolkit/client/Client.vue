@@ -227,8 +227,8 @@ const fixWindowMethodAOptions = reactive({
 
 const handleFixWindowMethodA = async () => {
   dialog.warning({
-    title: t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.title'),
-    content: t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.content'),
+    title: () => t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.title'),
+    content: () => t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.content'),
     positiveText: t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.positiveText'),
     negativeText: t('toolkit.client.leagueClientUx.fixWindowMethodAOptions.dialog.negativeText'),
     onPositiveClick: async () => {
@@ -280,12 +280,12 @@ const handleSetSettingsFileMode = async (mode: 'readonly' | 'writable') => {
     settingFileMode.value = await gc.getSettingsFileReadonlyOrWritable()
 
     if (mode === 'readonly') {
-      message.success(t('toolkit.client.gameClient.settingsFileMode.setToReadonly'))
+      message.success(() => t('toolkit.client.gameClient.settingsFileMode.setToReadonly'))
     } else {
-      message.success(t('toolkit.client.gameClient.settingsFileMode.setToWritable'))
+      message.success(() => t('toolkit.client.gameClient.settingsFileMode.setToWritable'))
     }
   } catch (error: any) {
-    message.warning(
+    message.warning(() =>
       t('toolkit.client.gameClient.settingsFileMode.failedToSet', {
         reason: error.message
       })

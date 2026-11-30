@@ -125,7 +125,12 @@ async function handleSend(target: PresetTarget) {
   const sent = await send(target.id)
 
   if (sent) {
-    message.success(t('sendSucceeded', { preset: props.presetLabel, target: target.label }))
+    message.success(() =>
+      t('sendSucceeded', {
+        preset: props.presetLabel,
+        target: t(`toolkit.inGameSend.presets.targets.${target.id}.label`, { keyPrefix: '' })
+      })
+    )
   }
 }
 </script>
