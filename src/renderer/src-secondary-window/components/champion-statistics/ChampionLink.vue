@@ -6,15 +6,17 @@
     @click="emit('select', championId)"
   >
     <LcuImage :src="resources.champions.icon(championId)?.iconPath" class="size-6 shrink-0" />
-    <span class="truncate">{{ resources.champions.name(championId) }}</span>
+    <MarqueeText v-if="marquee">{{ resources.champions.name(championId) }}</MarqueeText>
+    <span v-else class="truncate">{{ resources.champions.name(championId) }}</span>
   </button>
 </template>
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 
-defineProps<{ championId: number; disabled?: boolean }>()
+defineProps<{ championId: number; disabled?: boolean; marquee?: boolean }>()
 
 const emit = defineEmits<{ select: [championId: number] }>()
 

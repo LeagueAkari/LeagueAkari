@@ -32,6 +32,7 @@ import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
+import { Dismiss12Regular } from '@vicons/fluent'
 import { useElementSize } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import {
@@ -39,6 +40,7 @@ import {
   NButton,
   NEllipsis,
   NEmpty,
+  NIcon,
   NInput,
   NPopover,
   NTag,
@@ -232,16 +234,24 @@ const renderName = (row: RankingRow) => {
 
   if (row.kind === 'pair') {
     return (
-      <div class="grid auto-rows-6 items-center gap-1">
-        {row.ids.map((id) => (
-          <ChampionLink
-            key={id}
-            championId={id}
-            class="max-w-full justify-self-start"
-            disabled={loading}
-            onSelect={() => emit('champion', id)}
-          />
-        ))}
+      <div class="@container">
+        <div class="flex flex-col items-start gap-1 @min-[11rem]:flex-row @min-[11rem]:items-center">
+          {row.ids.map((id, index) => (
+            <div key={id} class="flex max-w-full min-w-0 items-center gap-1">
+              {index > 0 && (
+                <NIcon size={12} class="shrink-0 opacity-50" aria-hidden="true">
+                  <Dismiss12Regular />
+                </NIcon>
+              )}
+              <ChampionLink
+                championId={id}
+                marquee
+                disabled={loading}
+                onSelect={() => emit('champion', id)}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
