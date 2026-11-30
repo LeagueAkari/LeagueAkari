@@ -220,6 +220,13 @@ backgroundTasks:
 
 secondaryWindow:
   backToActivity: Back to $t(activity.title)
+  itemSet:
+    import: Import
+    description: Import the full item set
+    connect: Connect to the League client to import the full item set
+    success: Item set imported
+    failed: 'Could not import the item set: {{reason}}'
+    writtenToChat: '[$t(common:appName)] Imported item set: {{name}}'
   sectionNavigation: On this page
   itemProgression:
     kind: Build statistics type

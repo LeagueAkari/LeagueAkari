@@ -1,4 +1,6 @@
+import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { useChampionData } from '@secondary-window/context'
+import { buildQq101ItemSet } from '@secondary-window/shards/champion-data/qq101/item-set'
 import type { Qq101DetailSectionKey } from '@secondary-window/shards/champion-data/qq101/types'
 import { useChampionDataStore } from '@secondary-window/shards/champion-data/store'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
@@ -12,7 +14,9 @@ export type Qq101PageContext = ReturnType<typeof provideQq101Page>
 export const Qq101PageContextKey: InjectionKey<Qq101PageContext> = Symbol('Qq101PageContext')
 
 export function provideQq101Page(id: () => string) {
-  const { state, controller } = useChampionData().qq101
+  const { qq101, commands } = useChampionData()
+  const { state, controller } = qq101
+  const client = useLeagueClientStore()
   const store = useChampionDataStore()
   const { t } = useTranslation()
   const message = useMessage()
@@ -22,6 +26,16 @@ export function provideQq101Page(id: () => string) {
 
   const patches = computed(() => state.patches)
   const applying = computed(() => store.applying.runes)
+
+  const importItemSet = computed(() => {
+    const { view, modeChange } = pageState.value
+    if (!view || modeChange.status === 'loading' || !store.sourceStates.qq101.canRequest) {
+      return null
+    }
+
+    const plan = buildQq101ItemSet(view, client.gameData.championName(view.championId), t)
+    return plan && (() => commands.setItemSet(plan))
+  })
 
   const openChampion = (championId: number) =>
     controller.selectChampion(championId, undefined, pageId.value)
@@ -81,7 +95,8 @@ export function provideQq101Page(id: () => string) {
     changePreferences,
     changePosition,
     retry,
-    applyRunes
+    applyRunes,
+    importItemSet
   }
 
   provide(Qq101PageContextKey, context)

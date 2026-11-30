@@ -224,6 +224,10 @@
                           </AugmentRarityRadio>
                         </NFlex>
                       </NRadioGroup>
+                      <ImportItemSetButton
+                        v-if="section.itemBuilds && section.rows.length"
+                        :action="importItemSet"
+                      />
                       <ExpandButton
                         v-if="section.rows.length > collapsedRowCount(section)"
                         :expanded="expandedSections.has(section.title)"
@@ -262,6 +266,7 @@
                     : undefined
                 "
               >
+                <template #actions><ImportItemSetButton :action="importItemSet" /></template>
                 <template #placeholder>
                   <SectionRequestStatus
                     :status="panel.state.status"
@@ -360,6 +365,7 @@ import { useLeagueClientStore } from '@renderer-shared/shards/league-client/stor
 import RunePageDisplay from '@secondary-window/components/champion-statistics/RunePageDisplay.vue'
 import { useWinRateTheme } from '@secondary-window/components/champion-statistics/theme'
 import ExpandButton from '@secondary-window/components/champion-statistics/ExpandButton.vue'
+import ImportItemSetButton from '@secondary-window/components/champion-statistics/ImportItemSetButton.vue'
 import AugmentRarityRadio from '@secondary-window/components/champion-statistics/AugmentRarityRadio.vue'
 import ChampionTabFrame from '@secondary-window/components/champion-tab/ChampionTabFrame.vue'
 import ChampionTabHeader from '@secondary-window/components/champion-tab/ChampionTabHeader.vue'
@@ -393,6 +399,7 @@ const {
   changePosition,
   retry,
   applyRunes,
+  importItemSet,
   openChampion
 } = useQq101Page()
 

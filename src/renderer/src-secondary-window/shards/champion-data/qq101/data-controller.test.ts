@@ -47,7 +47,7 @@ function setup() {
       }
     } as unknown as Qq101RendererContext,
     loader,
-    { setRunes: vi.fn(), setSummonerSpells: vi.fn() }
+    { setRunes: vi.fn() }
   )
 
   return { store, state, getPatches, loadOverview, loadClassicLanes, call, controller }

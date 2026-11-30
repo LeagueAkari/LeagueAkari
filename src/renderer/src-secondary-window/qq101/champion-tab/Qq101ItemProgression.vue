@@ -14,6 +14,7 @@
     :combined="slots ? [{ builds: slots.core }] : []"
     :combined-label="t('qq101.details.core')"
   >
+    <template #actions><slot name="actions" /></template>
     <template #placeholder><slot name="placeholder" /></template>
     <template #metrics="{ item }">
       <StatisticValue :label="t('qq101.details.pickRate')">

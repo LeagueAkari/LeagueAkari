@@ -17,6 +17,7 @@ export type DetailCell =
 
 export interface DetailTable {
   title: string
+  itemBuilds?: boolean
   columns: string[]
   rows: DetailCell[][]
 }
@@ -74,6 +75,18 @@ function rates(row: { pickRate: number | null; winRate: number | null }) {
   return [percent(row.pickRate), percent(row.winRate)]
 }
 
+function itemTable(
+  title: string,
+  rows: { itemIds: number[]; pickRate: number | null; winRate: number | null }[] = []
+): DetailTable {
+  return {
+    title,
+    itemBuilds: true,
+    columns: ['items', 'pickRate', 'winRate'],
+    rows: rows.map((r) => [entities('item', r.itemIds), ...rates(r)])
+  }
+}
+
 export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPanel[] {
   if (view.mode === 'aram_mayhem') {
     const state = view.recommendations
@@ -93,11 +106,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
             )?.map((r) => [entities('augment', [r.augmentId]), text(r.grade), percent(r.pickRate)])
           ),
           ...(['starting', 'boots', 'core', 'items', 'builds'] as const).map((key) =>
-            table(
-              key,
-              ['items', 'pickRate', 'winRate'],
-              data?.[key].map((r) => [entities('item', r.itemIds), ...rates(r)])
-            )
+            itemTable(key, data?.[key])
           ),
           table(
             'skillOrder',
@@ -179,13 +188,7 @@ export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPane
     )
   ])
   add('build', sections.build, (d) =>
-    (['starting', 'boots'] as const).map((key) =>
-      table(
-        key,
-        ['items', 'pickRate', 'winRate'],
-        d?.slots[key].map((r) => [entities('item', r.itemIds), ...rates(r)])
-      )
-    )
+    (['starting', 'boots'] as const).map((key) => itemTable(key, d?.slots[key]))
   )
   add('matchups', sections.matchups, (d) =>
     (['favorable', 'unfavorable'] as const).map((key) =>

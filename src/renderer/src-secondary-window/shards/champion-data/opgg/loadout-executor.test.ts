@@ -1,3 +1,4 @@
+import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { createOpggSourceState } from '@secondary-window/opgg/source-context'
 import { projectDetails } from '@shared/data-adapter/opgg/projection'
 import type { OpggRankedChampionDetailsResponse } from '@shared/types/opgg'
@@ -16,6 +17,8 @@ vi.mock('@renderer-shared/i18n', () => ({
 function setup() {
   setActivePinia(createPinia())
   const state = createOpggSourceState()
+  const conversations = useLeagueClientStore().chat.conversations
+  conversations.championSelect = { id: 'selection-chat' } as typeof conversations.championSelect
   const raw = {
     data: {
       summary: { id: 1, average_stats: null, positions: [], roles: [] },
@@ -93,20 +96,19 @@ function setup() {
     state,
     settings: useChampionDataStore().settings,
     logger: { warn: vi.fn() },
-    client: transport,
     leagueClient: {
       isConnected: true,
       gameData: {
         championName: (id: number) => `Champion ${id}`,
         summonerSpells: { 4: { name: 'Flash' }, 14: { name: 'Ignite' } }
-      },
-      chat: { conversations: { championSelect: { id: 'selection-chat' } } }
+      }
     }
   } as unknown as OpggRendererContext
   const executor = new OpggLoadoutExecutor(
     context,
     new LoadoutExecutor(
       transport as unknown as ConstructorParameters<typeof LoadoutExecutor>[0],
+      context.logger,
       vi.fn()
     )
   )

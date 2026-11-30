@@ -1,8 +1,7 @@
 import { i18next } from '@renderer-shared/i18n'
-import { restoreRecipe } from '@shared/data-adapter/opgg/recipe-restore'
 import type {
-  OpggChampionDataDetails,
   OpggChampionDataSnapshot,
+  OpggItemSetGroup,
   OpggStandardDetails
 } from '@shared/types/champion-data/opgg'
 import { toRaw } from 'vue'
@@ -80,7 +79,7 @@ export class OpggLoadoutExecutor {
         throw new Error('Item set recommendation does not exist')
       }
 
-      await this._commands.apply('items', (signal) => this._applyItems(snapshot, details, signal))
+      await this._applyItems(snapshot, details.itemSet.groups)
     }
   }
 
@@ -116,7 +115,7 @@ export class OpggLoadoutExecutor {
       },
       name
     )
-    await this._sendChat(
+    await this._commands.sendChat(
       this._t('view.runesSet', {
         name,
         action: this._t(created ? 'view.create' : 'view.replace')
@@ -131,7 +130,7 @@ export class OpggLoadoutExecutor {
     })
     const spells = this._context.leagueClient.gameData.summonerSpells
 
-    await this._sendChat(
+    await this._commands.sendChat(
       this._t('view.spellsSet', {
         spell1: spells[spell1Id]?.name ?? spell1Id,
         spell2: spells[spell2Id]?.name ?? spell2Id
@@ -139,11 +138,7 @@ export class OpggLoadoutExecutor {
     )
   }
 
-  private async _applyItems(
-    snapshot: OpggChampionDataSnapshot,
-    details: Exclude<OpggChampionDataDetails, { kind: 'aram_mayhem' }>,
-    signal: AbortSignal
-  ) {
+  private _applyItems(snapshot: OpggChampionDataSnapshot, groups: OpggItemSetGroup[]) {
     const { query, version } = snapshot
     const keys = {
       starter: 'starterItem',
@@ -153,42 +148,16 @@ export class OpggLoadoutExecutor {
       last: 'itemsDesc'
     }
 
-    await this._context.client.writeItemSetsToDisk([
-      {
-        uid: `akari1-${query.championId}-${query.mode}-${query.region}-${query.tier}-${query.position}-${version ?? '_'}`,
-        title: this._name(snapshot, true),
-        sortrank: 0,
-        type: 'global',
-        map: 'any',
-        mode: 'any',
-        blocks: details.itemSet!.groups.map((group) => ({
-          type: this._t(`champion.${keys[group.kind]}`, {
-            index: group.index,
-            pickRate: group.pickRate == null ? '-' : (group.pickRate * 100).toFixed(2)
-          }),
-          items: group.items.map((id) => ({ id: restoreRecipe(id).toString(), count: 1 }))
-        })),
-        associatedChampions: [],
-        associatedMaps: [],
-        preferredItemSlots: []
-      }
-    ])
-    signal.throwIfAborted()
-    await this._sendChat(this._t('champion.writeToDisk', { name: this._name(snapshot) }))
-  }
-
-  private async _sendChat(message: string) {
-    const { leagueClient, client, logger } = this._context
-    const conversation = leagueClient.chat.conversations.championSelect
-
-    if (!conversation) {
-      return
-    }
-
-    try {
-      await client.api.chat.chatSend(conversation.id, message, 'celebration')
-    } catch (error) {
-      logger.warn('Failed to send OP.GG recommendation message', String(error))
-    }
+    return this._commands.setItemSet({
+      uid: `akari1-${query.championId}-${query.mode}-${query.region}-${query.tier}-${query.position}-${version ?? '_'}`,
+      title: this._name(snapshot, true),
+      groups: groups.map((group) => ({
+        title: this._t(`champion.${keys[group.kind]}`, {
+          index: group.index,
+          pickRate: group.pickRate == null ? '-' : (group.pickRate * 100).toFixed(2)
+        }),
+        itemIds: group.items
+      }))
+    })
   }
 }

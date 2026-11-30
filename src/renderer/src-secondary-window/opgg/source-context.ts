@@ -1,6 +1,5 @@
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource/context'
 import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
-import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import type { ChampionDataRendererContext } from '@secondary-window/shards/champion-data/context'
 import type { LoadoutExecutor } from '@secondary-window/shards/champion-data/loadout-executor'
@@ -20,8 +19,7 @@ export function createOpggSourceState() {
 export function createOpggSource(
   context: ChampionDataRendererContext,
   api: OpggHttpApiAxiosHelper,
-  commands: LoadoutExecutor,
-  client: LeagueClientRenderer
+  commands: LoadoutExecutor
 ) {
   const store = useChampionDataStore()
   const state = createOpggSourceState()
@@ -34,7 +32,6 @@ export function createOpggSource(
       leagueClient: useLeagueClientStore(),
       extraAssets: useExtraAssetsStore(),
       resources: useAkariResourceProvider(),
-      client,
 
       get canRequest() {
         return store.sourceStates.opgg.canRequest

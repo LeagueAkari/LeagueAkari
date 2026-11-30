@@ -226,9 +226,6 @@ opgg:
     prismItemText: Prism Tier Items
     coreItemText: Core Items
     itemText: Items
-    importItemSet: Import
-    addItemSet: Import the full item set
-    connectToAddItemSet: Connect to the League client to add the full item set
     augments: Augments
     augmentAll: All
     augmentGold: Gold
@@ -253,9 +250,6 @@ opgg:
       shield_amount: Shield Amount
       energy_regen: Energy Regen
       area_of_effect_damage: AoE Damage
-    writeToDisk: '[$t(common:appName)] Written to item build: {{name}}'
-    writtenToDisk: Successfully written to file
-    writeFileFailedMessage: Failed to write file {{reason}}
     bootsDesc: Boots (sorted by pick rate)
     prismItemsDesc: Prism Tier Items (sorted by pick rate)
     itemsDesc: Items (sorted by pick rate)

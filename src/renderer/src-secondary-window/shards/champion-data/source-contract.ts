@@ -33,10 +33,18 @@ export type BindCurrentGameSource = (
   input: ComputedRef<CurrentGameInput | null>
 ) => () => RecommendedLoadout
 
+export interface RecommendedItemSet {
+  uid: string
+  title: string
+  groups: { title: string; itemIds: number[] }[]
+}
+
 export interface ChampionDataCommands {
   setRunes(config: ChampionRunesConfig, name: string): Promise<boolean>
 
   setSummonerSpells(config: SummonerSpellsConfig): Promise<SummonerSpellsConfig>
+
+  setItemSet(plan: RecommendedItemSet): Promise<void>
 }
 
 export function loadoutStatus(status: DataStatus, error?: string): RecommendedLoadout {

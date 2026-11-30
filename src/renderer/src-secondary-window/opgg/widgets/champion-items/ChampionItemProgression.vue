@@ -8,7 +8,9 @@
     :combined-label="t('opgg.itemProgression.combined')"
     :footer="t('opgg.itemProgression.note')"
   >
-    <template #actions><AddItemSetButton /></template>
+    <template #actions>
+      <ImportItemSetButton :action="importItemSet" :disabled="isLoading || isDataStale" />
+    </template>
     <template #metrics="{ item }"><RecommendationStats :record="item" /></template>
   </ItemProgressionSection>
 </template>
@@ -19,8 +21,8 @@ import { useTranslation } from 'i18next-vue'
 
 import { useOpggPage } from '../../context'
 import RecommendationStats from '../RecommendationStats.vue'
-import AddItemSetButton from './AddItemSetButton.vue'
+import ImportItemSetButton from '@secondary-window/components/champion-statistics/ImportItemSetButton.vue'
 
-const { champion } = useOpggPage()
+const { champion, importItemSet, isLoading, isDataStale } = useOpggPage()
 const { t } = useTranslation()
 </script>

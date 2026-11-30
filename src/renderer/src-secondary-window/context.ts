@@ -25,13 +25,13 @@ export function createChampionDataContext(
   client: LeagueClientRenderer
 ) {
   const game = createCurrentGameState()
-  const commands = new LoadoutExecutor(client, () => {
+  const commands = new LoadoutExecutor(client, context.logger, () => {
     if (game.active) {
       game.manual = true
     }
   })
 
-  const opgg = createOpggSource(context, api.opgg, commands, client)
+  const opgg = createOpggSource(context, api.opgg, commands)
   const qq101 = createQq101Source(context, api.qq101, commands)
 
   const currentGame = new CurrentGameController(

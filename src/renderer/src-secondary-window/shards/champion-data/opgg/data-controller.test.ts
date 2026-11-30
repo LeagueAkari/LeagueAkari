@@ -149,6 +149,7 @@ function setup() {
   )
   const executor = new LoadoutExecutor(
     {} as ConstructorParameters<typeof LoadoutExecutor>[0],
+    context.logger,
     vi.fn()
   )
   const controller = new OpggChampionDataController(context, loader, executor)

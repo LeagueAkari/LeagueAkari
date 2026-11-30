@@ -94,7 +94,7 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
   const transport = {
     api: { perks, champSelect: champSelectApi }
   } as unknown as LeagueClientRenderer
-  const runes = new LoadoutExecutor(transport, () => {
+  const runes = new LoadoutExecutor(transport, { warn: vi.fn() }, () => {
     if (game.active) {
       game.manual = true
     }

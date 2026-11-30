@@ -1,8 +1,12 @@
+import { i18next } from '@renderer-shared/i18n'
 import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
+import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { SUMMONER_SPELL_FLASH_ID } from '@shared/constants/summoner-spells'
 import type { ChampionRunesConfig, SummonerSpellsConfig } from '@shared/shards/auto-champ-config'
 
-import type { ChampionDataCommands } from './source-contract'
+import type { ChampionDataRendererContext } from './context'
+import { restoreRecipe } from './item-recipe'
+import type { ChampionDataCommands, RecommendedItemSet } from './source-contract'
 import { type LoadoutKind, useChampionDataStore } from './store'
 
 export interface RuneWriteProgress {
@@ -18,11 +22,12 @@ export class LoadoutExecutor implements ChampionDataCommands {
   >()
 
   constructor(
-    private readonly _client: Pick<LeagueClientRenderer, 'api'>,
+    private readonly _client: Pick<LeagueClientRenderer, 'api' | 'writeItemSetsToDisk'>,
+    private readonly _logger: Pick<ChampionDataRendererContext['logger'], 'warn'>,
     private readonly _onManualRunes: () => void
   ) {}
 
-  async apply<T>(kind: LoadoutKind, apply: (signal: AbortSignal) => Promise<T>) {
+  private async _apply<T>(kind: LoadoutKind, apply: (signal: AbortSignal) => Promise<T>) {
     const { applying } = useChampionDataStore()
     const previous = this._writes.get(kind)
 
@@ -66,7 +71,7 @@ export class LoadoutExecutor implements ChampionDataCommands {
     const store = useChampionDataStore()
     const flashPosition = store.settings.flashPosition
 
-    return this.apply('spells', async (signal) => {
+    return this._apply('spells', async (signal) => {
       const api = this._client.api.champSelect
       const selection = (await api.getMySelections({ signal })).data
 
@@ -98,7 +103,7 @@ export class LoadoutExecutor implements ChampionDataCommands {
       this._onManualRunes()
     }
 
-    return this.apply('runes', async (signal) => {
+    return this._apply('runes', async (signal) => {
       const check = () => {
         signal.throwIfAborted()
         if (isCurrent && !isCurrent()) {
@@ -127,6 +132,46 @@ export class LoadoutExecutor implements ChampionDataCommands {
 
       return progress.page.created
     })
+  }
+
+  async setItemSet(plan: RecommendedItemSet) {
+    await this._apply('items', async (signal) => {
+      await this._client.writeItemSetsToDisk([
+        {
+          uid: plan.uid,
+          title: plan.title,
+          sortrank: 0,
+          type: 'global',
+          map: 'any',
+          mode: 'any',
+          blocks: plan.groups.map((group) => ({
+            type: group.title,
+            items: group.itemIds.map((id) => ({ id: String(restoreRecipe(id)), count: 1 }))
+          })),
+          associatedChampions: [],
+          associatedMaps: [],
+          preferredItemSlots: []
+        }
+      ])
+
+      signal.throwIfAborted()
+      await this.sendChat(
+        i18next.t('secondaryWindow.itemSet.writtenToChat', { ns: 'renderer', name: plan.title })
+      )
+    })
+  }
+
+  async sendChat(message: string) {
+    const conversation = useLeagueClientStore().chat.conversations.championSelect
+    if (!conversation) {
+      return
+    }
+
+    try {
+      await this._client.api.chat.chatSend(conversation.id, message, 'celebration')
+    } catch (error) {
+      this._logger.warn('Failed to send recommendation message', String(error))
+    }
   }
 
   private async _getWritablePage(

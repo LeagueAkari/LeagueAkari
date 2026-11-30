@@ -58,7 +58,7 @@ function setup() {
       loadPairs,
       loadMayhemDetails
     } as unknown as Qq101ChampionDataLoader,
-    { setRunes: vi.fn(), setSummonerSpells: vi.fn() }
+    { setRunes: vi.fn() }
   )
 
   return { store, state, controller, loadRiftSection, loadOverview, loadPatches, loadPairs, logger }

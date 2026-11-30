@@ -2,7 +2,7 @@
   <SettingsSection v-if="items.length" :section-id="sectionId" :title="title">
     <template #headerSuffix>
       <div class="flex items-center gap-2">
-        <AddItemSetButton />
+        <ImportItemSetButton :action="importItemSet" :disabled="isLoading || isDataStale" />
         <ExpandButton v-if="items.length > visibleCount" v-model:expanded="expanded" />
       </div>
     </template>
@@ -32,7 +32,8 @@ import type { OpggItemBuild, OpggRecommendation } from '@shared/types/champion-d
 import { ref } from 'vue'
 
 import RecommendationStats from '../RecommendationStats.vue'
-import AddItemSetButton from './AddItemSetButton.vue'
+import ImportItemSetButton from '@secondary-window/components/champion-statistics/ImportItemSetButton.vue'
+import { useOpggPage } from '../../context'
 
 defineProps<{
   sectionId: string
@@ -43,4 +44,5 @@ defineProps<{
 }>()
 
 const expanded = ref(false)
+const { importItemSet, isLoading, isDataStale } = useOpggPage()
 </script>

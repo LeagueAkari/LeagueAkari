@@ -120,7 +120,7 @@ describe('QQ101 champion data loader', () => {
         }
       } as unknown as Qq101RendererContext,
       loader,
-      { setRunes: vi.fn(), setSummonerSpells: vi.fn() }
+      { setRunes: vi.fn() }
     )
     await controller.selectChampion(103)
     expect(getRunes).toHaveBeenCalledWith({ patch: '16.19', tier: 26, position: 'MIDDLE' }, 103, {
@@ -189,7 +189,7 @@ describe('QQ101 champion data loader', () => {
           }
         } as unknown as Qq101RendererContext,
         loader,
-        { setRunes: vi.fn(), setSummonerSpells: vi.fn() }
+        { setRunes: vi.fn() }
       )
 
       const scope = effectScope()

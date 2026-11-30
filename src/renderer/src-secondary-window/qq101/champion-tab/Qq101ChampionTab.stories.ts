@@ -94,7 +94,8 @@ const meta = {
         changePreferences: noop,
         changePosition: noop,
         openChampion: noop,
-        applyRunes: noop
+        applyRunes: noop,
+        importItemSet: computed(() => noop)
       })
     },
     template: '<div class="flex h-[min(640px,85vh)] w-full max-w-3xl"><Qq101ChampionTab /></div>'

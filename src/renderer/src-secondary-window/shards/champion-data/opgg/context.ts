@@ -1,6 +1,5 @@
 import type { AkariResourceProviderValue } from '@renderer-shared/providers/akari-resource/types'
 import type { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
-import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import type { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import type { OpggSourceState } from '@secondary-window/opgg/source-context'
 
@@ -14,9 +13,6 @@ export interface OpggRendererContext extends ChampionDataRendererContext {
   leagueClient: ReturnType<typeof useLeagueClientStore>
   extraAssets: Pick<ReturnType<typeof useExtraAssetsStore>, 'opgg'>
   resources: AkariResourceProviderValue
-  client: Pick<LeagueClientRenderer, 'writeItemSetsToDisk'> & {
-    api: Pick<LeagueClientRenderer['api'], 'chat'>
-  }
 }
 
 export interface OpggApplySelection {

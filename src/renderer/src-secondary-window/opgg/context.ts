@@ -38,6 +38,13 @@ export function provideOpggPage(id: () => number) {
   const apply = (kind: OpggApplySelection['kind'], recommendationId: string) =>
     controller.apply({ pageId: pageId.value, kind, recommendationId })
 
+  const importItemSet = computed(() => {
+    const details = champion.value
+    const itemSet = details && details.kind !== 'aram_mayhem' ? details.itemSet : null
+
+    return itemSet && (() => apply('items', itemSet.recommendationId))
+  })
+
   const context = {
     pageId,
     pageState,
@@ -53,7 +60,8 @@ export function provideOpggPage(id: () => number) {
     applying,
 
     openChampion,
-    apply
+    apply,
+    importItemSet
   }
 
   provide(OpggPageContextKey, context)

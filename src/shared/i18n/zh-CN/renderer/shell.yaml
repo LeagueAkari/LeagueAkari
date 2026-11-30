@@ -219,6 +219,13 @@ backgroundTasks:
 
 secondaryWindow:
   backToActivity: 返回「$t(activity.title)」
+  itemSet:
+    import: 导入
+    description: 导入整套装备方案
+    connect: 连接客户端后可导入整套装备方案
+    success: 已导入装备方案
+    failed: '导入装备方案失败：{{reason}}'
+    writtenToChat: '[$t(common:appName)] 已导入装备方案：{{name}}'
   sectionNavigation: 章节导航
   itemProgression:
     kind: 出装统计类型

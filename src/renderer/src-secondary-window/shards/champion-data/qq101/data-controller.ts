@@ -23,7 +23,7 @@ export class Qq101ChampionDataController {
   constructor(
     private readonly _context: Qq101RendererContext,
     private readonly _loader: Qq101ChampionDataLoader,
-    private readonly _commands: ChampionDataCommands
+    private readonly _commands: Pick<ChampionDataCommands, 'setRunes'>
   ) {
     this.pages = new Qq101PagesController(_context, _loader)
   }
