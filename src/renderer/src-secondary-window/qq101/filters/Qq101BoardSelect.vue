@@ -14,7 +14,7 @@ import {
   type FilterSelectEvents
 } from '@secondary-window/components/query-filter/select-presentation'
 import { NSelect } from 'naive-ui'
-import type { RankingBoard } from '../rankings'
+import type { RankingBoard } from '@secondary-window/shards/champion-data/qq101/types'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 

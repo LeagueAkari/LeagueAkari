@@ -11,6 +11,7 @@ export interface AkariResourceProviderValue {
   }
 
   champions: {
+    readonly ids: number[]
     roles(id: number): readonly string[]
     name(id: number): string
     icon(id: number): ChampionIconResource | null

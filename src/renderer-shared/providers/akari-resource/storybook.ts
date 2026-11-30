@@ -247,6 +247,10 @@ export function createStorybookAkariResourceProvider(
     },
 
     champions: {
+      get ids() {
+        return [...state.value.champions.keys()].filter((id) => id > 0 && id < 60000)
+      },
+
       roles(id) {
         return state.value.champions.get(id)?.roles ?? []
       },

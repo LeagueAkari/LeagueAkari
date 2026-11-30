@@ -56,14 +56,12 @@ const {
   mode,
   board,
   loading = false,
-  mayhemChampions,
   classicLanes = []
 } = defineProps<{
   rows: RankingRow[]
   mode: string
   board: string
   loading?: boolean
-  mayhemChampions?: Qq101AkariData<'mayhem'>['champions']
   classicLanes?: Qq101AkariData<'lanes'>['champions']
 }>()
 
@@ -78,9 +76,6 @@ const { getWinRateColor } = useWinRateTheme()
 const { width } = useElementSize(useTemplateRef('viewport'))
 const compact = computed(() => width.value < 640)
 const expanded = computed(() => width.value >= 780)
-const mayhemChampionById = computed(
-  () => new Map(mayhemChampions?.map((hero) => [hero.championId, hero]))
-)
 
 const {
   inputValue,
@@ -364,25 +359,6 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
         <span class="text-xs opacity-70">{t(`qq101.rarities.${row.rarity ?? 'unknown'}`)}</span>
       )
     })
-  }
-
-  if (isPairBoard) {
-    for (const metric of ['winRate', 'pickRate'] as const) {
-      result.push({
-        title: t(`qq101.columns.${metric}`),
-        key: `champion.${metric}`,
-        width: compact.value ? 60 : 84,
-        align: 'center',
-
-        render: (row) => (
-          <div class="grid auto-rows-6 items-center gap-1 text-black/65 tabular-nums dark:text-white/65">
-            {row.ids.map((id) => (
-              <span key={id}>{percent(mayhemChampionById.value.get(id)?.[metric])}</span>
-            ))}
-          </div>
-        )
-      })
-    }
   }
 
   for (const metric of [

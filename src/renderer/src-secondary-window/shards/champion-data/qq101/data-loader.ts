@@ -1,22 +1,18 @@
-import type { LoggerRenderer } from '@renderer-shared/shards/logger'
 import { toQq101ClassicPosition, toQq101Position } from '@shared/data-adapter/qq101/protocol'
 import type { Qq101DataSource } from '@shared/data-sources/qq101'
-import type { Qq101PairQuery, Qq101RiftQuery } from '@shared/http-api-axios-helper/qq101'
+import type { Qq101RiftQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
-import { formatError } from '@shared/utils/errors'
 
 import type {
   Qq101ChampionDataOverview,
+  Qq101MayhemBoard,
   Qq101OverviewQuery,
   Qq101RiftSectionKey,
   Qq101RiftSections
 } from './types'
 
 export class Qq101ChampionDataLoader {
-  constructor(
-    private readonly _logger: LoggerRenderer,
-    private readonly _api: Qq101DataSource
-  ) {}
+  constructor(private readonly _api: Qq101DataSource) {}
 
   loadPatches(signal: AbortSignal) {
     return this._api.getPatches({ signal })
@@ -42,10 +38,6 @@ export class Qq101ChampionDataLoader {
     }
 
     return { query: { ...preferences, mode: 'ranked', patch }, patches }
-  }
-
-  loadPairs(query: Qq101PairQuery, signal: AbortSignal) {
-    return this._api.getMayhemPairSynergies(query, { signal })
   }
 
   loadClassicLanes(signal: AbortSignal) {
@@ -90,7 +82,8 @@ export class Qq101ChampionDataLoader {
 
   async loadOverview(
     query: Qq101OverviewQuery,
-    signal: AbortSignal
+    signal: AbortSignal,
+    selection: Qq101MayhemBoard = { board: 'champions' }
   ): Promise<Qq101ChampionDataOverview> {
     if (query.mode === 'ranked') {
       const data = await this._api.getTierList(this._riftQuery(query, query.patch), { signal })
@@ -114,28 +107,24 @@ export class Qq101ChampionDataLoader {
       return { mode: 'classic', data }
     }
 
-    const [champions, augments] = await Promise.allSettled([
-      this._loadDatedChampions((date) => this._api.getMayhemChampions(date, { signal }), signal),
-      this._api.getMayhemAugments({ signal })
-    ])
+    if (selection.board === 'augments') {
+      const data = await this._api.getMayhemAugments({ signal })
 
-    signal.throwIfAborted()
-    this._logPartialFailure('QQ101 Mayhem champions', champions)
-    this._logPartialFailure('QQ101 Mayhem augments', augments)
-
-    return {
-      mode: 'aram_mayhem',
-      data: {
-        date: champions.status === 'fulfilled' ? champions.value.date : '',
-        augmentDate: augments.status === 'fulfilled' ? augments.value.date : null,
-        champions: champions.status === 'fulfilled' ? champions.value.champions : [],
-        augments: augments.status === 'fulfilled' ? augments.value.augments : null,
-        errors: {
-          ...(champions.status === 'rejected' ? { champions: formatError(champions.reason) } : {}),
-          ...(augments.status === 'rejected' ? { augments: formatError(augments.reason) } : {})
-        }
-      }
+      return { mode: 'aram_mayhem', board: 'augments', data }
     }
+
+    if (selection.board === 'synergies') {
+      const data = await this._api.getMayhemPairSynergies(selection.query, { signal })
+
+      return { mode: 'aram_mayhem', board: 'synergies', data }
+    }
+
+    const data = await this._loadDatedChampions(
+      (date) => this._api.getMayhemChampions(date, { signal }),
+      signal
+    )
+
+    return { mode: 'aram_mayhem', board: 'champions', data }
   }
 
   private _dateBefore(days: number) {
@@ -161,12 +150,6 @@ export class Qq101ChampionDataLoader {
       patch,
       tier: preferences.tier,
       position: toQq101Position(preferences.position)
-    }
-  }
-
-  private _logPartialFailure(label: string, result: PromiseSettledResult<unknown>) {
-    if (result.status === 'rejected') {
-      this._logger.warn(`${label} failed; continuing with partial data`, formatError(result.reason))
     }
   }
 }

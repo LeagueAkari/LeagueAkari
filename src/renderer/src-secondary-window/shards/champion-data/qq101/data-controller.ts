@@ -5,18 +5,19 @@ import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 import { formatError } from '@shared/utils/errors'
 import { isAbortError } from '@shared/utils/queue-keeper'
+import isEqual from 'lodash/isEqual'
 import { onScopeDispose, watch } from 'vue'
 
 import { CHAMPION_DATA_MAIN_NAMESPACE } from '../context'
 import type { ChampionDataCommands } from '../source-contract'
 import type { Qq101ChampionDataLoader } from './data-loader'
 import { Qq101PagesController } from './pages-controller'
+import type { RankingBoard } from './types'
 
 export class Qq101ChampionDataController {
   readonly pages: Qq101PagesController
 
   private _abortController: AbortController | null = null
-  private _pairRequest: AbortController | null = null
 
   private _preferencesWrite: Promise<void> = Promise.resolve()
 
@@ -90,32 +91,17 @@ export class Qq101ChampionDataController {
     return this.pages.openChampion(championId, position, originId)
   }
 
-  async queryPairs(query: Qq101PairQuery) {
-    if (!this._enabled) {
-      return
-    }
+  changeBoard(board: RankingBoard) {
+    this._state.board = board
 
-    this._pairRequest?.abort()
-    const request = new AbortController()
-    this._pairRequest = request
+    return this.refresh()
+  }
 
+  queryPairs(query: Qq101PairQuery) {
     this._state.pairQuery = query
-    this._state.pairs = { status: 'loading' }
+    this._state.overview = null
 
-    try {
-      const data = await this._loader.loadPairs(query, request.signal)
-      if (!request.signal.aborted) {
-        this._state.pairs = { status: 'ready', data }
-      }
-    } catch (error) {
-      if (request.signal.aborted) {
-        return
-      }
-
-      const message = formatError(error)
-      this._state.pairs = { status: 'error', message }
-      this._context.logger.warn('QQ101 partner rankings failed', message)
-    }
+    return this.refresh()
   }
 
   async applyRunes(pageId: string, index: number) {
@@ -133,9 +119,6 @@ export class Qq101ChampionDataController {
 
   cancel() {
     this.pages.clear()
-
-    this._pairRequest?.abort()
-    this._state.pairs = { status: 'idle' }
 
     this._abortController?.abort()
     this._abortController = null
@@ -162,14 +145,6 @@ export class Qq101ChampionDataController {
     }
     this._state.requestedPreferences = preferences
 
-    let pairs: Promise<void> | undefined
-    if (preferences.mode === 'aram_mayhem') {
-      pairs = this.queryPairs(this._state.pairQuery)
-    } else {
-      this._pairRequest?.abort()
-      this._state.pairs = { status: 'idle' }
-    }
-
     try {
       const { query, patches } = await this._loader.resolveQuery(preferences, signal)
       if (signal.aborted) {
@@ -181,7 +156,12 @@ export class Qq101ChampionDataController {
         this._state.patches = patches
       }
 
-      const overview = await this._loader.loadOverview(query, signal)
+      const { board, pairQuery } = this._state
+      const overview = await this._loader.loadOverview(
+        query,
+        signal,
+        board === 'synergies' ? { board, query: pairQuery } : { board }
+      )
 
       if (signal.aborted) {
         return false
@@ -189,7 +169,7 @@ export class Qq101ChampionDataController {
 
       // Keep writes ordered too: a superseded IPC call may still be saving to storage.
       const write = this._preferencesWrite.then(async () => {
-        if (!signal.aborted) {
+        if (!signal.aborted && !isEqual(query, this._context.settings.qq101Preferences)) {
           await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', query)
         }
       })
@@ -233,7 +213,6 @@ export class Qq101ChampionDataController {
         }
       }
 
-      await pairs
       return !signal.aborted
     } catch (error) {
       if (signal.aborted || isAbortError(error)) {

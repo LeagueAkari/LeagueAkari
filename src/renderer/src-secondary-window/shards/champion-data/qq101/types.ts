@@ -1,4 +1,5 @@
 import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
+import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { CurrentGamePage } from '@shared/shards/champion-data/automation'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 
@@ -77,13 +78,11 @@ export type Qq101ChampionDataOverview =
   | { mode: 'ranked'; data: Qq101RankedOverviewData }
   | { mode: 'classic'; data: Qq101ClassicOverviewData }
   | { mode: 'aram'; data: Qq101AkariData<'aram'> }
-  | {
-      mode: 'aram_mayhem'
-      data: {
-        date: string
-        augmentDate: string | null
-        champions: Qq101MayhemChampionData['champions']
-        augments: Qq101MayhemAugmentData['augments'] | null
-        errors: Partial<Record<'champions' | 'augments', string>>
-      }
-    }
+  | { mode: 'aram_mayhem'; board: 'champions'; data: Qq101MayhemChampionData }
+  | { mode: 'aram_mayhem'; board: 'augments'; data: Qq101MayhemAugmentData }
+  | { mode: 'aram_mayhem'; board: 'synergies'; data: Qq101MayhemSynergyData }
+
+export type Qq101MayhemBoard =
+  { board: 'champions' | 'augments' } | { board: 'synergies'; query: Qq101PairQuery }
+
+export type RankingBoard = Qq101MayhemBoard['board']

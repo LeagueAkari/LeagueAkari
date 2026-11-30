@@ -127,6 +127,12 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     assets,
 
     champions: {
+      get ids() {
+        return Object.keys({ ...extra.heroListMap, ...leagueClient.gameData.champions })
+          .map(Number)
+          .filter((id) => id > 0 && id < 60000)
+      },
+
       roles(id: number) {
         return (
           extra.classicHeroesMap[id]?.roles ??

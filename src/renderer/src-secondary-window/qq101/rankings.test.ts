@@ -33,15 +33,15 @@ describe('QQ101 rankings projection', () => {
       }),
       '16.19'
     )
-    const rows = projectRankings({ mode: 'ranked', data }, 'champions', 'all', resources)
+    const rows = projectRankings({ mode: 'ranked', data }, 'all', resources)
     expect(new Set(rows.map((row) => row.key)).size).toBe(2)
     const classic = parseQq101ClassicTierList(
       response({ tierscore_top_hero_list: '1|60103|52|10|1|T1|0' }),
       'all'
     )
-    expect(
-      projectRankings({ mode: 'classic', data: classic }, 'champions', 'all', resources)[0].ids
-    ).toEqual([60103])
+    expect(projectRankings({ mode: 'classic', data: classic }, 'all', resources)[0].ids).toEqual([
+      60103
+    ])
   })
 
   it('calculates profession tiers before filtering without rewriting upstream ranks', () => {
@@ -56,14 +56,10 @@ describe('QQ101 rankings projection', () => {
     )
     const overview = {
       mode: 'aram_mayhem' as const,
-      data: {
-        ...data,
-        augments: null,
-        augmentDate: null,
-        errors: {}
-      }
+      board: 'champions' as const,
+      data
     }
-    const tanks = projectRankings(overview, 'champions', 'tank', resources)
+    const tanks = projectRankings(overview, 'tank', resources)
     expect(tanks[0]).toMatchObject({ rank: 11, tier: 'T0' })
     expect(tanks.map((row) => row.tier)).toEqual([
       'T0',
@@ -86,15 +82,9 @@ describe('QQ101 rankings projection', () => {
     const rows = projectRankings(
       {
         mode: 'aram_mayhem',
-        data: {
-          date: '',
-          champions: [],
-          augments,
-          augmentDate: null,
-          errors: {}
-        }
+        board: 'augments',
+        data: { date: '', augments }
       },
-      'augments',
       'all',
       resources
     )

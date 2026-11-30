@@ -21,9 +21,8 @@ import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resou
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 
-const { championIds, value } = defineProps<{
+const { value } = defineProps<{
   value: number | null
-  championIds: number[]
 }>()
 const emit = defineEmits<FilterSelectEvents<number | null>>()
 
@@ -31,7 +30,7 @@ const { t } = useTranslation()
 
 const resources = useAkariResourceProvider()
 const options = computed(() =>
-  [...new Set(value ? [...championIds, value] : championIds)].map((id) => ({
+  resources.champions.ids.map((id) => ({
     value: id,
     label: resources.champions.name(id)
   }))

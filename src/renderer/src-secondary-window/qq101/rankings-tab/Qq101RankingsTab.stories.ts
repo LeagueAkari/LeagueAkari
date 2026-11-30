@@ -2,7 +2,10 @@ import {
   provideAkariResourceProvider,
   useAkariResourceProvider
 } from '@renderer-shared/providers/akari-resource'
-import type { Qq101ChampionDataOverview } from '@secondary-window/shards/champion-data/qq101/types'
+import type {
+  Qq101ChampionDataOverview,
+  RankingBoard
+} from '@secondary-window/shards/champion-data/qq101/types'
 import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
@@ -64,27 +67,27 @@ const overviews: Record<Qq101ChampionDataPreferences['mode'], Qq101ChampionDataO
   aram: { mode: 'aram', data: { date: '20260926', champions: base } },
   aram_mayhem: {
     mode: 'aram_mayhem',
+    board: 'champions',
     data: {
       date: '20260926',
-      augmentDate: '20260926',
-      errors: {},
-      champions: base.map((row) => ({ ...row, lowestRankAugmentIds: [] })),
-      augments: [2132, 1068, 1030, 1379].map((augmentId, index) => ({
-        augmentId,
-        augmentTier: null,
-        pickRate: 0.15 - index * 0.02,
-        pickRank: index + 1,
-        pickRankChange: -1,
-        pickRankImprovement: 1,
-        winRate: 0.54 - index * 0.01,
-        winRank: 4 - index,
-        winRankChange: 2,
-        winRankImprovement: -2,
-        bestChampions: heroes.slice(0, [12, 9, 8, 0][index]).map((championId) => ({ championId }))
-      }))
+      champions: base.map((row) => ({ ...row, lowestRankAugmentIds: [] }))
     }
   }
 }
+const augments = [2132, 1068, 1030, 1379].map((augmentId, index) => ({
+  augmentId,
+  augmentTier: null,
+  pickRate: 0.15 - index * 0.02,
+  pickRank: index + 1,
+  pickRankChange: -1,
+  pickRankImprovement: 1,
+  winRate: 0.54 - index * 0.01,
+  winRank: 4 - index,
+  winRankChange: 2,
+  winRankImprovement: -2,
+  bestChampions: heroes.slice(0, [12, 9, 8, 0][index]).map((championId) => ({ championId }))
+}))
+
 const synergies = heroes
   .flatMap((championId, index) =>
     heroes.slice(index + 1).map((partner) => ({
@@ -103,7 +106,7 @@ const meta = {
     overview: null,
     patches: [],
     pairQuery: { championId: null, firstRole: 'all', secondRole: 'all' },
-    pairs: { status: 'ready', data: { date: '20260925', synergies } },
+    board: 'champions',
     loading: false,
     error: null,
     preferences: { mode: 'ranked', tier: 26, position: 'all', patch: '16.19' }
@@ -123,8 +126,18 @@ const meta = {
         }
       })
 
+      const board = ref<RankingBoard>(args.board)
       const pairQuery = ref<Qq101PairQuery>({ ...args.pairQuery })
-      const pairs = computed(() => {
+      const overview = computed<Qq101ChampionDataOverview>(() => {
+        const mode = preferences.value.mode
+        if (mode !== 'aram_mayhem' || board.value === 'champions') {
+          return overviews[mode]
+        }
+
+        if (board.value === 'augments') {
+          return { mode, board: 'augments', data: { date: '20260926', augments } }
+        }
+
         const { championId, firstRole, secondRole } = pairQuery.value
         const rows = synergies.filter(({ champions }) => {
           const [a, b] = champions.map((hero) => hero.championId)
@@ -135,10 +148,9 @@ const meta = {
           )
         })
 
-        return { status: 'ready' as const, data: { date: '20260925', synergies: rows } }
+        return { mode, board: 'synergies', data: { date: '20260925', synergies: rows } }
       })
 
-      const overview = computed(() => overviews[preferences.value.mode])
       const change = (update: Partial<Qq101ChampionDataPreferences>) => {
         preferences.value = { ...preferences.value, ...update }
       }
@@ -147,13 +159,13 @@ const meta = {
         preferences,
         overview,
         change,
-        pairs,
+        board,
         pairQuery,
         width: context.parameters.previewWidth ?? 530
       }
     },
     template:
-      '<div :style="{ height: \'620px\', width: width + \'px\', maxWidth: \'100%\', display: \'flex\' }"><Qq101RankingsTab v-bind="args" :preferences="preferences" :loaded-preferences="preferences" :overview="overview" :pairs="pairs" :pair-query="pairQuery" @query-pairs="pairQuery = $event" :patches="[\'16.19\', \'16.18\']" @change="change" /></div>'
+      '<div :style="{ height: \'620px\', width: width + \'px\', maxWidth: \'100%\', display: \'flex\' }"><Qq101RankingsTab v-bind="args" :preferences="preferences" :loaded-preferences="preferences" :overview="overview" v-model:board="board" :pair-query="pairQuery" @query-pairs="pairQuery = $event" :patches="[\'16.19\', \'16.18\']" @change="change" /></div>'
   })
 } satisfies Meta<typeof Qq101RankingsTab>
 export default meta

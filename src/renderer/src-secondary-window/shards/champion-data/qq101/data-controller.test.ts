@@ -26,10 +26,7 @@ function setup() {
     { id: 19, name: '16.19' },
     { id: 18, name: '16.18' }
   ])
-  const loader = new Qq101ChampionDataLoader(
-    logger as unknown as ConstructorParameters<typeof Qq101ChampionDataLoader>[0],
-    { getPatches } as unknown as Qq101DataSource
-  )
+  const loader = new Qq101ChampionDataLoader({ getPatches } as unknown as Qq101DataSource)
   const loadOverview = vi.spyOn(loader, 'loadOverview')
   const loadClassicLanes = vi.spyOn(loader, 'loadClassicLanes')
 

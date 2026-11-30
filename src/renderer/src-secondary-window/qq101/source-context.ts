@@ -6,7 +6,8 @@ import type {
   Qq101DetailView,
   Qq101OverviewQuery,
   Qq101Page,
-  Qq101Section
+  Qq101Section,
+  RankingBoard
 } from '@secondary-window/shards/champion-data/qq101/types'
 import type { ChampionDataCommands } from '@secondary-window/shards/champion-data/source-contract'
 import { useChampionDataStore } from '@secondary-window/shards/champion-data/store'
@@ -45,7 +46,7 @@ export function createQq101SourceState() {
 
     classicLanes: { status: 'idle' } as Qq101Section<Qq101AkariData<'lanes'>>,
     pairQuery: { championId: null, firstRole: 'all', secondRole: 'all' } as Qq101PairQuery,
-    pairs: { status: 'idle' } as Qq101Section<Qq101AkariData<'pairs'>>
+    board: 'champions' as RankingBoard
   })
 }
 
@@ -67,7 +68,7 @@ export function createQq101Source(
         return store.sourceStates.qq101.canRequest
       }
     },
-    new Qq101ChampionDataLoader(context.logger, new Qq101DataSource(api)),
+    new Qq101ChampionDataLoader(new Qq101DataSource(api)),
     commands
   )
 

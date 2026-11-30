@@ -47,7 +47,6 @@
         <div class="mb-0.5 text-xs opacity-65">{{ t('qq101.details.champion') }}</div>
         <Qq101ChampionSelect
           :value="pairQuery.championId"
-          :champion-ids="championIds"
           @update:value="emit('queryPairs', { ...pairQuery, championId: $event })"
         />
       </div>
@@ -76,7 +75,7 @@ import type { Qq101PairQuery, Qq101Role } from '@shared/http-api-axios-helper/qq
 import Qq101ChampionSelect from '../filters/Qq101ChampionSelect.vue'
 import '@secondary-window/components/query-filter/filter-row.css'
 import { useTranslation } from 'i18next-vue'
-import type { RankingBoard } from '../rankings'
+import type { RankingBoard } from '@secondary-window/shards/champion-data/qq101/types'
 import Qq101ModeSelect from '../filters/Qq101ModeSelect.vue'
 import Qq101BoardSelect from '../filters/Qq101BoardSelect.vue'
 import Qq101TierSelect from '../filters/Qq101TierSelect.vue'
@@ -85,11 +84,10 @@ import Qq101PatchSelect from '../filters/Qq101PatchSelect.vue'
 import Qq101RoleSelect from '../filters/Qq101RoleSelect.vue'
 import Qq101RaritySelect from '../filters/Qq101RaritySelect.vue'
 
-const { preferences, patches, pairQuery, championIds } = defineProps<{
+const { preferences, patches, pairQuery } = defineProps<{
   preferences: Qq101ChampionDataPreferences
   patches: string[]
   pairQuery: Qq101PairQuery
-  championIds: number[]
 }>()
 const emit = defineEmits<{
   change: [update: Partial<Qq101ChampionDataPreferences>]

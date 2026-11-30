@@ -24,17 +24,6 @@ function setup() {
   )
   const loadOverview = vi.fn()
   const loadPatches = vi.fn<Qq101ChampionDataLoader['loadPatches']>()
-  const loadPairs = vi.fn(async () => ({
-    date: '20261006',
-    synergies: [
-      {
-        champions: [{ championId: 103 }, { championId: 120 }],
-        rank: 430,
-        pickRate: 0.01,
-        winRate: 0.59
-      }
-    ]
-  }))
   const loadMayhemDetails = vi.fn(async () => ({ date: '20261006', augments: [{ augmentId: 1 }] }))
   const logger = { warn: vi.fn() }
   const controller = new Qq101ChampionDataController(
@@ -55,13 +44,12 @@ function setup() {
       loadRiftSection,
       loadOverview,
       loadPatches,
-      loadPairs,
       loadMayhemDetails
     } as unknown as Qq101ChampionDataLoader,
     { setRunes: vi.fn() }
   )
 
-  return { store, state, controller, loadRiftSection, loadOverview, loadPatches, loadPairs, logger }
+  return { store, state, controller, loadRiftSection, loadOverview, loadPatches, logger }
 }
 
 afterEach(() => setActivePinia(undefined))
@@ -168,21 +156,32 @@ describe('QQ101 hero browsing', () => {
   })
 
   it('isolates pair query cancellation from hero pages and preserves the last query', async () => {
-    const { state, controller, loadPairs } = setup()
+    const { state, controller, loadOverview } = setup()
     await controller.selectChampion(103, 'MIDDLE')
     const heroId = state.pages.activeId
     controller.pages.activate('rankings')
 
     const query = { championId: 103, firstRole: 'all' as const, secondRole: 'all' as const }
-    await controller.queryPairs(query)
-    const late = Promise.withResolvers<Awaited<ReturnType<typeof loadPairs>>>()
-    loadPairs.mockReturnValueOnce(late.promise)
+    const result = {
+      mode: 'aram_mayhem',
+      board: 'synergies',
+      data: { date: '20261006', synergies: [] }
+    }
+    loadOverview.mockResolvedValue(result)
+    await controller.changeMode('aram_mayhem')
+    await controller.changeBoard('synergies')
+
+    const late = Promise.withResolvers<typeof result>()
+    loadOverview.mockReturnValueOnce(late.promise)
     const stale = controller.queryPairs({ ...query, firstRole: 'tank' })
+    await vi.waitFor(() => expect(loadOverview.mock.lastCall?.[2].query?.firstRole).toBe('tank'))
+
     await controller.queryPairs({ ...query, firstRole: 'mage' })
-    late.resolve({ date: 'old', synergies: [] })
+    late.resolve({ ...result, data: { date: 'old', synergies: [] } })
     await stale
+
     expect(state.pairQuery).toEqual({ ...query, firstRole: 'mage' })
-    expect(state.pairs).toMatchObject({ status: 'ready', data: { date: '20261006' } })
+    expect(state.overview).toEqual(result)
     expect(state.pages.items.map((page) => page.id)).toEqual([heroId])
     expect(state.pages.activeId).toBe('rankings')
     expect(state.pages.items.find((p) => p.id === heroId)).toMatchObject({

@@ -4,9 +4,7 @@
       :pages="state.pages.items"
       v-model:active-id="activeId"
       v-model:order="tabOrder"
-      :loading="
-        state.isLoading || (preferences.mode === 'aram_mayhem' && state.pairs.status === 'loading')
-      "
+      :loading="state.isLoading"
       @close="controller.pages.close($event)"
       @refresh="refreshPage"
     />
@@ -37,7 +35,8 @@
       :error="state.error"
       :classic-lanes="state.classicLanes"
       :pair-query="state.pairQuery"
-      :pairs="state.pairs"
+      :board="state.board"
+      @update:board="controller.changeBoard($event)"
       @change="controller.changePreferences($event)"
       @refresh="refreshPage('rankings')"
       @champion="(id, position) => controller.selectChampion(id, position)"
@@ -91,7 +90,7 @@ const preferences = computed(() => state.requestedPreferences ?? store.settings.
 
 const refreshPage = (id: string) => {
   if (id === 'rankings') {
-    return controller.changePreferences({})
+    return controller.refresh()
   }
 
   return controller.pages.refresh(id)

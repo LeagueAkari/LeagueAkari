@@ -1,10 +1,5 @@
 import type { AkariResourceProviderValue } from '@renderer-shared/providers/akari-resource'
-import type {
-  Qq101ChampionDataOverview,
-  Qq101MayhemSynergyData
-} from '@secondary-window/shards/champion-data/qq101/types'
-
-export type RankingBoard = 'champions' | 'augments' | 'synergies'
+import type { Qq101ChampionDataOverview } from '@secondary-window/shards/champion-data/qq101/types'
 
 interface RankingBase {
   key: string
@@ -49,7 +44,6 @@ function tierAt(index: number, total: number) {
 
 export function projectRankings(
   overview: Qq101ChampionDataOverview | null,
-  board: Exclude<RankingBoard, 'synergies'>,
   role: string,
   resources: AkariResourceProviderValue
 ): RankingRow[] {
@@ -57,8 +51,23 @@ export function projectRankings(
     return []
   }
 
-  if (overview.mode === 'aram_mayhem' && board === 'augments') {
-    return (overview.data.augments ?? []).map((row) => ({
+  if (overview.mode === 'aram_mayhem' && overview.board === 'synergies') {
+    return overview.data.synergies.map((row) => ({
+      key: row.champions
+        .map((hero) => hero.championId)
+        .sort((a, b) => a - b)
+        .join(':'),
+      ids: row.champions.map((hero) => hero.championId),
+      kind: 'pair',
+      rank: row.rank,
+      change: null,
+      winRate: row.winRate,
+      pickRate: row.pickRate
+    }))
+  }
+
+  if (overview.mode === 'aram_mayhem' && overview.board === 'augments') {
+    return overview.data.augments.map((row) => ({
       key: String(row.augmentId),
       ids: [row.augmentId],
       kind: 'augment',
@@ -135,19 +144,4 @@ export function projectRankings(
       }
     ]
   })
-}
-
-export function projectPairRankings(synergies: Qq101MayhemSynergyData['synergies']): RankingRow[] {
-  return synergies.map((row) => ({
-    key: row.champions
-      .map((hero) => hero.championId)
-      .sort((a, b) => a - b)
-      .join(':'),
-    ids: row.champions.map((hero) => hero.championId),
-    kind: 'pair',
-    rank: row.rank,
-    change: null,
-    winRate: row.winRate,
-    pickRate: row.pickRate
-  }))
 }

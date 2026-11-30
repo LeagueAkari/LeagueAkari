@@ -20,31 +20,39 @@ function createLoader(api: Partial<Qq101DataSource>) {
   const logger = { warn: vi.fn() }
 
   return {
-    loader: new Qq101ChampionDataLoader(
-      logger as unknown as ConstructorParameters<typeof Qq101ChampionDataLoader>[0],
-      api as Qq101DataSource
-    ),
+    loader: new Qq101ChampionDataLoader(api as Qq101DataSource),
     logger
   }
 }
 
 describe('QQ101 champion data loader', () => {
-  it('keeps augment rankings available when hero rankings fail', async () => {
+  it('requests only the selected Mayhem board and forwards the partner filters', async () => {
+    const champions = vi.fn().mockResolvedValue({ date: '20261130', champions: [] })
+    const augments = vi.fn().mockResolvedValue({ date: '20261129', augments: [] })
+    const pairs = vi.fn().mockResolvedValue({ date: '20261129', synergies: [] })
+
     const { loader } = createLoader({
-      getMayhemChampions: vi.fn().mockRejectedValue(new Error('hero snapshot unavailable')),
-      getMayhemAugments: vi
-        .fn()
-        .mockResolvedValue({ date: '20260926', augments: [{ augmentId: 2132 }] })
+      getMayhemChampions: champions,
+      getMayhemAugments: augments,
+      getMayhemPairSynergies: pairs
     })
-    const result = await loader.loadOverview(
-      { mode: 'aram_mayhem', position: 'all', patch: null, tier: 255 },
-      signal
-    )
-    expect(result.data).toMatchObject({
-      champions: [],
-      augments: [{ augmentId: 2132 }],
-      errors: { champions: expect.stringContaining('hero snapshot unavailable') }
-    })
+    const preferences = { mode: 'aram_mayhem', position: 'all', patch: null, tier: 255 } as const
+    const query = { championId: 17, firstRole: 'all', secondRole: 'all' } as const
+
+    await loader.loadOverview(preferences, signal)
+    expect(champions).toHaveBeenCalledOnce()
+    expect(augments).not.toHaveBeenCalled()
+    expect(pairs).not.toHaveBeenCalled()
+
+    await loader.loadOverview(preferences, signal, { board: 'augments' })
+    expect(augments).toHaveBeenCalledOnce()
+    expect(pairs).not.toHaveBeenCalled()
+
+    const result = await loader.loadOverview(preferences, signal, { board: 'synergies', query })
+    expect(pairs).toHaveBeenCalledExactlyOnceWith(query, { signal })
+    expect(champions).toHaveBeenCalledOnce()
+    expect(augments).toHaveBeenCalledOnce()
+    expect(result).toMatchObject({ board: 'synergies', data: { date: '20261129' } })
   })
 
   it('uses China calendar dates and keeps an empty daily snapshot', async () => {
@@ -136,28 +144,6 @@ describe('QQ101 champion data loader', () => {
     setActivePinia(undefined)
   })
 
-  it('does not overwrite each source snapshot date with the hero snapshot date', async () => {
-    const { loader } = createLoader({
-      getMayhemChampions: vi
-        .fn()
-        .mockResolvedValue({ date: '20260926', champions: [{ championId: 103 }] }),
-      getMayhemAugments: vi.fn().mockResolvedValue({ date: '20260926', augments: [] }),
-      getMayhemPairSynergies: vi.fn().mockResolvedValue({ date: '20260925', synergies: [] })
-    })
-    const result = await loader.loadOverview(
-      { mode: 'aram_mayhem', position: 'all', patch: null, tier: 255 },
-      signal
-    )
-    expect(result.data).toMatchObject({
-      date: '20260926',
-      augmentDate: '20260926'
-    })
-    const pairs = await loader.loadPairs(
-      { championId: null, firstRole: 'all', secondRole: 'all' },
-      signal
-    )
-    expect(pairs.date).toBe('20260925')
-  })
   it.each(['remote', 'local'] as const)(
     'loads when enabled and cancels when the %s switch is disabled',
     async (switchKind) => {
@@ -271,34 +257,6 @@ describe('QQ101 champion data loader', () => {
     expect(getTierList).toHaveBeenLastCalledWith(
       { patch: '16.17', tier: 26, position: 'MIDDLE' },
       { signal }
-    )
-  })
-
-  it('keeps mayhem source sections independent and tolerates optional failures', async () => {
-    const champions = [{ championId: 2, rank: 1 }]
-    const { loader, logger } = createLoader({
-      getMayhemChampions: vi.fn().mockResolvedValue({ date: '20260830', champions }),
-      getMayhemAugments: vi.fn().mockRejectedValue(new Error('augment unavailable'))
-    })
-
-    const result = await loader.loadOverview(
-      { mode: 'aram_mayhem', position: 'all', patch: null, tier: 255 },
-      signal
-    )
-
-    expect(result).toEqual({
-      mode: 'aram_mayhem',
-      data: {
-        date: '20260830',
-        augmentDate: null,
-        champions,
-        augments: null,
-        errors: { augments: expect.stringContaining('augment unavailable') }
-      }
-    })
-    expect(logger.warn).toHaveBeenCalledWith(
-      'QQ101 Mayhem augments failed; continuing with partial data',
-      expect.stringContaining('augment unavailable')
     )
   })
 })
