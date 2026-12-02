@@ -8,6 +8,9 @@ activity:
       champ-select: Champion select
       in-game: In game
       spectating: Spectating
+    side:
+      TEAM-100: Blue side
+      TEAM-200: Red side
     accept: Accept match
     decline: Decline match
     accepted: Match accepted

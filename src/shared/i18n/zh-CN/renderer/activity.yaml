@@ -8,6 +8,9 @@ activity:
       champ-select: 英雄选择
       in-game: 游戏进行中
       spectating: 观战中
+    side:
+      TEAM-100: 蓝色方
+      TEAM-200: 红色方
     accept: 接受对局
     decline: 拒绝对局
     accepted: 对局已接受
