@@ -126,7 +126,7 @@ export const Overflow: Story = {
 }
 
 export const HandMotion: Story = {
-  name: '备战席与手牌进出场',
+  name: '备战席占位与手牌进出场',
   args: {
     champions: overflowBench,
     subset: personalChoices
@@ -145,8 +145,8 @@ export const HandMotion: Story = {
         template: `
           <div class="flex flex-col gap-3">
             <div class="flex gap-2">
-              <NButton size="small" secondary :aria-expanded="!!args.champions.length" @click="toggleBench">
-                {{ args.champions.length ? '收起备战席' : '展开备战席' }}
+              <NButton size="small" secondary @click="toggleBench">
+                {{ args.champions.length ? '清空备战席' : '填入英雄' }}
               </NButton>
               <NButton size="small" secondary :aria-expanded="!!args.subset.length" @click="toggleHand">
                 {{ args.subset.length ? '收起手牌' : '展开手牌' }}

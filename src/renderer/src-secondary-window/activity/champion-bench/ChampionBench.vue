@@ -1,25 +1,28 @@
 <template>
-  <NCard class="bench-card" size="small" content-style="padding: 8px 12px">
-    <div class="bench">
+  <SettingsSection>
+    <div class="@container mx-auto box-border max-w-120 px-3 py-2">
       <div class="bench-strip">
         <NSpin :show="selecting" :delay="200" :size="16" :aria-busy="selecting">
-          <ChampionIcon
-            :champion-id="currentChampionId ?? -1"
-            class="box-border size-(--bench-icon-size) rounded-sm border border-solid"
-            :class="
-              currentChampionId ? 'border-(--la-color-link)' : 'border-(--bench-border-muted)'
-            "
-            role="img"
-            :aria-label="t('activity.championBench.current')"
-            :title="currentChampionId ? resources.champions.name(currentChampionId) : undefined"
-          />
+          <BenchTooltip
+            :text="currentChampionId ? resources.champions.name(currentChampionId) : undefined"
+          >
+            <ChampionIcon
+              :champion-id="currentChampionId ?? -1"
+              class="box-border size-(--bench-icon-size) rounded-sm border border-solid"
+              :class="
+                currentChampionId ? 'border-(--la-color-link)' : 'border-(--bench-border-muted)'
+              "
+              role="img"
+              :aria-label="t('activity.championBench.current')"
+            />
+          </BenchTooltip>
         </NSpin>
 
         <div class="bench-divider" aria-hidden="true" />
 
         <div
           class="flex min-w-0 flex-col motion-safe:transition-[row-gap] motion-safe:duration-240"
-          :class="champions.length && subset.length ? 'gap-y-2' : 'gap-y-0'"
+          :class="subset.length && champions.length ? 'gap-y-2' : 'gap-y-0'"
         >
           <BenchChampionPool
             personal
@@ -28,22 +31,24 @@
           />
           <BenchChampionPool
             :champions="champions"
-            :empty-slots="!champions.length && !subset.length"
+            :fill-row="champions.length > 0 || subset.length === 0"
             @select="(id, complete) => emit('select', id, complete)"
           />
         </div>
       </div>
     </div>
-  </NCard>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import { useTranslation } from 'i18next-vue'
-import { NCard, NSpin } from 'naive-ui'
+import { NSpin } from 'naive-ui'
 
 import BenchChampionPool from './BenchChampionPool.vue'
+import BenchTooltip from './BenchTooltip.vue'
 import type { BenchChampionOption } from './types'
 
 defineProps<{
@@ -62,16 +67,6 @@ const resources = useAkariResourceProvider()
 </script>
 
 <style scoped>
-.bench-card {
-  /* Eleven 36px portraits, nine 4px gaps, a 24px divider column and the card padding/border. */
-  max-width: 482px;
-  margin-inline: auto;
-}
-
-.bench {
-  container-type: inline-size;
-}
-
 .bench-strip {
   --bench-gutter: 1.5rem;
   --bench-border: rgb(var(--la-card-border-rgb) / 36%);
@@ -87,6 +82,6 @@ const resources = useAkariResourceProvider()
 .bench-divider {
   place-self: stretch center;
   width: 1px;
-  background: var(--n-border-color);
+  background: var(--bench-border-muted);
 }
 </style>

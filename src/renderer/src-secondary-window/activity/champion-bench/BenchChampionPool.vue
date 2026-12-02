@@ -7,14 +7,11 @@
       role="group"
       :aria-label="t(personal ? 'activity.championBench.subset' : 'activity.championBench.bench')"
     >
-      <span
-        v-if="personal"
-        class="bench-hand-mark"
-        :title="t('activity.championBench.subset')"
-        aria-hidden="true"
-      >
-        <NIcon :size="14"><AlbumsOutline /></NIcon>
-      </span>
+      <BenchTooltip v-if="personal" :text="t('activity.championBench.subset')">
+        <span class="bench-hand-mark" aria-hidden="true">
+          <NIcon :size="14"><AlbumsOutline /></NIcon>
+        </span>
+      </BenchTooltip>
 
       <BenchChampionButton
         v-for="(champion, index) in champions"
@@ -22,14 +19,12 @@
         :champion="champion"
         @choose="emit('select', champion.championId, $event)"
       />
-      <template v-if="emptySlots">
-        <span
-          v-for="slot in columns"
-          :key="`empty-${slot}`"
-          class="box-border size-(--bench-icon-size) rounded-sm border border-solid border-black/10 bg-black/3 dark:border-white/10 dark:bg-white/3"
-          aria-hidden="true"
-        />
-      </template>
+      <span
+        v-for="slot in emptySlots"
+        :key="`empty-${slot}`"
+        class="box-border size-(--bench-icon-size) rounded-sm border border-solid border-black/10 bg-black/3 dark:border-white/10 dark:bg-white/3"
+        aria-hidden="true"
+      />
     </div>
   </Transition>
 </template>
@@ -41,19 +36,21 @@ import { NIcon } from 'naive-ui'
 import { computed } from 'vue'
 
 import BenchChampionButton from './BenchChampionButton.vue'
+import BenchTooltip from './BenchTooltip.vue'
 import type { BenchChampionOption } from './types'
 
-const { champions, personal, emptySlots } = defineProps<{
+const { champions, personal, fillRow } = defineProps<{
   champions: readonly BenchChampionOption[]
   personal?: boolean
-  emptySlots?: boolean
+  fillRow?: boolean
 }>()
 
 const emit = defineEmits<{ select: [championId: number, complete: boolean] }>()
 
 const { t } = useTranslation()
 const columns = 10
-const rows = computed(() => (emptySlots ? 1 : Math.ceil(champions.length / columns)))
+const emptySlots = computed(() => (fillRow ? Math.max(0, columns - champions.length) : 0))
+const rows = computed(() => Math.ceil((champions.length + emptySlots.value) / columns))
 
 const disableLeavingPool = (element: Element) => {
   element.setAttribute('inert', '')
@@ -80,7 +77,7 @@ const disableLeavingPool = (element: Element) => {
   display: flex;
   padding-block: 2px;
   color: var(--la-color-link);
-  background: var(--n-color);
+  background: var(--la-card-muted-surface);
 }
 
 .pool-enter-active,
