@@ -94,8 +94,6 @@ activity:
     button: 应用
     success: 应用皮肤成功
     failed: 应用皮肤失败
-  placeholder:
-    idle: 当前没有进行中的活动
   automationPlan:
     autoPick:
       title: 自动选择

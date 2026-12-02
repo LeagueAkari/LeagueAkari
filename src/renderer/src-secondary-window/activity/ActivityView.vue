@@ -25,13 +25,14 @@
       </div>
     </ActivityHeader>
 
-    <KeepAlive>
-      <ChampSelect v-if="stage === 'champ-select'" class="h-0 min-h-0 flex-1" />
-      <NScrollbar v-else-if="inLounge" class="h-0 min-h-0 flex-1">
-        <LoungeOperations class="px-3 py-2" />
-      </NScrollbar>
-      <Placeholder v-else :idle="!stage" class="h-0 min-h-0 flex-1" />
-    </KeepAlive>
+    <NScrollbar class="h-0 min-h-0 flex-1">
+      <div class="flex flex-col gap-6 px-3 py-2">
+        <KeepAlive>
+          <ChampSelect v-if="stage === 'champ-select'" />
+        </KeepAlive>
+        <ActivityShortcuts />
+      </div>
+    </NScrollbar>
   </div>
 </template>
 
@@ -44,9 +45,8 @@ import { useTranslation } from 'i18next-vue'
 import { NScrollbar } from 'naive-ui'
 import { computed } from 'vue'
 
+import ActivityShortcuts from './ActivityShortcuts.vue'
 import ChampSelect from './ChampSelect.vue'
-import LoungeOperations from './LoungeOperations.vue'
-import Placeholder from './Placeholder.vue'
 import ActivityHeader from './activity-header/ActivityHeader.vue'
 import LoungeStatus from './activity-header/LoungeStatus.vue'
 

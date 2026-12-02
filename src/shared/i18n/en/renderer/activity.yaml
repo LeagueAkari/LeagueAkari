@@ -97,8 +97,6 @@ activity:
     button: Apply
     success: Skin applied successfully
     failed: Skin application failed
-  placeholder:
-    idle: No active activities
   automationPlan:
     autoPick:
       title: Auto Pick
