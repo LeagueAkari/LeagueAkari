@@ -91,7 +91,7 @@ activity:
       autoMatchmakingWaitForInvitees:
         label: 等待邀请中成员
   skinSelection:
-    skins: '{{count}} 款皮肤'
+    skins: '{{count}} 款可用皮肤'
     chromas: '{{count}} 款炫彩'
     baseColor: 原色
     success: 应用皮肤成功

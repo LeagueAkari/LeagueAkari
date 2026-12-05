@@ -92,8 +92,8 @@ activity:
       autoMatchmakingWaitForInvitees:
         label: Wait for Invitees
   skinSelection:
-    skins_one: '{{count}} skin'
-    skins_other: '{{count}} skins'
+    skins_one: '{{count}} available skin'
+    skins_other: '{{count}} available skins'
     chromas_one: '{{count}} chroma'
     chromas_other: '{{count}} chromas'
     baseColor: Original
