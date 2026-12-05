@@ -20,6 +20,8 @@
       v-for="team of sortedTeams"
       :key="team.teamIdentifier"
       :team-identifier="team.teamIdentifier"
+      :augment-slots="augmentSlots"
+      :has-role-bound-items="hasRoleBoundItems"
       class="not-last:mb-2"
     />
   </div>
@@ -33,8 +35,20 @@ import { computed } from 'vue'
 import { useMatchCard } from '../context'
 import TeamTable from '../widgets/TeamTable.vue'
 
-const { teams, basicInfo } = useMatchCard()
+const { teams, basicInfo, participants } = useMatchCard()
 const { t } = useTranslation()
+
+const augmentSlots = computed(() => {
+  const { gameMode } = basicInfo.value
+
+  if (gameMode === 'CHERRY' || gameMode === 'KIWI') {
+    return participants.value.some((player) => player.augments[5]) ? 6 : 5
+  }
+
+  return 0
+})
+
+const hasRoleBoundItems = computed(() => participants.value.some((player) => player.roleBoundItem))
 
 const sortedTeams = computed(() => {
   if (basicInfo.value.isCherrySubteam) {

@@ -126,10 +126,10 @@
       :class="{
         'bg-black/5 bg-clip-padding dark:bg-white/5': participant.puuid === puuid
       }"
-      class="box-border flex h-12 items-center border-t border-r-0 border-b-0 border-l-0 border-solid border-t-black/5 px-2 py-1 dark:border-t-white/5"
+      class="box-border flex h-12 items-center justify-between border-t border-r-0 border-b-0 border-l-0 border-solid border-t-black/5 px-2 py-1 dark:border-t-white/5"
     >
       <!-- name line -->
-      <div class="flex min-w-0 grow-2 basis-52 items-center gap-1">
+      <div class="flex max-w-66 min-w-0 flex-1 items-center gap-1">
         <!-- left champion icon -->
         <NPopover placement="right">
           <template #trigger>
@@ -216,90 +216,90 @@
         </div>
       </div>
 
-      <template v-for="column in extraColumns" :key="column.name">
-        <!-- kda -->
-        <div v-if="column.name === 'kda'" class="grow" :class="column.class">
-          <div class="text-xs">
-            {{ participant.kills }}/{{ participant.deaths }}/{{ participant.assists }} ({{
-              (participant.killParticipation * 100).toFixed(0)
-            }}%)
-          </div>
-          <div class="text-[11px] text-black/60 dark:text-white/60">
-            {{ participant.kda.toFixed(2) }} KDA
-          </div>
+      <!-- kda -->
+      <div class="w-25 shrink-0 text-center">
+        <div class="text-xs">
+          {{ participant.kills }}/{{ participant.deaths }}/{{ participant.assists }} ({{
+            (participant.killParticipation * 100).toFixed(0)
+          }}%)
         </div>
-
-        <!-- augments (5) -->
-        <div
-          v-else-if="column.name === 'augments' && participant.augments"
-          class="grow"
-          :class="column.class"
-        >
-          <AugmentDisplay
-            v-for="aug in participant.augments.slice(0, someoneHas6Augments ? 6 : 5)"
-            :key="aug"
-            :augment-id="aug"
-            :size="20"
-          />
+        <div class="text-[11px] text-black/60 dark:text-white/60">
+          {{ participant.kda.toFixed(2) }} KDA
         </div>
+      </div>
 
-        <!-- dmg dealt / dmg taken -->
-        <div v-else-if="column.name === 'damage'" class="grow" :class="column.class">
-          <DamageBarWithPopover
-            :total-damage="participant.totalDamageDealtToChampions"
-            :team-total-damage="team.totalDamageDealtToChampions"
-            :physical-damage="participant.physicalDamageDealtToChampions"
-            :magic-damage="participant.magicDamageDealtToChampions"
-            :true-damage="participant.trueDamageDealtToChampions"
-            :baseline-damage="teams.allTeamStats.maxDamageDealtToChampions"
-          />
-          <DamageBarWithPopover
-            metric="taken"
-            :total-damage="participant.totalDamageTaken"
-            :team-total-damage="team.totalDamageTaken"
-            :physical-damage="participant.physicalDamageTaken"
-            :magic-damage="participant.magicDamageTaken"
-            :true-damage="participant.trueDamageTaken"
-            :baseline-damage="teams.allTeamStats.maxDamageTaken"
-          />
+      <!-- augments -->
+      <div
+        v-if="augmentSlots"
+        class="grid w-16 shrink-0 grid-cols-[repeat(3,max-content)] justify-center gap-0.5 @[864px]:flex"
+        :class="augmentSlots === 6 ? '@[864px]:w-34' : '@[864px]:w-28'"
+      >
+        <AugmentDisplay
+          v-for="(aug, index) in participant.augments.slice(0, augmentSlots)"
+          :key="index"
+          :augment-id="aug"
+          :size="18"
+          class="@[864px]:size-5!"
+        />
+      </div>
+
+      <!-- dmg dealt / dmg taken -->
+      <div class="flex w-30 shrink-0 justify-center gap-2">
+        <DamageBarWithPopover
+          :total-damage="participant.totalDamageDealtToChampions"
+          :team-total-damage="team.totalDamageDealtToChampions"
+          :physical-damage="participant.physicalDamageDealtToChampions"
+          :magic-damage="participant.magicDamageDealtToChampions"
+          :true-damage="participant.trueDamageDealtToChampions"
+          :baseline-damage="teams.allTeamStats.maxDamageDealtToChampions"
+        />
+        <DamageBarWithPopover
+          metric="taken"
+          :total-damage="participant.totalDamageTaken"
+          :team-total-damage="team.totalDamageTaken"
+          :physical-damage="participant.physicalDamageTaken"
+          :magic-damage="participant.magicDamageTaken"
+          :true-damage="participant.trueDamageTaken"
+          :baseline-damage="teams.allTeamStats.maxDamageTaken"
+        />
+      </div>
+
+      <!-- cs -->
+      <div
+        class="hidden w-14 shrink-0 text-center"
+        :class="augmentSlots ? '@[740px]:block' : '@[700px]:block'"
+      >
+        <div class="text-xs">{{ participant.cs }} {{ t('matchCard.teamTable.cs') }}</div>
+        <div class="text-[11px] text-black/60 dark:text-white/60">
+          {{ (participant.cs / (basicInfo.gameDuration / 60)).toFixed(1) }}
+          {{ t('matchCard.teamTable.perMinuteSuffix') }}
         </div>
+      </div>
 
-        <!-- cs -->
-        <div v-else-if="column.name === 'cs'" class="grow" :class="column.class">
-          <div class="text-xs">{{ participant.cs }} {{ t('matchCard.teamTable.cs') }}</div>
-          <div class="text-[11px] text-black/60 dark:text-white/60">
-            {{ (participant.cs / (basicInfo.gameDuration / 60)).toFixed(1) }}
-            {{ t('matchCard.teamTable.perMinuteSuffix') }}
-          </div>
+      <!-- gold -->
+      <div class="w-18 shrink-0 text-center" :class="{ 'hidden @[700px]:block': augmentSlots }">
+        <div class="text-xs">{{ participant.goldEarned.toLocaleString() }}</div>
+        <div class="text-[11px] text-black/60 dark:text-white/60">
+          {{ (participant.goldEarned / (basicInfo.gameDuration / 60)).toFixed(1) }}
+          {{ t('matchCard.teamTable.perMinuteSuffix') }}
         </div>
+      </div>
 
-        <!-- gold -->
-        <div v-else-if="column.name === 'gold'" class="grow" :class="column.class">
-          <div class="text-xs">{{ participant.goldEarned.toLocaleString() }}</div>
-          <div class="text-[11px] text-black/60 dark:text-white/60">
-            {{ (participant.goldEarned / (basicInfo.gameDuration / 60)).toFixed(1) }}
-            {{ t('matchCard.teamTable.perMinuteSuffix') }}
-          </div>
-        </div>
+      <!-- items -->
+      <div
+        class="flex shrink-0 justify-center gap-0.5"
+        :class="hasRoleBoundItems ? 'w-45' : 'w-40'"
+      >
+        <ItemDisplay
+          :item-id="item"
+          :size="20"
+          v-for="(item, index) in participant.items.slice(0, 7)"
+          :is-trinket="index === participant.items.length - 1"
+          :key="index"
+        />
 
-        <!-- items -->
-        <div v-else-if="column.name === 'items'" class="grow" :class="column.class">
-          <ItemDisplay
-            :item-id="item"
-            :size="20"
-            v-for="(item, index) in participant.items.slice(0, 7)"
-            :is-trinket="index === participant.items.length - 1"
-            :key="item"
-          />
-
-          <ItemDisplay
-            v-if="hasRoleBoundItems"
-            :item-id="participant.roleBoundItem"
-            :size="20"
-            :key="participant.roleBoundItem"
-          />
-        </div>
-      </template>
+        <ItemDisplay v-if="hasRoleBoundItems" :item-id="participant.roleBoundItem" :size="20" />
+      </div>
     </div>
   </div>
 </template>
@@ -330,54 +330,6 @@ import { useGameResultName, usePosition, useTeamName } from '../utils/text'
 import DamageBarWithPopover from './DamageBarWithPopover.vue'
 import RadarChart from './RadarChart.vue'
 
-interface ColumnConfig {
-  name: string
-  class: string
-}
-
-const hasRoleBoundItems = computed(() => {
-  return teamParticipants.value.some((p) => p.roleBoundItem)
-})
-
-const someoneHas6Augments = computed(() => {
-  // 0 或 undefined 都算没有
-  return teamParticipants.value.some((p) => p.augments[5])
-})
-
-const extraColumns = computed<ColumnConfig[]>(() => {
-  switch (basicInfo.value.gameMode) {
-    case 'CHERRY':
-      return [
-        { name: 'kda', class: 'basis-26 min-w-26 text-center' },
-        { name: 'augments', class: 'basis-30 min-w-30 flex gap-0.5 justify-center' },
-        { name: 'damage', class: 'basis-32 min-w-32 flex gap-2 justify-center' },
-        { name: 'cs', class: 'hidden @[740px]:block basis-18 min-w-18 text-center' },
-        { name: 'gold', class: 'hidden @[700px]:block basis-18 min-w-18 text-xs text-center' },
-        { name: 'items', class: 'basis-40 w-40 flex gap-0.5 justify-center' }
-      ]
-    case 'KIWI':
-      return [
-        { name: 'kda', class: 'basis-26 min-w-26 text-center' },
-        { name: 'augments', class: 'basis-29 min-w-29 flex gap-0.5 justify-center' },
-        { name: 'damage', class: 'basis-30 min-w-30 flex gap-2 justify-center' },
-        { name: 'cs', class: 'hidden @[740px]:block basis-18 min-w-18 text-center' },
-        { name: 'gold', class: 'hidden @[700px]:block basis-18 min-w-18 text-xs text-center' },
-        { name: 'items', class: 'basis-40 min-w-40 flex gap-0.5 justify-center' }
-      ]
-    default:
-      return [
-        { name: 'kda', class: 'basis-26 min-w-26 text-center' },
-        { name: 'damage', class: 'basis-32 min-w-32 flex gap-2 justify-center' },
-        { name: 'cs', class: 'hidden @[700px]:block basis-18 w-18 text-center' },
-        { name: 'gold', class: 'basis-18 min-w-18 text-xs text-center' },
-        {
-          name: 'items',
-          class: `${hasRoleBoundItems.value ? 'basis-45 min-w-45' : 'basis-40 min-w-40'} flex gap-0.5 justify-center`
-        }
-      ]
-  }
-})
-
 const resources = useAkariResourceProvider()
 const { t } = useTranslation()
 
@@ -400,8 +352,10 @@ const tone = computed(() => {
   return { borderClass, headerClass }
 })
 
-const { teamIdentifier } = defineProps<{
+const { teamIdentifier, augmentSlots, hasRoleBoundItems } = defineProps<{
   teamIdentifier: string
+  augmentSlots: 0 | 5 | 6
+  hasRoleBoundItems: boolean
 }>()
 
 const { basicInfo, teams, participants, puuid, hidePrivacy, navigateToSummonerByPuuid } =
