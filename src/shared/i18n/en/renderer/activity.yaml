@@ -92,9 +92,11 @@ activity:
       autoMatchmakingWaitForInvitees:
         label: Wait for Invitees
   skinSelection:
-    skins_one: '{{count}} skin available'
-    skins_other: '{{count}} skins available'
-    button: Apply
+    skins_one: '{{count}} skin'
+    skins_other: '{{count}} skins'
+    chromas_one: '{{count}} chroma'
+    chromas_other: '{{count}} chromas'
+    baseColor: Original
     success: Skin applied successfully
     failed: Skin application failed
   automationPlan:
