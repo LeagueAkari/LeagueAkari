@@ -29,7 +29,7 @@ describe('usePlayerTabsStore', () => {
     expect(store.currentTabId).toBe('tab-1')
   })
 
-  it('moves a tab to its final index in either direction', () => {
+  it('applies the tab bar order and keeps the selected player', () => {
     const store = usePlayerTabsStore()
 
     for (const id of ['tab-1', 'tab-2', 'tab-3', 'tab-4']) {
@@ -37,10 +37,7 @@ describe('usePlayerTabsStore', () => {
     }
 
     store.setCurrentTab('tab-1')
-    store.moveTabToIndex('tab-1', 2)
-    expect(store.tabs.map((tab) => tab.id)).toEqual(['tab-2', 'tab-3', 'tab-1', 'tab-4'])
-
-    store.moveTabToIndex('tab-4', 1)
+    store.setTabOrder(['tab-2', 'tab-4', 'tab-3', 'tab-1'])
     expect(store.tabs.map((tab) => tab.id)).toEqual(['tab-2', 'tab-4', 'tab-3', 'tab-1'])
     expect(store.currentTabId).toBe('tab-1')
   })

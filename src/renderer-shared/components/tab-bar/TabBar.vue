@@ -62,6 +62,7 @@
                 :active="activeId === tab.id"
                 :width="strip.width.value"
                 @activate="activate(tab.id)"
+                @close-shortcut="tab.closable !== false && emit('closeShortcut', tab.id)"
                 @keydown="handleKeydown"
                 @contextmenu="(event) => !dragging && emit('contextmenu', event, tab)"
               >
@@ -166,6 +167,7 @@ const slots = defineSlots<{
 
 const emit = defineEmits<{
   add: [id: string]
+  closeShortcut: [id: string]
   contextmenu: [event: MouseEvent, tab: TabBarTab]
 }>()
 

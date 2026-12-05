@@ -2,7 +2,10 @@
   <div
     ref="titlebar"
     class="app-titlebar"
-    :class="[{ 'should-show-bottom-border': shouldShowBottomBorder }, 'pl-2']"
+    :class="[
+      { 'should-show-bottom-border': shouldShowBottomBorder },
+      route.name === 'player-tabs' ? 'pl-1' : 'pl-2'
+    ]"
   >
     <div class="shard-area">
       <Transition name="fade">

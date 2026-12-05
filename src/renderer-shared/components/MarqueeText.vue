@@ -3,6 +3,7 @@
     ref="viewport"
     class="marquee-text"
     :class="{ 'has-overflow': overflows }"
+    :data-playing="playing"
     :style="{ '--marquee-lap': `${(textWidth + gap) / 32}s`, '--marquee-gap': `${gap}px` }"
   >
     <span ref="track" class="track">
@@ -15,6 +16,10 @@
 <script setup lang="ts">
 import { useResizeObserver } from '@vueuse/core'
 import { computed, ref, useTemplateRef } from 'vue'
+
+const { playing = undefined } = defineProps<{
+  playing?: boolean
+}>()
 
 const gap = 24
 const viewport = useTemplateRef('viewport')
@@ -62,27 +67,27 @@ useResizeObserver([viewport, track], (entries) => {
   width: max-content;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .has-overflow:hover .track {
-    animation: marquee var(--marquee-lap) linear infinite;
+.has-overflow:is([data-playing='true'], :not([data-playing]):hover) {
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      animation: marquee var(--marquee-lap) linear infinite;
+    }
+
+    .repeat {
+      display: block;
+    }
   }
 
-  .has-overflow:hover .repeat {
-    display: block;
+  @media (prefers-reduced-motion: reduce) {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: none;
   }
 }
 
 @keyframes marquee {
   to {
     transform: translateX(calc(-100% - var(--marquee-gap)));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .has-overflow:hover {
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: none;
   }
 }
 </style>

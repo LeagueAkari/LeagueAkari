@@ -24,6 +24,8 @@
               :aria-selected="active"
               :tabindex="active ? 0 : -1"
               @click="emit('activate')"
+              @dblclick="emit('closeShortcut')"
+              @mouseup.middle="emit('closeShortcut')"
               @keydown="emit('keydown', $event)"
             >
               <slot name="prefix" :tab="tab" :active="active" />
@@ -35,7 +37,7 @@
                   <component :is="tab.icon" v-if="tab.icon" class="size-3.5 shrink-0" />
                 </slot>
               </span>
-              <MarqueeText class="flex-1 text-left">
+              <MarqueeText :playing="hovered" class="flex-1 text-left">
                 <slot name="text" :tab="tab" :active="active">{{ tab.name }}</slot>
               </MarqueeText>
             </button>
@@ -81,6 +83,7 @@
 <script setup lang="ts">
 import { useSortable } from '@dnd-kit/vue/sortable'
 import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
+import { useElementHover } from '@vueuse/core'
 import { NPopover } from 'naive-ui'
 import { computed, useTemplateRef } from 'vue'
 
@@ -103,12 +106,14 @@ const slots = defineSlots<{
 
 const emit = defineEmits<{
   activate: []
+  closeShortcut: []
   keydown: [event: KeyboardEvent]
   contextmenu: [event: MouseEvent]
 }>()
 
 const element = useTemplateRef<HTMLElement>('element')
 const handle = useTemplateRef<HTMLElement>('handle')
+const hovered = useElementHover(element)
 
 defineExpose({
   getElement: () => element.value,

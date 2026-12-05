@@ -1,6 +1,6 @@
 <template>
   <StoryPanel
-    title="Player tabs DnD"
+    title="战绩页标签栏"
     description="战绩页标题栏组件。数据、关闭、刷新和定位均使用 Story 本地状态。"
   >
     <div class="mb-3 flex flex-wrap items-center gap-2">
@@ -12,19 +12,14 @@
         placeholder="选择要定位的 tab"
       />
       <NButton size="small" :disabled="!locateTargetId" @click="locateSelectedTab">
-        定位并居中
+        切换到标签
       </NButton>
-      <NButton size="small" @click="toggleExpandingTab">切换加载项宽度</NButton>
-      <div class="flex items-center gap-1.5 text-xs text-black/60 dark:text-white/60">
-        <NSwitch v-model:value="expandDuringDrag" size="small" />
-        <span>拖动后自动变宽</span>
-      </div>
+      <NButton size="small" @click="toggleExpandingTab">切换加载状态</NButton>
       <NButton class="ml-auto" size="small" quaternary @click="reset">重置</NButton>
     </div>
 
     <div class="titlebar-frame">
       <PlayerTabStrip
-        ref="playerTabStrip"
         :tabs="tabs"
         :active-tab-id="activeTabId"
         @activate="activeTabId = $event"
@@ -33,7 +28,6 @@
         @close-others="closeOtherTabs"
         @close-to-right="closeTabsToRight"
         @reorder="handleReorder"
-        @drag-start="handleDragStart"
       />
     </div>
 
@@ -50,11 +44,11 @@
 
 <script setup lang="ts">
 import StoryPanel from '@renderer-shared/components/stories/StoryPanel.vue'
-import { NButton, NSelect, NSwitch } from 'naive-ui'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { NButton, NSelect } from 'naive-ui'
+import { computed, ref } from 'vue'
 
 import PlayerTabStrip from './PlayerTabStrip.vue'
-import type { PlayerTabStripExpose, PlayerTabStripItem, PlayerTabStripReorderEvent } from './types'
+import type { PlayerTabStripItem } from './types'
 
 const EXPANDING_TAB_ID = 'loading-expands-into-a-long-name'
 
@@ -133,13 +127,10 @@ const createFixtureTabs = (): PlayerTabStripItem[] => [
   }
 ]
 
-const playerTabStrip = useTemplateRef<PlayerTabStripExpose>('playerTabStrip')
 const tabs = ref(createFixtureTabs())
 const activeTabId = ref<string | null>(tabs.value[0]?.id || null)
 const locateTargetId = ref<string | null>(tabs.value[6]?.id || null)
-const expandDuringDrag = ref(true)
 const lastAction = ref('可拖动任意 tab；滚轮可横向浏览')
-let expansionTimer = 0
 
 const tabOptions = computed(() =>
   tabs.value.map((tab, index) => ({
@@ -173,21 +164,16 @@ const toggleExpandingTab = () => {
   const shouldExpand = Boolean(tab?.loading)
 
   setExpandingTabState(shouldExpand)
-  lastAction.value = shouldExpand ? '加载项已突然展开' : '加载项已恢复短宽度'
+  lastAction.value = shouldExpand ? '已显示完整玩家名' : '正在加载玩家信息'
 }
 
-const locateSelectedTab = async () => {
+const locateSelectedTab = () => {
   if (!locateTargetId.value) {
     return
   }
 
   activeTabId.value = locateTargetId.value
-  await nextTick()
-  const found = await playerTabStrip.value?.scrollToTab(locateTargetId.value, {
-    behavior: 'smooth',
-    inline: 'center'
-  })
-  lastAction.value = found ? `已定位到 ${locateTargetId.value}` : '目标 tab 不存在'
+  lastAction.value = `已切换到 ${locateTargetId.value}`
 }
 
 const closeTab = (id: string) => {
@@ -248,44 +234,18 @@ const refreshTab = (id: string) => {
   lastAction.value = `触发刷新 ${id}`
 }
 
-const handleReorder = (event: PlayerTabStripReorderEvent) => {
-  const fromIndex = tabs.value.findIndex((tab) => tab.id === event.id)
-
-  if (fromIndex < 0) {
-    return
-  }
-
-  const nextTabs = [...tabs.value]
-  const [tab] = nextTabs.splice(fromIndex, 1)
-  nextTabs.splice(Math.min(Math.max(event.toIndex, 0), nextTabs.length), 0, tab)
-  tabs.value = nextTabs
-  lastAction.value = `已将 ${event.id} 从第 ${event.fromIndex + 1} 位拖到第 ${event.toIndex + 1} 位`
-}
-
-const handleDragStart = (id: string) => {
-  lastAction.value = `正在拖动 ${id}`
-
-  if (!expandDuringDrag.value || !tabs.value.some((tab) => tab.id === EXPANDING_TAB_ID)) {
-    return
-  }
-
-  window.clearTimeout(expansionTimer)
-  setExpandingTabState(false)
-  expansionTimer = window.setTimeout(() => {
-    setExpandingTabState(true)
-    lastAction.value = `拖动期间 ${EXPANDING_TAB_ID} 已展开`
-  }, 350)
+const handleReorder = (order: string[]) => {
+  const byId = new Map(tabs.value.map((tab) => [tab.id, tab]))
+  tabs.value = order.map((id) => byId.get(id)!)
+  lastAction.value = '已更新标签顺序'
 }
 
 const reset = () => {
-  window.clearTimeout(expansionTimer)
   tabs.value = createFixtureTabs()
   activeTabId.value = tabs.value[0]?.id || null
   locateTargetId.value = tabs.value[6]?.id || null
   lastAction.value = '组件已重置'
 }
-
-onBeforeUnmount(() => window.clearTimeout(expansionTimer))
 </script>
 
 <style scoped>

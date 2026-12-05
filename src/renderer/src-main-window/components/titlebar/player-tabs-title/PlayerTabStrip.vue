@@ -1,85 +1,76 @@
 <template>
-  <DragDropProvider
-    :sensors="sensors"
-    :modifiers="modifiers"
-    @drag-start="handleDragStart"
-    @drag-end="handleDragEnd"
+  <TabBar
+    class="player-tab-strip w-full border-b-0 py-0"
+    :items="tabItems"
+    :order="order"
+    :active-id="activeTabId ?? ''"
+    @update:active-id="emit('activate', $event)"
+    @update:order="emit('reorder', $event)"
+    @close-shortcut="emit('close', $event)"
+    @contextmenu="openContextMenu"
   >
-    <div ref="root" class="player-tab-strip">
-      <NDropdown
-        placement="bottom-start"
-        trigger="manual"
-        :show="contextMenu.show"
-        :x="contextMenu.x"
-        :y="contextMenu.y"
-        :options="contextMenuOptions"
-        size="small"
-        :theme-overrides="{ fontSizeSmall: '13px', optionHeightSmall: '26px' }"
-        @clickoutside="handleContextMenuClickOutside"
-        @select="handleContextMenuSelect"
+    <template #icon="{ tab }">
+      <NSpin v-if="players[tab.id]?.loading" :size="12" />
+      <ChampionIcon
+        v-else-if="players[tab.id]?.championId"
+        class="size-3.5! rounded-sm"
+        :stretched="false"
+        :champion-id="players[tab.id].championId!"
       />
+      <LcuImage
+        v-else-if="players[tab.id]?.profileIconId !== undefined"
+        class="size-3.5 rounded-sm"
+        :src="profileIconUri(players[tab.id].profileIconId!)"
+      />
+      <span v-else class="size-3.5 rounded-sm bg-current/10" />
+    </template>
 
-      <NScrollbar
-        ref="scrollbar"
-        :class="$style.scrollbar"
-        :content-class="$style['scrollbar-content']"
-        x-scrollable
-        @wheel="handleWheel"
-      >
-        <div ref="tabsList" class="tabs-list" role="tablist">
-          <SortablePlayerTab
-            v-for="(tab, index) in tabs"
-            :key="tab.id"
-            :tab="tab"
-            :index="index"
-            :active="activeTabId === tab.id"
-            @activate="handleTabActivate(tab.id)"
-            @close="emit('close', tab.id)"
-            @contextmenu="handleContextMenu($event, tab.id)"
-          />
-        </div>
-      </NScrollbar>
-    </div>
-  </DragDropProvider>
+    <template #text="{ tab }">
+      <span v-if="players[tab.id]?.serverLabel" class="mr-1 text-xs text-(--la-color-link)">
+        {{ players[tab.id].serverLabel }}
+      </span>
+      {{ tab.name }}
+      <span v-if="players[tab.id]?.tagLine" class="opacity-70">#{{ players[tab.id].tagLine }}</span>
+    </template>
+  </TabBar>
+
+  <NDropdown
+    placement="bottom-start"
+    trigger="manual"
+    :show="!!contextTab"
+    :x="menu.x"
+    :y="menu.y"
+    :options="menuOptions"
+    size="small"
+    :theme-overrides="{ fontSizeSmall: '13px', optionHeightSmall: '26px' }"
+    @clickoutside="closeContextMenu"
+    @select="selectMenuAction"
+  />
 </template>
 
 <script setup lang="ts">
-import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
-import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers'
-import { PointerActivationConstraints } from '@dnd-kit/dom'
-import {
-  DragDropProvider,
-  KeyboardSensor,
-  PointerSensor,
-  type DragEndEvent,
-  type DragStartEvent
-} from '@dnd-kit/vue'
-import { isSortable } from '@dnd-kit/vue/sortable'
-import { CloseRound as CloseRoundIcon, RefreshRound as RefreshRoundIcon } from '@vicons/material'
-import { useRafFn, useResizeObserver } from '@vueuse/core'
+import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import { TabBar, type TabBarItems, type TabBarTab } from '@renderer-shared/components/tab-bar'
+import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
+import Close from '@vicons/ionicons5/es/Close'
+import Refresh from '@vicons/ionicons5/es/Refresh'
 import { useTranslation } from 'i18next-vue'
-import { NDropdown, NIcon, NScrollbar } from 'naive-ui'
-import type { DropdownMixedOption } from 'naive-ui/es/dropdown/src/interface'
-import { computed, h, nextTick, reactive, ref, useTemplateRef, watch } from 'vue'
+import { NDropdown, NIcon, NSpin } from 'naive-ui'
+import type { DropdownOption } from 'naive-ui'
+import { computed, h, reactive } from 'vue'
 
-import SortablePlayerTab from './SortablePlayerTab.vue'
-import type {
-  PlayerTabStripExpose,
-  PlayerTabStripItem,
-  PlayerTabStripReorderEvent,
-  PlayerTabStripScrollOptions
-} from './types'
+import type { PlayerTabStripItem } from './types'
 
-const props = withDefaults(
-  defineProps<{
-    tabs: PlayerTabStripItem[]
-    activeTabId: string | null
-    contextMenuOffsetY?: number
-  }>(),
-  {
-    contextMenuOffsetY: 0
-  }
-)
+const {
+  tabs,
+  activeTabId,
+  contextMenuOffsetY = 0
+} = defineProps<{
+  tabs: PlayerTabStripItem[]
+  activeTabId: string | null
+  contextMenuOffsetY?: number
+}>()
 
 const emit = defineEmits<{
   activate: [id: string]
@@ -87,199 +78,87 @@ const emit = defineEmits<{
   refresh: [id: string]
   closeOthers: [id: string]
   closeToRight: [id: string]
-  reorder: [event: PlayerTabStripReorderEvent]
-  dragStart: [id: string]
-  dragEnd: [id: string]
+  reorder: [order: string[]]
 }>()
 
 const { t } = useTranslation()
-const root = useTemplateRef<HTMLElement>('root')
-const tabsList = useTemplateRef<HTMLElement>('tabsList')
-const viewport = useScrollbarViewport('scrollbar')
-const dragInProgress = ref(false)
-let dragFinishedAt = 0
+const players = computed(() => Object.fromEntries(tabs.map((tab) => [tab.id, tab])))
+const order = computed(() => tabs.map((tab) => tab.id))
 
-const sensors = [
-  PointerSensor.configure({
-    activationConstraints: [new PointerActivationConstraints.Distance({ value: 0 })],
-    preventActivation(event) {
-      const target = event.target
+const tabItems = computed<TabBarItems>(() => {
+  const items: Record<string, Omit<TabBarTab, 'id'>> = {}
 
-      return (
-        target instanceof Element &&
-        Boolean(target.closest('button, input, select, textarea, a[href], [role="button"]'))
-      )
+  for (const tab of tabs) {
+    items[tab.id] = {
+      name:
+        tab.gameName ||
+        (tab.loading ? t('playerTabs.titlebar.loading') : `${tab.id.slice(0, 16)}…`),
+      actions: [
+        {
+          id: 'close',
+          kind: 'close',
+          icon: Close,
+          label: t('playerTabs.titlebar.close'),
+          onClick: () => emit('close', tab.id)
+        }
+      ]
     }
-  }),
-  KeyboardSensor
-]
-const modifiers = [RestrictToHorizontalAxis]
+  }
 
-const contextMenu = reactive({
-  show: false,
-  x: 0,
-  y: 0,
-  id: ''
+  return items
 })
 
-const contextTabIndex = computed(() => props.tabs.findIndex((tab) => tab.id === contextMenu.id))
-const contextTab = computed(() => props.tabs[contextTabIndex.value])
-const contextMenuOptions = computed<DropdownMixedOption[]>(() => [
+const menu = reactive({ id: '', x: 0, y: 0 })
+const contextTab = computed(() => players.value[menu.id])
+
+const menuOptions = computed<DropdownOption[]>(() => [
   {
-    label: t('playerTabs.titlebar.refresh'),
     key: 'refresh',
-    disabled: !contextTab.value || contextTab.value.loading,
-    icon: () => h(NIcon, null, { default: () => h(RefreshRoundIcon) })
+    label: t('playerTabs.titlebar.refresh'),
+    disabled: contextTab.value?.loading,
+    icon: () => h(NIcon, null, { default: () => h(Refresh) })
   },
+  { key: 'divider', type: 'divider' },
   {
-    type: 'divider',
-    key: 'divider-1'
-  },
-  {
-    label: t('playerTabs.titlebar.close'),
     key: 'close',
-    disabled: !contextTab.value,
-    icon: () => h(NIcon, null, { default: () => h(CloseRoundIcon) })
+    label: t('playerTabs.titlebar.close'),
+    icon: () => h(NIcon, null, { default: () => h(Close) })
   },
   {
-    label: t('playerTabs.titlebar.closeOthers'),
     key: 'close-others',
-    disabled: !contextTab.value || props.tabs.length < 2
+    label: t('playerTabs.titlebar.closeOthers'),
+    disabled: tabs.length < 2
   },
   {
-    label: t('playerTabs.titlebar.closeToTheRight'),
     key: 'close-to-the-right',
-    disabled: contextTabIndex.value < 0 || contextTabIndex.value === props.tabs.length - 1
+    label: t('playerTabs.titlebar.closeToTheRight'),
+    disabled: menu.id === tabs.at(-1)?.id
   }
 ])
 
-const findTabElement = (id: string) => {
-  const elements = root.value?.querySelectorAll<HTMLElement>('[data-player-tab-id]')
-
-  return Array.from(elements || []).find((element) => element.dataset.playerTabId === id)
-}
-
-const scrollToTab: PlayerTabStripExpose['scrollToTab'] = async (
-  id,
-  options: PlayerTabStripScrollOptions = {}
-) => {
-  await nextTick()
-
-  const container = viewport.value
-  const tab = findTabElement(id)
-
-  if (!container || !tab) {
-    return false
-  }
-
-  const containerRect = container.getBoundingClientRect()
-  const tabRect = tab.getBoundingClientRect()
-  let left = 0
-
-  if (options.inline === 'center') {
-    left = tabRect.left + tabRect.width / 2 - (containerRect.left + containerRect.width / 2)
-  } else if (tabRect.left < containerRect.left) {
-    left = tabRect.left - containerRect.left
-  } else if (tabRect.right > containerRect.right) {
-    left = tabRect.right - containerRect.right
-  }
-
-  if (Math.abs(left) > 0.5) {
-    container.scrollBy({ left, behavior: options.behavior || 'smooth' })
-  }
-
-  return true
-}
-
-const { resume: scheduleActiveTabScroll } = useRafFn(
-  () => {
-    if (props.activeTabId) {
-      void scrollToTab(props.activeTabId, { behavior: 'auto' })
-    }
-  },
-  { immediate: false, once: true }
-)
-
-useResizeObserver(tabsList, () => {
-  if (dragInProgress.value || !props.activeTabId) {
-    return
-  }
-
-  scheduleActiveTabScroll()
-})
-
-defineExpose<PlayerTabStripExpose>({ scrollToTab })
-
-const handleWheel = (event: WheelEvent) => {
-  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY * 0.75
-  viewport.value?.scrollBy({ left: delta })
-}
-
-const handleTabActivate = (id: string) => {
-  if (Date.now() - dragFinishedAt < 120) {
-    return
-  }
-
-  emit('activate', id)
-}
-
-const handleDragStart = (event: DragStartEvent) => {
-  const id = String(event.operation.source?.id || '')
-
-  dragInProgress.value = true
-  contextMenu.show = false
-
-  if (id) {
-    emit('dragStart', id)
-  }
-}
-
-const handleDragEnd = (event: DragEndEvent) => {
-  const { source } = event.operation
-  const id = source ? String(source.id) : ''
-
-  dragInProgress.value = false
-  dragFinishedAt = Date.now()
-
-  if (id) {
-    emit('dragEnd', id)
-  }
-
-  if (event.canceled || !isSortable(source)) {
-    return
-  }
-
-  const fromIndex = props.tabs.findIndex((tab) => tab.id === id)
-  const toIndex = Math.min(Math.max(source.index, 0), props.tabs.length - 1)
-
-  if (fromIndex < 0 || fromIndex === toIndex) {
-    return
-  }
-
-  emit('reorder', { id, fromIndex, toIndex })
-  void scrollToTab(id, { behavior: 'auto' })
-}
-
-const handleContextMenu = (event: MouseEvent, id: string) => {
+const openContextMenu = (event: MouseEvent, tab: TabBarTab) => {
   event.preventDefault()
-  contextMenu.x = event.clientX
-  contextMenu.y = event.clientY - props.contextMenuOffsetY
-  contextMenu.id = id
-  contextMenu.show = true
+
+  menu.id = tab.id
+  menu.x = event.clientX
+  menu.y = event.clientY - contextMenuOffsetY
 }
 
-const handleContextMenuClickOutside = (event: MouseEvent) => {
-  const target = event.target
-
-  if (event.button === 2 && target instanceof Element && target.closest('[data-player-tab-id]')) {
+const closeContextMenu = (event: MouseEvent) => {
+  if (
+    event.button === 2 &&
+    event.target instanceof Element &&
+    event.target.closest('.player-tab-strip [data-tab-id]')
+  ) {
     return
   }
 
-  contextMenu.show = false
+  menu.id = ''
 }
 
-const handleContextMenuSelect = (key: string | number) => {
-  const id = contextMenu.id
+const selectMenuAction = (key: string) => {
+  const id = menu.id
+  menu.id = ''
 
   switch (key) {
     case 'refresh':
@@ -295,78 +174,15 @@ const handleContextMenuSelect = (key: string | number) => {
       emit('closeToRight', id)
       break
   }
-
-  contextMenu.show = false
 }
-
-watch(
-  () => props.activeTabId,
-  (id) => {
-    if (id) {
-      void scrollToTab(id)
-    }
-  },
-  { immediate: true }
-)
-
-watch(
-  () => props.tabs.map((tab) => tab.id),
-  (nextTabIds) => {
-    if (contextMenu.id && !nextTabIds.includes(contextMenu.id)) {
-      contextMenu.show = false
-    }
-  }
-)
 </script>
 
 <style scoped>
 .player-tab-strip {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
+  -webkit-app-region: drag;
 }
 
-.tabs-list {
-  display: flex;
-  padding-top: 4px;
-  box-sizing: border-box;
-  flex: 1;
-  height: 100%;
-  align-items: center;
-  width: max-content;
-  gap: 2px;
-}
-</style>
-
-<style module>
-.scrollbar {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-
-  :global(.n-scrollbar-container) {
-    width: auto;
-    -webkit-app-region: no-drag;
-  }
-
-  :global(.n-scrollbar-rail.n-scrollbar-rail--horizontal) {
-    height: 4px;
-  }
-
-  :global(.n-scrollbar-rail.n-scrollbar-rail--horizontal .n-scrollbar-rail__scrollbar) {
-    position: relative;
-    bottom: -4px;
-    height: 4px;
-  }
-}
-
-.scrollbar-content {
-  height: 100%;
-  min-width: 0 !important;
+.player-tab-strip :deep(.tab-bar-item) {
+  -webkit-app-region: no-drag;
 }
 </style>
