@@ -13,17 +13,18 @@ activity:
       TEAM-200: 红色方
     accept: 接受对局
     decline: 拒绝对局
+    pending: 等待确认
     accepted: 对局已接受
     declined: 对局已拒绝
     switchAccept: 转为接受
     switchDecline: 转为拒绝
-    untilAccept: 后自动接受
-    untilQueue: 后开始匹配
-    estimate: '预计 {{estimate}}'
-    estimateWithLimit: '预计 {{estimate}} · 最多 {{limit}}'
-    lowPriority: '低优先级等待 · 共 {{total}}'
-    lobbyPenalty: '惩罚等待 · {{time}}'
-    waitingForMembers: '等待队伍达到 {{count}} 人'
+    autoAcceptIn: '{time}后自动接受'
+    autoQueueIn: '{time}后自动开始匹配'
+    estimate: '预计 {time}'
+    queueLimit: '最多 {time}'
+    lowPriority: '低优先级等待 · 共 {time}'
+    lobbyPenalty: '等待 {value} 后自动匹配'
+    waitingForMembers: '队伍达到 {value} 后自动匹配'
     waitingForInvitees: 等待受邀玩家加入
     stop: 停止匹配
     stopAndDisable: 停止并关闭自动匹配

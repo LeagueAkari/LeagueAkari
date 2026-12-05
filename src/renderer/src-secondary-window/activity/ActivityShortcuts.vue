@@ -5,6 +5,7 @@
         target-id="automation.gameflow.ready-check.enabled"
         :label="t('activity.lounge.operations.autoAccept.label')"
         :value="agfs.settings.autoAcceptEnabled"
+        :description-icon="isCustomGame ? undefined : TimerOutline"
         :description="
           isCustomGame
             ? t('activity.lounge.operations.autoAccept.unavailable')
@@ -18,6 +19,7 @@
         target-id="automation.gameflow.auto-matchmaking.enabled"
         :label="t('activity.lounge.operations.autoMatchmaking.label')"
         :value="agfs.settings.autoMatchmakingEnabled"
+        :description-icon="isCustomGame ? undefined : TimerOutline"
         :description="
           isCustomGame
             ? t('activity.lounge.operations.autoMatchmaking.unavailable')
@@ -27,6 +29,7 @@
       <SettingsNavigationRow
         target-id="automation.gameflow.auto-matchmaking.minimum-members"
         :label="t('activity.lounge.operations.autoMatchmakingMinimumMembers.label')"
+        :value-icon="PeopleOutline"
         :value="
           t('activity.lounge.operations.members', {
             count: agfs.settings.autoMatchmakingMinimumMembers
@@ -36,6 +39,7 @@
       <SettingsNavigationRow
         target-id="automation.gameflow.auto-matchmaking.delay"
         :label="t('activity.lounge.operations.autoMatchmakingDelaySeconds.label')"
+        :value-icon="TimerOutline"
         :value="formatDelayText(agfs.settings.autoMatchmakingDelaySeconds)"
       />
       <SettingsNavigationRow
@@ -52,6 +56,7 @@ import SettingsNavigationRow from '@secondary-window/components/SettingsNavigati
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useAutoGameflowStore } from '@renderer-shared/shards/auto-gameflow/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
+import { PeopleOutline, TimerOutline } from '@vicons/ionicons5'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 

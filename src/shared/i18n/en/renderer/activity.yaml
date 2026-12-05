@@ -13,22 +13,22 @@ activity:
       TEAM-200: Red side
     accept: Accept match
     decline: Decline match
+    pending: Awaiting response
     accepted: Match accepted
     declined: Match declined
     switchAccept: Accept instead
     switchDecline: Decline instead
-    untilAccept: until auto-accept
-    untilQueue: until queue starts
-    estimate: 'Est. {{estimate}}'
-    estimateWithLimit: 'Est. {{estimate}} · Max {{limit}}'
-    lowPriority: 'Low priority · {{total}} total'
-    lobbyPenalty: 'Queue penalty · {{time}}'
-    waitingForMembers_one: 'Waiting for {{count}} player'
-    waitingForMembers_other: 'Waiting for {{count}} players'
+    autoAcceptIn: 'Auto-accept in {time}'
+    autoQueueIn: 'Auto-queue in {time}'
+    estimate: 'Est. {time}'
+    queueLimit: 'Max {time}'
+    lowPriority: 'Low priority · {time} total'
+    lobbyPenalty: 'Auto-queue after {value}'
+    waitingForMembers: 'Auto-queue at {value}'
     waitingForInvitees: Waiting for invited players
     stop: Stop matchmaking
     stopAndDisable: Stop and turn off auto-queue
-    cancelAccept: Cancel auto-accept for this match
+    cancelAccept: Cancel auto-accept
     cancelQueue: Cancel auto-queue
   championBench:
     title: Champion Bench
