@@ -31,8 +31,17 @@
             target-id="multi-window.secondary.enabled"
             :label="t('settings.multiWindow.secondaryWindow.enabled.label')"
             :description="t('settings.multiWindow.secondaryWindow.enabled.description')"
-            :value="windowStore.settings.enabled"
-          />
+          >
+            <span class="text-la-fg/60 text-[13px] whitespace-nowrap">
+              {{
+                t(
+                  windowStore.settings.enabled
+                    ? 'settings.navigation.enabled'
+                    : 'settings.navigation.disabled'
+                )
+              }}
+            </span>
+          </SettingsNavigationRow>
           <SettingsRow
             :setting-id="AUTO_RUNES_TARGET_ID"
             :label="t('opgg.automation.enabled')"

@@ -1,5 +1,6 @@
 activity:
-  title: In Progress
+  title: Activity
+  quickActions: Quick Actions
   header:
     phase:
       lobby: In lobby
@@ -30,6 +31,15 @@ activity:
     stopAndDisable: Stop and turn off auto-queue
     cancelAccept: Cancel auto-accept
     cancelQueue: Cancel auto-queue
+    pendingAction:
+      declare: 'Declare in {time}'
+      hover: 'Hover in {time}'
+      lock: 'Lock in {time}'
+      hover-ban: 'Hover ban in {time}'
+      ban: 'Ban in {time}'
+      bench: 'Swap from bench in {time}'
+      accept: 'Accept trade in {time}'
+      decline: 'Decline trade in {time}'
   championBench:
     title: Champion Bench
     notInBenchMode: Not currently in a bench mode
@@ -69,28 +79,15 @@ activity:
         negativeText: Cancel
         cancel: Cancel
       temporarilyDisabled:
-        label: Temporarily Disable Auto Ban/Pick
+        label: Temporarily Disable Automation
+        description: Temporarily disables all automated actions during this champion select.
   lounge:
     operations:
-      sections:
-        accept: Match Acceptance
-        matchmaking: Matchmaking
-      immediately: Immediately
       delay: '{{seconds}} s'
       members_one: '{{count}} player'
       members_other: '{{count}} players'
-      autoAccept:
-        label: Auto Accept
-        unavailable: Unavailable
       autoMatchmaking:
         label: Auto Matchmaking
-        unavailable: Unavailable
-      autoMatchmakingMinimumMembers:
-        label: Minimum Members
-      autoMatchmakingDelaySeconds:
-        label: Pre-Matchmaking Delay
-      autoMatchmakingWaitForInvitees:
-        label: Wait for Invitees
   skinSelection:
     skins_one: '{{count}} available skin'
     skins_other: '{{count}} available skins'
@@ -99,17 +96,3 @@ activity:
     baseColor: Original
     success: Skin applied successfully
     failed: Skin application failed
-  automationPlan:
-    autoPick:
-      title: Auto Pick
-      willPick: Will Pick
-    autoBan:
-      title: Auto Ban
-      willBan: Will Ban
-    autoBenchSwap:
-      title: Auto Bench Swap
-      willSwap: Will Swap
-    autoChampionSwap:
-      title: Auto Champion Swap
-      willAccept: Will Accept
-      willDecline: Will Decline

@@ -1,5 +1,6 @@
 activity:
-  title: 进行中
+  title: 活动
+  quickActions: 快捷操作
   header:
     phase:
       lobby: 房间内
@@ -30,6 +31,15 @@ activity:
     stopAndDisable: 停止并关闭自动匹配
     cancelAccept: 取消本次自动接受
     cancelQueue: 取消自动匹配
+    pendingAction:
+      declare: '{time}后预选'
+      hover: '{time}后亮出'
+      lock: '{time}后锁定'
+      hover-ban: '{time}后预禁'
+      ban: '{time}后禁用'
+      bench: '{time}后换入'
+      accept: '{time}后接受交换'
+      decline: '{time}后拒绝交换'
   championBench:
     title: 英雄选择台
     notInBenchMode: 当前不在随机模式中
@@ -69,44 +79,17 @@ activity:
         negativeText: 取消
         cancel: 取消
       temporarilyDisabled:
-        label: 临时取消自动选择/禁用
+        label: 临时禁用自动化操作
+        description: 在本次英雄选择阶段，临时禁用所有的自动化操作
   lounge:
     operations:
-      sections:
-        accept: 对局接受
-        matchmaking: 匹配
-      immediately: 立即
       delay: '{{seconds}} 秒'
       members: '{{count}} 人'
-      autoAccept:
-        label: 自动接受
-        unavailable: 模式不适用
       autoMatchmaking:
         label: 自动匹配
-        unavailable: 模式不适用
-      autoMatchmakingMinimumMembers:
-        label: 最低人数
-      autoMatchmakingDelaySeconds:
-        label: 匹配前等待时间
-      autoMatchmakingWaitForInvitees:
-        label: 等待邀请中成员
   skinSelection:
     skins: '{{count}} 款可用皮肤'
     chromas: '{{count}} 款炫彩'
     baseColor: 原色
     success: 应用皮肤成功
     failed: 应用皮肤失败
-  automationPlan:
-    autoPick:
-      title: 自动选择
-      willPick: 将自动选择
-    autoBan:
-      title: 自动禁用
-      willBan: 将自动禁用
-    autoBenchSwap:
-      title: 自动交换
-      willSwap: 将自动交换
-    autoChampionSwap:
-      title: 自动交换
-      willAccept: 将自动接受交换
-      willDecline: 将自动拒绝交换

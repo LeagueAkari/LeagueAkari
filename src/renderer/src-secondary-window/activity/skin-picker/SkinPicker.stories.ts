@@ -73,7 +73,7 @@ const skins = [
 
 const meta = {
   id: 'secondary-window-activity-skin-picker',
-  title: '副窗口/进行中/皮肤选择器',
+  title: '副窗口/活动/皮肤选择器',
   component: SkinPicker,
   parameters: { akariStoryPanelMaxWidth: 530 },
   args: { championName: '阿萝拉', skins, selectedId: 893001, onSelect: fn() },

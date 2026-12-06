@@ -41,9 +41,9 @@ export class AutoSelectTradeController {
 
         if (
           !pickConfig ||
+          pickConfig.temporarilyDisabled ||
           !pickConfig.pick.benchHandleTradeEnabled ||
-          !expected ||
-          !state.ongoingChampionSwapCreatedAt
+          !expected
         ) {
           return null
         }

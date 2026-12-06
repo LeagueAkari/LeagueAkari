@@ -28,14 +28,6 @@
         {{ t('activity.champSelect.operations.dodge.cancel') }}
       </NButton>
     </SettingsRow>
-
-    <SettingsRow :label="t('activity.champSelect.operations.temporarilyDisabled.label')">
-      <NSwitch
-        :value="as2.temporarilyDisabled"
-        @update:value="(val) => as.setTemporarilyDisabled(val)"
-        size="small"
-      />
-    </SettingsRow>
   </SettingsSection>
 </template>
 
@@ -43,20 +35,15 @@
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useInstance } from '@renderer-shared/shards'
-import { AutoSelectRenderer } from '@renderer-shared/shards/auto-select'
-import { useAutoSelectStore } from '@renderer-shared/shards/auto-select/store'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NPopconfirm, NSwitch } from 'naive-ui'
+import { NButton, NPopconfirm } from 'naive-ui'
 import { computed, ref } from 'vue'
 
 const { t } = useTranslation()
 
 const lcs = useLeagueClientStore()
-const as2 = useAutoSelectStore()
-
-const as = useInstance(AutoSelectRenderer)
 const lc = useInstance(LeagueClientRenderer)
 
 const isCustomGame = computed(() => {

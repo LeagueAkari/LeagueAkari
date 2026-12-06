@@ -2,15 +2,12 @@
   <LobbyStatus v-if="stage === 'lobby'" class="stage-content" />
   <MatchmakingStatus v-else-if="stage === 'matchmaking'" class="stage-content" />
   <ReadyCheckStatus v-else-if="stage === 'ready-check'" class="stage-content" />
-  <GameStatus
-    v-else-if="stage === 'champ-select' || stage === 'in-game'"
-    :key="stage"
-    :stage="stage"
-    class="stage-content"
-  />
+  <ChampSelectStatus v-else-if="stage === 'champ-select'" class="stage-content" />
+  <GameStatus v-else-if="stage === 'in-game'" stage="in-game" class="stage-content" />
 </template>
 
 <script setup lang="ts">
+import ChampSelectStatus from './ChampSelectStatus.vue'
 import GameStatus from './GameStatus.vue'
 import LobbyStatus from './LobbyStatus.vue'
 import MatchmakingStatus from './MatchmakingStatus.vue'

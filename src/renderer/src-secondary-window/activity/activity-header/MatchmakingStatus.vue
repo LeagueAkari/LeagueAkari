@@ -1,6 +1,5 @@
 <template>
-  <QueueStatusAction
-    :value="readout?.value"
+  <CancellableStatus
     :cancel-label="
       agfs.settings.autoMatchmakingEnabled
         ? t('activity.header.stopAndDisable')
@@ -9,6 +8,9 @@
     :loading="cancelingSearch"
     @cancel="stopMatchmaking"
   >
+    <template v-if="readout" #heading>
+      <StatusValue class="font-semibold">{{ readout.value }}</StatusValue>
+    </template>
     <template v-if="readout">
       <span class="opacity-65">
         <TranslationComponent :translation="readout.caption">
@@ -36,7 +38,7 @@
         </NButton>
       </template>
     </template>
-  </QueueStatusAction>
+  </CancellableStatus>
 </template>
 
 <script setup lang="ts">
@@ -54,7 +56,7 @@ import { TranslationComponent, useTranslation } from 'i18next-vue'
 import { NButton } from 'naive-ui'
 import { computed, ref } from 'vue'
 
-import QueueStatusAction from './QueueStatusAction.vue'
+import CancellableStatus from './CancellableStatus.vue'
 import StatusValue from './StatusValue.vue'
 
 const { t } = useTranslation()

@@ -1,52 +1,47 @@
 <template>
-  <SettingsRow :label="label" :label-description="description">
-    <template v-if="descriptionIcon" #labelDescription>
-      <span class="inline-flex items-center gap-1.5">
-        <NIcon :component="descriptionIcon" :size="14" aria-hidden="true" />
-        {{ description }}
+  <SettingsRow :label-description="description" :gap="16">
+    <template #label>
+      <span class="inline-flex items-center gap-1">
+        <span :id="labelId">{{ label }}</span>
+        <NTooltip v-if="targetId" :delay="0" :keep-alive-on-hover="false">
+          <template #trigger>
+            <NButton
+              quaternary
+              circle
+              size="tiny"
+              :aria-label="`${label} · ${t('settings.navigation.goToSettings')}`"
+              @click="navigateToTarget(targetId)"
+            >
+              <template #icon><NIcon :component="ExternalLink" :size="14" /></template>
+            </NButton>
+          </template>
+          {{ t('settings.navigation.goToSettings') }}
+        </NTooltip>
       </span>
     </template>
-    <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-      <span class="text-la-fg/60 inline-flex items-center gap-1.5 text-[13px]">
-        <NIcon v-if="valueIcon" :component="valueIcon" :size="14" aria-hidden="true" />
-        {{ summary }}
-      </span>
-      <NButton text size="small" @click="navigateToTarget(targetId)">
-        <span class="sr-only">{{ label }} · </span>
-        {{ t('settings.navigation.goToSettings') }}
-        <NIcon class="ml-1" :size="14" aria-hidden="true"><ChevronRight20Regular /></NIcon>
-      </NButton>
-    </div>
+    <slot :label-id="labelId" />
   </SettingsRow>
 </template>
 
 <script setup lang="ts">
-import type { MainWindowTargetId } from '@renderer-shared/components/settings-navigation/targets'
-import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
-import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
-import { ChevronRight20Regular } from '@vicons/fluent'
+import type {
+  MainWindowTarget,
+  MainWindowTargetId
+} from '@renderer-shared/components/settings-navigation/targets'
+import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
+import { ExternalLink } from '@vicons/tabler'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NIcon } from 'naive-ui'
-import { type Component, computed } from 'vue'
+import { NButton, NIcon, NTooltip } from 'naive-ui'
+import { useId } from 'vue'
 
-const props = defineProps<{
-  targetId: MainWindowTargetId
+defineProps<{
   label: string
-  value: boolean | string
-  valueIcon?: Component
-  description?: string
-  descriptionIcon?: Component
+  description: string
+  targetId?: MainWindowTargetId
 }>()
 
 const { t } = useTranslation()
+const labelId = useId()
 const navigateToTarget = useNavigateToTarget<MainWindowTarget>('main-window')
-
-const summary = computed(() => {
-  if (typeof props.value === 'boolean') {
-    return t(props.value ? 'settings.navigation.enabled' : 'settings.navigation.disabled')
-  }
-
-  return props.value
-})
 </script>

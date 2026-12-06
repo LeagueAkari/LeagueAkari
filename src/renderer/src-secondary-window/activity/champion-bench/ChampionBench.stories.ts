@@ -33,7 +33,7 @@ const overflowBench = [...champions, option(64), option(1), option(86)]
 
 const meta = {
   id: 'secondary-window-activity-champion-bench',
-  title: '副窗口/进行中/英雄选择台',
+  title: '副窗口/活动/英雄选择台',
   component: ChampionBench,
   parameters: { akariStoryPanelMaxWidth: 530 },
   args: {
