@@ -18,7 +18,8 @@ import type {
 
 const AKARI_PREFIX = 'akari://'
 const AKARI_LEAGUE_CLIENT_HOST = 'league-client'
-const PROTOCOL_RE = /^(?:https?:|image:|data:|blob:|file:|ftp:|mailto:|tel:|javascript:|about:)/
+const PROTOCOL_RE =
+  /^(?:akari:|https?:|image:|data:|blob:|file:|ftp:|mailto:|tel:|javascript:|about:)/
 
 function normalizeLcuPath(path: string) {
   const normalized = path.trim()

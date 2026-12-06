@@ -125,6 +125,7 @@ import PerkDisplay from '@renderer-shared/components/widgets/PerkDisplay.vue'
 import PerkstyleDisplay from '@renderer-shared/components/widgets/PerkstyleDisplay.vue'
 import SummonerSpellDisplay from '@renderer-shared/components/widgets/SummonerSpellDisplay.vue'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource/context'
 import { useInstance } from '@renderer-shared/shards'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { WindowManagerRenderer } from '@renderer-shared/shards/window-manager'
@@ -135,6 +136,7 @@ import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue
 
 const lcs = useLeagueClientStore()
 const wm = useInstance(WindowManagerRenderer)
+const resources = useAkariResourceProvider()
 
 const selectedCategory = ref<string>('items')
 const {
@@ -309,7 +311,9 @@ const getIconPath = (id: number): string | null => {
 }
 
 const handleDownloadIcon = (iconPath: string) => {
-  const url = new URL(iconPath, 'akari://league-client').href
-  wm.mainWindow.downloadUrl(url)
+  const url = resources.assets.resolve(iconPath)
+  if (url) {
+    wm.mainWindow.downloadUrl(url)
+  }
 }
 </script>

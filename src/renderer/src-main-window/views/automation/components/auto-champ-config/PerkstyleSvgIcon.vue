@@ -1,26 +1,20 @@
 <template>
-  <NPopover
-    v-if="lcs.isConnected && perkstyleId && lcs.gameData.perkstyles.styles[perkstyleId]"
-    :delay="500"
-    :keep-alive-on-hover="false"
-  >
+  <NPopover v-if="perkStyle && maskImage" :delay="500" :keep-alive-on-hover="false">
     <template #trigger>
       <div
         class="cursor-pointer rounded-full border-2 border-transparent p-0.5 transition-colors duration-200"
         :class="selected ? 'border-[#c8aa6e]' : 'hover:border-[#c8aa6e80]'"
-        @click="emits('itemClick', perkstyleId)"
+        @click="emits('itemClick', perkStyle.id)"
       >
         <div
           :style="{
             width: `${size}px`,
             height: `${size}px`,
             'mask-size': `${size - 6}px`,
-            'mask-image': `url(akari://league-client${getIconPath(perkstyleId)})`
+            maskImage
           }"
           class="perkstyle-icon"
-          :class="{
-            [getSvgClass(perkstyleId)]: true
-          }"
+          :class="svgClass"
         />
       </div>
     </template>
@@ -31,19 +25,15 @@
           width: `24px`,
           height: `24px`,
           'mask-size': `18px`,
-          'mask-image': `url(akari://league-client${getIconPath(perkstyleId)})`
+          maskImage
         }"
         class="perkstyle-icon"
-        :class="{
-          [getSvgClass(perkstyleId)]: true
-        }"
+        :class="svgClass"
       />
-      <div class="ml-2 text-xs font-bold">
-        ({{ perkstyleId || '-' }}) {{ lcs.gameData.perkstyles.styles[perkstyleId].name }}
-      </div>
+      <div class="ml-2 text-xs font-bold">({{ perkStyle.id }}) {{ perkStyle.name }}</div>
     </div>
     <div class="max-w-45 text-xs">
-      {{ lcs.gameData.perkstyles.styles[perkstyleId].tooltip }}
+      {{ perkStyle.tooltip }}
     </div>
   </NPopover>
   <div
@@ -59,10 +49,12 @@
 </template>
 
 <script setup lang="ts">
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource/context'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { NPopover } from 'naive-ui'
+import { computed } from 'vue'
 
-const { size = 20 } = defineProps<{
+const { perkstyleId, size = 20 } = defineProps<{
   selected?: boolean
   perkstyleId?: number
   size?: number
@@ -73,16 +65,21 @@ const emits = defineEmits<{
 }>()
 
 const lcs = useLeagueClientStore()
+const resources = useAkariResourceProvider()
 
-const getIconPath = (perkstyleId: number) => {
-  return lcs.gameData.perkstyles.styles[perkstyleId]?.assetMap.svg_icon
-}
+const perkStyle = computed(() =>
+  lcs.isConnected && perkstyleId ? lcs.gameData.perkstyles.styles[perkstyleId] : undefined
+)
 
-const getSvgClass = (perkstyleId: number) => {
-  const style = lcs.gameData.perkstyles.styles[perkstyleId]
-  if (!style) return ''
+const maskImage = computed(() => {
+  const path = perkStyle.value?.assetMap.svg_icon
+  const url = path && resources.assets.resolve(path)
 
-  switch (style.id) {
+  return url ? `url(${JSON.stringify(url)})` : undefined
+})
+
+const svgClass = computed(() => {
+  switch (perkStyle.value?.id) {
     case 8100:
       return 'perks-domination-style-icon'
     case 8300:
@@ -96,7 +93,7 @@ const getSvgClass = (perkstyleId: number) => {
     default:
       return ''
   }
-}
+})
 </script>
 
 <style scoped>
