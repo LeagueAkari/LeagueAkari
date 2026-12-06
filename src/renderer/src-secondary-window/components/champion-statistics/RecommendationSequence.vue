@@ -3,7 +3,7 @@
     <div v-for="(item, index) in items" :key="index" class="inline-flex items-center gap-1">
       <NIcon
         v-if="ordered && index > 0"
-        class="shrink-0 text-[10px] text-[#999999] dark:text-[#909090]"
+        class="text-la-fg/50 shrink-0 text-[10px]"
         aria-hidden="true"
       >
         <ArrowForwardIosOutlined />

@@ -7,7 +7,7 @@
           v-for="p of sortedParticipants"
           :key="p.puuid"
           :data-builds-participant-id="p.participantId"
-          class="rounded-lg bg-black/3 p-3 pr-12 not-last:mb-2 dark:bg-white/3"
+          class="bg-la-tint/3 rounded-lg p-3 pr-12 not-last:mb-2"
         >
           <!-- Player Header -->
           <div class="mb-1 flex items-center gap-2 select-none">
@@ -19,7 +19,7 @@
               }"
               round
             />
-            <div class="min-w-0 truncate text-sm font-medium text-black dark:text-white">
+            <div class="text-la-fg min-w-0 truncate text-sm font-medium">
               {{ participantName(p) }}
             </div>
             <div v-if="p.position && p.position.toLowerCase() !== 'invalid'" :class="tagTheme">
@@ -29,18 +29,18 @@
             <!-- anvil -->
             <div
               v-if="collected.anvils[p.participantId] && collected.anvils[p.participantId] > 0"
-              class="rounded bg-black/20 px-1 py-0.5 text-xs text-black/80 dark:bg-white/10 dark:text-white"
+              class="bg-la-tint/20 text-la-fg/80 dark:bg-la-tint/10 dark:text-la-fg rounded px-1 py-0.5 text-xs"
             >
               {{ t('matchCard.buildsTab.anvils', { count: collected.anvils[p.participantId] }) }}
             </div>
           </div>
 
           <!-- divider -->
-          <div class="my-3 h-px bg-black/10 dark:bg-white/10"></div>
+          <div class="bg-la-tint/10 my-3 h-px"></div>
 
           <!-- Skills Section -->
           <div class="mb-3">
-            <div class="mb-1.5 text-xs text-black/80 dark:text-white/50">
+            <div class="text-la-fg/80 dark:text-la-fg/50 mb-1.5 text-xs">
               {{ t('matchCard.buildsTab.skillBuild') }}
             </div>
             <div class="flex flex-wrap items-center gap-1">
@@ -87,7 +87,7 @@
               <!-- Empty state -->
               <div
                 v-if="!collected.skillLevelUpEvents[p.participantId]?.length"
-                class="py-1 text-xs text-black/30 italic dark:text-white/30"
+                class="text-la-fg/30 py-1 text-xs italic"
               >
                 {{ t('matchCard.buildsTab.noSkillUpgrades') }}
               </div>
@@ -96,7 +96,7 @@
 
           <!-- Items Section -->
           <div>
-            <div class="mb-1.5 text-xs text-black/80 dark:text-white/50">
+            <div class="text-la-fg/80 dark:text-la-fg/50 mb-1.5 text-xs">
               {{ t('matchCard.buildsTab.itemPurchases') }}
             </div>
             <div class="flex flex-wrap items-start gap-1">
@@ -112,14 +112,14 @@
                   <ItemDisplay :item-id="item.itemId" :size="28" />
 
                   <!-- Timestamp -->
-                  <div class="text-[9px] whitespace-nowrap text-black/80 dark:text-white/50">
+                  <div class="text-la-fg/80 dark:text-la-fg/50 text-[9px] whitespace-nowrap">
                     {{ formatMilliseconds(item.timestamp) }}
                   </div>
                 </template>
 
                 <div
                   v-else-if="item.type === 'LEAGUE_AKARI_ITEM_SPACER'"
-                  class="flex size-8 w-7 items-center justify-center text-black/50 dark:text-white/30"
+                  class="text-la-fg/50 dark:text-la-fg/30 flex size-8 w-7 items-center justify-center"
                 >
                   →
                 </div>
@@ -132,7 +132,7 @@
                     (x) => x.type === 'ITEM_PURCHASED'
                   ).length
                 "
-                class="py-1 text-xs text-black/30 italic dark:text-white/30"
+                class="text-la-fg/30 py-1 text-xs italic"
               >
                 {{ t('matchCard.buildsTab.noItemPurchases') }}
               </div>
@@ -143,7 +143,7 @@
     </NScrollbar>
 
     <div
-      class="absolute top-2 right-2 z-10 box-border flex max-h-[calc(100%-1rem)] flex-col overflow-hidden rounded border border-black/10 bg-neutral-100/95 p-1 opacity-45 shadow-lg shadow-black/10 transition-[width,opacity] focus-within:opacity-100 hover:opacity-100 dark:border-white/10 dark:bg-neutral-900/95 dark:shadow-black/30"
+      class="border-la-line/10 bg-la-card absolute top-2 right-2 z-10 box-border flex max-h-[calc(100%-1rem)] flex-col overflow-hidden rounded border p-1 opacity-45 shadow-lg shadow-black/10 transition-[width,opacity] focus-within:opacity-100 hover:opacity-100 dark:shadow-black/30"
       :class="isNavigatorExpanded ? 'w-40' : 'w-11'"
     >
       <NButton
@@ -174,10 +174,10 @@
           <template #trigger>
             <button
               type="button"
-              class="box-border flex h-7 w-full cursor-pointer items-center gap-2 rounded border-0 p-0 text-left text-black/80 transition-colors dark:text-white/80"
+              class="text-la-fg/80 box-border flex h-7 w-full cursor-pointer items-center gap-2 rounded border-0 p-0 text-left transition-colors"
               :class="[
                 isNavigatorExpanded ? 'justify-start px-1' : 'justify-center',
-                'bg-transparent hover:bg-black/8 dark:hover:bg-white/10'
+                'hover:bg-la-tint/8 dark:hover:bg-la-tint/10 bg-transparent'
               ]"
               @click="scrollToParticipant(p.participantId)"
             >
@@ -199,10 +199,7 @@
       </div>
     </div>
   </div>
-  <div
-    v-else
-    class="flex h-142 w-full items-center justify-center text-sm text-black/60 dark:text-white/60"
-  >
+  <div v-else class="text-la-fg/60 flex h-142 w-full items-center justify-center text-sm">
     <template v-if="loadingDetails">
       <div class="flex items-center gap-2">
         <NSpin :size="16" />
@@ -382,7 +379,7 @@ watch(
 
 <style scoped>
 .match-card-participant-navigator-list {
-  scrollbar-color: rgba(0, 0, 0, 0.24) transparent;
+  scrollbar-color: var(--la-scrollbar-thumb) transparent;
   scrollbar-width: thin;
 }
 
@@ -392,18 +389,10 @@ watch(
 
 .match-card-participant-navigator-list::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background-color: rgba(0, 0, 0, 0.24);
+  background-color: var(--la-scrollbar-thumb);
 }
 
 .match-card-participant-navigator-list::-webkit-scrollbar-track {
   background-color: transparent;
-}
-
-:global([data-theme='dark'] .match-card-participant-navigator-list) {
-  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
-}
-
-:global([data-theme='dark'] .match-card-participant-navigator-list::-webkit-scrollbar-thumb) {
-  background-color: rgba(255, 255, 255, 0.24);
 }
 </style>

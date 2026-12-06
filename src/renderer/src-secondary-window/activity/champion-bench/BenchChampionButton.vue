@@ -2,7 +2,7 @@
   <BenchTooltip :text="label">
     <button
       type="button"
-      class="group relative flex size-(--bench-icon-size) shrink-0 cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--la-color-link) enabled:hover:brightness-110 disabled:cursor-not-allowed"
+      class="group focus-visible:outline-la-link relative flex size-(--bench-icon-size) shrink-0 cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 enabled:hover:brightness-110 disabled:cursor-not-allowed"
       :aria-label="label"
       :disabled="champion.availability !== 'available'"
       @click="emit('choose', true)"
@@ -13,13 +13,13 @@
         class="box-border size-full rounded-sm border border-solid"
         :class="
           champion.availability === 'available'
-            ? 'border-(--bench-border) group-hover:border-(--la-color-link)'
-            : 'border-(--bench-border-muted) brightness-75 grayscale'
+            ? 'border-la-line/36 group-hover:border-la-link'
+            : 'border-la-line/20 brightness-75 grayscale'
         "
       />
       <span
         v-if="champion.availability === 'locked'"
-        class="pointer-events-none absolute -right-px -bottom-px flex size-3.5 items-center justify-center rounded-sm bg-(--la-card-muted-surface) text-(--la-color-text-primary)"
+        class="bg-la-muted text-la-text pointer-events-none absolute -right-px -bottom-px flex size-3.5 items-center justify-center rounded-sm"
         aria-hidden="true"
       >
         <NIcon :size="10"><LockClosed /></NIcon>

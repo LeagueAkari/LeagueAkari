@@ -14,10 +14,7 @@
           }}</span>
           <TierBadge v-if="tier != null" class="relative top-0.5" :tier="tier" />
         </div>
-        <div
-          v-if="position"
-          class="mt-1 flex items-center gap-1 text-[13px] text-black/80 dark:text-white/80"
-        >
+        <div v-if="position" class="text-la-fg/80 mt-1 flex items-center gap-1 text-[13px]">
           <PositionIcon :position="position.value" class="shrink-0 text-sm" aria-hidden="true" />
           <span>{{ position.label }}</span>
         </div>
@@ -44,7 +41,7 @@ const { getTierColors } = useTierTheme()
 <style scoped>
 @reference '@renderer-shared/assets/css/tailwind.css';
 .champion-header {
-  @apply relative col-span-full box-border flex min-h-28 min-w-0 justify-between gap-4 overflow-hidden border-b border-black/8 px-3 py-3 dark:border-white/8;
+  @apply border-la-line/8 relative col-span-full box-border flex min-h-28 min-w-0 justify-between gap-4 overflow-hidden border-b px-3 py-3;
 }
 .champion-header-stats {
   @apply relative flex w-54 shrink-0 flex-wrap-reverse justify-end gap-x-3 gap-y-1 self-end;

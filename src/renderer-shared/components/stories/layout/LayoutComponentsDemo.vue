@@ -6,11 +6,8 @@
         <span>遮罩</span>
       </div>
       <div class="h-32">
-        <MaskedComponent
-          v-model:show-mask="showMask"
-          class="rounded border border-black/10 dark:border-white/10"
-        >
-          <div class="flex h-full items-center justify-center bg-black/5 dark:bg-white/5">
+        <MaskedComponent v-model:show-mask="showMask" class="border-la-line/10 rounded border">
+          <div class="bg-la-tint/5 flex h-full items-center justify-center">
             这里是被遮罩的原始内容
           </div>
           <template #mask>
@@ -34,23 +31,19 @@
           </HorizontalExpand>
         </div>
         <VerticalExpand :show="showExpanded">
-          <div
-            class="rounded border border-black/10 bg-black/5 p-3 dark:border-white/10 dark:bg-white/5"
-          >
-            纵向展开内容区域
-          </div>
+          <div class="border-la-line/10 bg-la-tint/5 rounded border p-3">纵向展开内容区域</div>
         </VerticalExpand>
       </div>
     </StoryPanel>
 
     <StoryPanel title="Streamer text">
-      <div class="rounded bg-black/5 p-3 text-sm dark:bg-white/5">
+      <div class="bg-la-tint/5 rounded p-3 text-sm">
         <StreamerModeMaskedText>
           Akari#2026
           <template #masked>***#****</template>
         </StreamerModeMaskedText>
       </div>
-      <div class="mt-2 text-xs text-black/50 dark:text-white/50">
+      <div class="text-la-fg/50 mt-2 text-xs">
         默认 Storybook store 中 streamer mode 关闭，因此展示原文。
       </div>
     </StoryPanel>

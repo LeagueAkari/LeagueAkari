@@ -22,7 +22,7 @@
         ({{ teamStats.wins.toLocaleString() }} / {{ teamStats.games.toLocaleString() }})
       </NPopover>
 
-      <div class="mx-2 box-border h-[0.9em] w-px self-center bg-black/15 dark:bg-white/15"></div>
+      <div class="bg-la-tint/15 mx-2 box-border h-[0.9em] w-px self-center"></div>
 
       <NPopover>
         <template #trigger>
@@ -43,7 +43,7 @@
     <!-- 左右两边都有时给个分界线 -->
     <div
       v-if="teamStats && hasTags"
-      class="mx-2 box-border h-[0.9em] w-px self-center bg-black/15 dark:bg-white/15"
+      class="bg-la-tint/15 mx-2 box-border h-[0.9em] w-px self-center"
     />
 
     <div class="flex gap-2">

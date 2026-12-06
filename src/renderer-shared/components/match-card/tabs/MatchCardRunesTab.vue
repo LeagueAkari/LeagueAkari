@@ -7,7 +7,7 @@
           v-for="p of sortedParticipants"
           :key="p.puuid"
           :data-runes-participant-id="p.participantId"
-          class="rounded-lg bg-black/3 p-3 pr-12 not-last:mb-2 dark:bg-white/3"
+          class="bg-la-tint/3 rounded-lg p-3 pr-12 not-last:mb-2"
         >
           <!-- Player Header -->
           <div class="mb-1 flex items-center gap-2">
@@ -36,7 +36,7 @@
           </div>
 
           <!-- divider -->
-          <div class="my-3 h-px bg-black/10 dark:bg-white/10"></div>
+          <div class="bg-la-tint/10 my-3 h-px"></div>
 
           <!-- perks -->
           <div
@@ -53,14 +53,14 @@
               />
 
               <div>
-                <div class="mb-2 text-sm font-bold text-black dark:text-white">
+                <div class="text-la-fg mb-2 text-sm font-bold">
                   {{ resources.perks.name(perk.perkId) }}
                 </div>
 
                 <div
                   v-for="desc of perk.descriptions"
                   :key="desc"
-                  class="flex flex-wrap items-center text-sm text-black/80 not-last:mb-1 dark:text-white/80"
+                  class="text-la-fg/80 flex flex-wrap items-center text-sm not-last:mb-1"
                 >
                   <div
                     class="mr-2 size-2 rotate-45 rounded-sm"
@@ -76,7 +76,7 @@
     </NScrollbar>
 
     <div
-      class="absolute top-2 right-2 z-10 box-border flex max-h-[calc(100%-1rem)] flex-col overflow-hidden rounded border border-black/10 bg-neutral-100/95 p-1 opacity-45 shadow-lg shadow-black/10 transition-[width,opacity] focus-within:opacity-100 hover:opacity-100 dark:border-white/10 dark:bg-neutral-900/95 dark:shadow-black/30"
+      class="border-la-line/10 bg-la-card absolute top-2 right-2 z-10 box-border flex max-h-[calc(100%-1rem)] flex-col overflow-hidden rounded border p-1 opacity-45 shadow-lg shadow-black/10 transition-[width,opacity] focus-within:opacity-100 hover:opacity-100 dark:shadow-black/30"
       :class="isNavigatorExpanded ? 'w-40' : 'w-11'"
     >
       <NButton
@@ -107,10 +107,10 @@
           <template #trigger>
             <button
               type="button"
-              class="box-border flex h-7 w-full cursor-pointer items-center gap-2 rounded border-0 p-0 text-left text-black/80 transition-colors dark:text-white/80"
+              class="text-la-fg/80 box-border flex h-7 w-full cursor-pointer items-center gap-2 rounded border-0 p-0 text-left transition-colors"
               :class="[
                 isNavigatorExpanded ? 'justify-start px-1' : 'justify-center',
-                'bg-transparent hover:bg-black/8 dark:hover:bg-white/10'
+                'hover:bg-la-tint/8 dark:hover:bg-la-tint/10 bg-transparent'
               ]"
               @click="scrollToParticipant(p.participantId)"
             >
@@ -291,7 +291,7 @@ const getPerkStyleIndicatorColor = (styleId: number) => {
 
 <style scoped>
 .match-card-participant-navigator-list {
-  scrollbar-color: rgba(0, 0, 0, 0.24) transparent;
+  scrollbar-color: var(--la-scrollbar-thumb) transparent;
   scrollbar-width: thin;
 }
 
@@ -301,18 +301,10 @@ const getPerkStyleIndicatorColor = (styleId: number) => {
 
 .match-card-participant-navigator-list::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background-color: rgba(0, 0, 0, 0.24);
+  background-color: var(--la-scrollbar-thumb);
 }
 
 .match-card-participant-navigator-list::-webkit-scrollbar-track {
   background-color: transparent;
-}
-
-:global([data-theme='dark'] .match-card-participant-navigator-list) {
-  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
-}
-
-:global([data-theme='dark'] .match-card-participant-navigator-list::-webkit-scrollbar-thumb) {
-  background-color: rgba(255, 255, 255, 0.24);
 }
 </style>

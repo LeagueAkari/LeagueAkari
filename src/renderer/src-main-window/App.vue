@@ -170,17 +170,9 @@ app.onApplicationMenuSettingsClick(() => {
   isolation: isolate;
 
   .app-frame__left {
-    background-color: rgba(189, 189, 189, 0.2);
+    background-color: var(--la-sidebar-bg);
+    box-shadow: inset -1px 0 var(--la-sidebar-border);
     z-index: 10;
-
-    [data-theme='dark'] & {
-      background-color: rgba(0, 0, 0, 0.2);
-    }
-
-    [data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) & {
-      background-color: var(--la-sidebar-bg);
-      border-right: 1px solid var(--la-sidebar-border);
-    }
   }
 
   .app-frame__right {

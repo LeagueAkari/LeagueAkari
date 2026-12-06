@@ -79,14 +79,14 @@
           <div class="p-3">
             <div
               v-if="!lcs.isConnected"
-              class="flex h-24 items-center justify-center rounded-md bg-black/5 p-2 text-center text-[13px] text-black/50 dark:bg-white/5 dark:text-white/50"
+              class="bg-la-tint/5 text-la-fg/50 flex h-24 items-center justify-center rounded-md p-2 text-center text-[13px]"
             >
               <span>{{ t('automation.misc.autoInvitation.unavailable') }}</span>
             </div>
 
             <div
               v-else-if="!isInLobby"
-              class="flex h-24 items-center justify-center rounded-md bg-black/5 p-2 text-center text-[13px] text-black/50 dark:bg-white/5 dark:text-white/50"
+              class="bg-la-tint/5 text-la-fg/50 flex h-24 items-center justify-center rounded-md p-2 text-center text-[13px]"
             >
               <span>{{ t('automation.misc.autoInvitation.notInLobby') }}</span>
             </div>
@@ -112,7 +112,7 @@
                   <div
                     v-for="friend in filteredSortedFriends"
                     :key="friend.puuid"
-                    class="flex items-center gap-3 rounded-md border border-black/10 p-2 pr-5 pl-3 dark:border-white/10"
+                    class="border-la-line/10 flex items-center gap-3 rounded-md border p-2 pr-5 pl-3"
                   >
                     <div class="relative">
                       <LcuImage
@@ -131,9 +131,7 @@
                     </div>
                     <div class="flex min-w-0 flex-1 items-end gap-1">
                       <div class="truncate text-sm font-medium">{{ friend.gameName }}</div>
-                      <div class="truncate text-xs text-black/60 dark:text-white/60">
-                        #{{ friend.gameTag }}
-                      </div>
+                      <div class="text-la-fg/60 truncate text-xs">#{{ friend.gameTag }}</div>
                     </div>
                     <NButton
                       size="small"
@@ -150,7 +148,7 @@
                   </div>
                   <div
                     v-if="filteredSortedFriends.length === 0"
-                    class="py-8 text-center text-[13px] text-black/50 dark:text-white/50"
+                    class="text-la-fg/50 py-8 text-center text-[13px]"
                   >
                     <span>{{ t('automation.misc.autoInvitation.noFriends') }}</span>
                   </div>

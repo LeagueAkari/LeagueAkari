@@ -30,25 +30,19 @@
       </template>
 
       <div
-        class="flex min-h-7 w-100 flex-wrap items-center justify-center gap-1 rounded border border-black/20 bg-gray-100 p-1 dark:border-white/10 dark:bg-black/60"
+        class="border-la-line/20 bg-la-surface dark:border-la-line/10 dark:bg-la-surface/60 flex min-h-7 w-100 flex-wrap items-center justify-center gap-1 rounded border p-1"
       >
         <template v-for="(key, index) of editingKeys" :key="key">
           <div
-            class="rounded-xs border-b border-black/40 bg-black/2 px-2 py-0.5 text-xs leading-none font-bold text-black/90 dark:border-white/40 dark:bg-white/10 dark:text-gray-300"
+            class="border-la-line/40 bg-la-tint/2 text-la-fg/90 dark:bg-la-tint/10 dark:text-la-fg/75 rounded-xs border-b px-2 py-0.5 text-xs leading-none font-bold"
           >
             {{ key }}
           </div>
-          <span
-            class="leading-none text-black/60 dark:text-white/60"
-            v-if="index !== editingKeys.length - 1"
-            >+</span
-          >
+          <span class="text-la-fg/60 leading-none" v-if="index !== editingKeys.length - 1">+</span>
         </template>
-        <span
-          class="text-xs leading-none text-black/40 dark:text-white/40"
-          v-if="!editingKeys.length"
-          >{{ t('settings.shortcutSelector.hint') }}</span
-        >
+        <span class="text-la-fg/40 text-xs leading-none" v-if="!editingKeys.length">{{
+          t('settings.shortcutSelector.hint')
+        }}</span>
       </div>
 
       <div
@@ -97,15 +91,13 @@
     <div class="flex flex-wrap items-center gap-1">
       <template v-for="(key, index) of keys" :key="key">
         <div
-          class="rounded-xs border-b border-black/40 bg-black/5 px-2 py-0.5 text-xs leading-none font-bold text-black/90 dark:border-white/40 dark:bg-white/10 dark:text-gray-300"
+          class="border-la-line/40 bg-la-tint/5 text-la-fg/90 dark:bg-la-tint/10 dark:text-la-fg/75 rounded-xs border-b px-2 py-0.5 text-xs leading-none font-bold"
         >
           {{ key }}
         </div>
-        <span class="leading-none text-black/60 dark:text-white/60" v-if="index !== keys.length - 1"
-          >+</span
-        >
+        <span class="text-la-fg/60 leading-none" v-if="index !== keys.length - 1">+</span>
       </template>
-      <span class="text-xs leading-none text-black/40 dark:text-white/40" v-if="!keys.length">{{
+      <span class="text-la-fg/40 text-xs leading-none" v-if="!keys.length">{{
         t('settings.shortcutSelector.unset')
       }}</span>
     </div>

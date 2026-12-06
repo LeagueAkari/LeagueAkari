@@ -5,12 +5,12 @@
         class="rounded border p-3 text-xs"
         :class="
           hasPreviewLines
-            ? 'border-black/10 bg-black/5 dark:border-white/10 dark:bg-white/5'
-            : 'border-dashed border-black/10 bg-transparent text-black/45 dark:border-white/10 dark:text-white/45'
+            ? 'border-la-line/10 bg-la-tint/5'
+            : 'border-la-line/10 text-la-fg/45 border-dashed bg-transparent'
         "
       >
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div class="font-semibold text-black/75 dark:text-white/80">
+          <div class="text-la-fg/75 dark:text-la-fg/80 font-semibold">
             {{ t('title') }}
           </div>
 

@@ -113,7 +113,7 @@ const columns: DataTableColumns<OpggChampionDataRow> = [
             class="size-8 shrink-0"
             src={resources.champions.icon(row.championId)?.iconPath ?? ''}
           />
-          <div class="ml-2 flex w-25 min-w-0 flex-col items-start text-left text-[13px] text-black/80 dark:text-white/80">
+          <div class="text-la-fg/80 ml-2 flex w-25 min-w-0 flex-col items-start text-left text-[13px]">
             <span class="max-w-full truncate">{resources.champions.name(row.championId)}</span>
             {showPosition && row.position && (
               <PositionLabels

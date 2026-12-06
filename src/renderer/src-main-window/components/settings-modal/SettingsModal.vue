@@ -236,12 +236,12 @@ onBeforeUnmount(() => {
 .copyright {
   margin-top: 8px;
   font-size: 12px;
-  color: rgb(87, 87, 87);
+  color: color-mix(in srgb, var(--la-color-foreground) 60%, transparent);
 }
 
 .divider {
   height: 1px;
-  background-color: rgb(54, 54, 54);
+  background-color: rgb(var(--la-card-border-rgb) / 16%);
   margin: 12px 24px;
 }
 

@@ -8,7 +8,7 @@
             class="flex-1 text-center text-[13px] font-bold"
             :class="{
               'text-green-700 dark:text-green-300': analysis.winLoss.cherry.winRate >= 0.53,
-              'text-black/80 dark:text-white/80':
+              'text-la-fg/80':
                 analysis.winLoss.cherry.winRate > 0.47 && analysis.winLoss.cherry.winRate < 0.53,
               'text-red-700 dark:text-red-400': analysis.winLoss.cherry.winRate <= 0.47
             }"
@@ -22,13 +22,13 @@
                 })
               }}</span
             >
-            <span class="text-[9px] font-normal text-black/90 dark:text-white/90">
+            <span class="text-la-fg/90 text-[9px] font-normal">
               ({{ analysis.winLoss.cherry.count }})</span
             >
           </div>
           <div v-else class="flex flex-1 justify-center">
             <span
-              class="inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none font-medium text-black/40 dark:text-white/40"
+              class="text-la-fg/40 inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none font-medium"
               >- %</span
             >
           </div>
@@ -54,19 +54,17 @@
             class="flex-1 text-center text-[13px] font-bold"
             :class="{
               'text-green-700 dark:text-green-300': analysis.winLoss.all.winRate >= 0.53,
-              'text-black/80 dark:text-white/80':
+              'text-la-fg/80':
                 analysis.winLoss.all.winRate > 0.47 && analysis.winLoss.all.winRate < 0.53,
               'text-red-700 dark:text-red-400': analysis.winLoss.all.winRate <= 0.47
             }"
           >
             {{ (analysis.winLoss.all.winRate * 100).toFixed() }}%
-            <span class="text-[9px] font-normal text-black/90 dark:text-white/90"
-              >({{ analysis.count }})</span
-            >
+            <span class="text-la-fg/90 text-[9px] font-normal">({{ analysis.count }})</span>
           </div>
           <div v-else class="flex flex-1 justify-center">
             <span
-              class="inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none font-medium text-black/40 dark:text-white/40"
+              class="text-la-fg/40 inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none font-medium"
               >- %</span
             >
           </div>
@@ -91,7 +89,7 @@
           class="flex-1 text-center text-[13px] font-bold"
           :class="{
             'text-green-700 dark:text-green-300': kdaIqr === 'over',
-            'text-black/80 dark:text-white/80': kdaIqr === null || kdaIqr === undefined,
+            'text-la-fg/80': kdaIqr === null || kdaIqr === undefined,
             'text-red-700 dark:text-red-400': kdaIqr === 'below'
           }"
         >
@@ -99,7 +97,7 @@
         </div>
         <div v-else class="flex flex-1 justify-center">
           <span
-            class="inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none text-black/40 dark:text-white/40"
+            class="text-la-fg/40 inline-flex h-4 min-w-8 items-center justify-center rounded px-1.5 text-[13px] leading-none"
             >N/A</span
           >
         </div>
@@ -128,7 +126,7 @@
         >
           <div
             v-if="positionInfo.isAutofilled"
-            class="rounded px-1 py-0.5 text-[11px] leading-2.75 whitespace-nowrap text-black dark:text-white"
+            class="text-la-fg rounded px-1 py-0.5 text-[11px] leading-2.75 whitespace-nowrap"
             :style="{
               'background-color': positionAssignmentReason.AUTOFILL_SHORT?.color,
               color: positionAssignmentReason.AUTOFILL_SHORT?.foregroundColor
@@ -141,7 +139,7 @@
             <PositionIcon :position="positionInfo.current" />
             <div
               v-if="(positionInfo.recent && positionInfo.recent.length) || positionInfo.role"
-              class="mx-0.5 h-3 w-px bg-black/25 dark:bg-white/25"
+              class="bg-la-tint/25 mx-0.5 h-3 w-px"
             ></div>
           </template>
 
@@ -165,7 +163,7 @@
         <div class="mb-2 flex items-end gap-1">
           <PositionIcon
             v-if="positionInfo.current && positionInfo.current !== 'NONE'"
-            class="text-lg text-black dark:text-white"
+            class="text-la-fg text-lg"
             :position="positionInfo.current || 'ALL'"
           />
           <span class="text-sm font-bold">{{
@@ -175,7 +173,7 @@
           }}</span>
           <div
             v-if="positionInfo.assignmentReason !== 'NONE'"
-            class="rounded px-1 py-0.5 text-[11px] leading-2.75 whitespace-nowrap text-black dark:text-white"
+            class="text-la-fg rounded px-1 py-0.5 text-[11px] leading-2.75 whitespace-nowrap"
             :style="{
               'background-color':
                 positionAssignmentReason[positionInfo.assignmentReason]?.color || '#5b4694',
@@ -195,7 +193,7 @@
             t('ongoingGame.playerCard.position.recentlyPlayed')
           }}</span>
           <PositionIcon
-            class="text-lg text-black dark:text-white"
+            class="text-la-fg text-lg"
             v-for="p of positionInfo.recent"
             :key="p.position"
             :position="p.position"
@@ -205,12 +203,9 @@
           <span class="mr-2 w-16 text-xs">{{
             t('ongoingGame.playerCard.position.selection')
           }}</span>
+          <PositionIcon class="text-la-fg text-lg" :position="positionInfo.role.primary" />
           <PositionIcon
-            class="text-lg text-black dark:text-white"
-            :position="positionInfo.role.primary"
-          />
-          <PositionIcon
-            class="text-lg text-black dark:text-white"
+            class="text-la-fg text-lg"
             v-if="positionInfo.role.secondary !== 'UNSELECTED'"
             :position="positionInfo.role.secondary"
           />

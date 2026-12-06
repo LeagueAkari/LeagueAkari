@@ -1,12 +1,12 @@
 <template>
-  <div class="w-64 text-xs text-gray-700 dark:text-gray-300">
+  <div class="text-la-fg/80 dark:text-la-fg/75 w-64 text-xs">
     <div class="flex items-center justify-between gap-4">
-      <span class="font-semibold text-gray-900 dark:text-white">
+      <span class="text-la-fg/95 dark:text-la-fg font-semibold">
         {{ t('akariScore.title') }}
       </span>
-      <span class="font-semibold text-gray-900 tabular-nums dark:text-white">
+      <span class="text-la-fg/95 dark:text-la-fg font-semibold tabular-nums">
         {{ formatValue(score.total, totalPrecision) }}
-        <span class="px-1 text-gray-400 dark:text-gray-500">/</span>
+        <span class="text-la-fg/40 px-1">/</span>
         <span>{{ formatMax(score.maxScore) }}</span>
       </span>
     </div>
@@ -14,12 +14,12 @@
     <div class="mt-2 flex flex-col gap-2">
       <div v-for="item in items" :key="item.key" class="flex flex-col gap-1">
         <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
-          <span class="truncate text-gray-600 dark:text-gray-400">
+          <span class="text-la-fg/70 dark:text-la-fg/60 truncate">
             {{ t(item.labelKey) }}
           </span>
-          <span class="text-right text-gray-900 tabular-nums dark:text-white">
+          <span class="text-la-fg/95 dark:text-la-fg text-right tabular-nums">
             {{ formatValue(item.value) }}
-            <span class="px-1 text-gray-400 dark:text-gray-500">/</span>
+            <span class="text-la-fg/40 px-1">/</span>
             <span>{{ formatMax(item.max) }}</span>
           </span>
         </div>

@@ -10,7 +10,7 @@
       class="champion-icon-ring"
       :class="{ round: round }"
       :style="{
-        borderColor: ringColor || '#2a947d',
+        borderColor: ringColor || 'var(--la-champion-icon-ring)',
         borderWidth: `${ringWidth}px` || '2px'
       }"
     ></div>
@@ -40,8 +40,6 @@ const imageSource = computed(() => resources.champions.icon(championId))
 </script>
 
 <style scoped>
-@reference '@renderer-shared/assets/css/tailwind.css';
-
 @layer components {
   .champion-icon-container {
     position: relative;

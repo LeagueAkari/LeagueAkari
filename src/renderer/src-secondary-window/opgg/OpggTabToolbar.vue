@@ -25,7 +25,7 @@
           v-if="snapshot.pages[Number(tab.id)]?.currentGame"
           role="img"
           :aria-label="t('opgg.automation.currentGame')"
-          class="size-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+          class="bg-la-secondary-tab-status-dot size-1.5 shrink-0 rounded-full"
         />
       </template>
       <template #tooltip="{ tab }">

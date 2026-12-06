@@ -44,7 +44,7 @@
     <StoryPanel title="Native data image fallback">
       <div class="flex items-center gap-3">
         <ChampionIcon :champion-id="-3" round ring class="size-14 shrink-0" />
-        <div class="text-xs text-black/60 dark:text-white/60">
+        <div class="text-la-fg/60 text-xs">
           ChampionIcon can be previewed with local fallback assets when it does not require the LCU
           resource protocol.
         </div>

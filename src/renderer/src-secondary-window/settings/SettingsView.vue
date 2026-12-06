@@ -19,7 +19,7 @@
       <div
         role="heading"
         aria-level="1"
-        class="text-xl leading-7 font-bold text-black/85 dark:text-white/90"
+        class="text-la-fg/85 dark:text-la-fg/90 text-xl leading-7 font-bold"
       >
         {{ t('secondaryWindow.settings') }}
       </div>

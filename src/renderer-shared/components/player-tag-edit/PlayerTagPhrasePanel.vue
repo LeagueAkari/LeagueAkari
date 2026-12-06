@@ -18,7 +18,7 @@
           </span>
         </NButton>
 
-        <span class="text-[11px] text-black/45 dark:text-white/45">
+        <span class="text-la-fg/45 text-[11px]">
           {{
             t('playerTags.editModal.phrases.count', {
               count: phrases.length,
@@ -137,10 +137,7 @@
           </NButton>
         </div>
 
-        <div
-          v-if="!phrases.length && !isAddingPhrase"
-          class="text-xs leading-5 text-black/45 dark:text-white/45"
-        >
+        <div v-if="!phrases.length && !isAddingPhrase" class="text-la-fg/45 text-xs leading-5">
           {{ t('playerTags.editModal.phrases.empty') }}
         </div>
       </div>

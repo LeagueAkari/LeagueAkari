@@ -11,7 +11,7 @@ export function useValueRenderer() {
   const { t } = useTranslation()
   const { formatNumber } = useNumberFormatter()
 
-  const emptyValue = () => <span class="text-black/50 dark:text-white/50">N/A</span>
+  const emptyValue = () => <span class="text-la-fg/50">N/A</span>
 
   const normalizedPosition = (position: string) => {
     return position === 'NONE' || position === 'UNSELECTED' || position === 'FILL'
@@ -101,7 +101,7 @@ export function useValueRenderer() {
       }
 
       if (value === 0) {
-        return <span class="text-black/50 dark:text-white/50">0</span>
+        return <span class="text-la-fg/50">0</span>
       }
 
       return <span title={value.toFixed(2)}>{value.toFixed(2)}</span>
@@ -125,7 +125,7 @@ export function useValueRenderer() {
       }
 
       if (value === 0) {
-        return <span class="text-black/50 dark:text-white/50">0</span>
+        return <span class="text-la-fg/50">0</span>
       }
 
       return <span title={value.toString()}>{Math.floor(value).toLocaleString()}</span>
@@ -142,7 +142,7 @@ export function useValueRenderer() {
       }
 
       if (value === 0) {
-        return <span class="text-black/50 dark:text-white/50">0</span>
+        return <span class="text-la-fg/50">0</span>
       }
 
       return <span title={value.toString()}>{formatNumber(value)}</span>
@@ -153,7 +153,7 @@ export function useValueRenderer() {
       }
 
       if (value === 0) {
-        return <span class="text-black/50 dark:text-white/50">0</span>
+        return <span class="text-la-fg/50">0</span>
       }
 
       return <span title={value.toString()}>{formatSeconds(value)}</span>
@@ -227,9 +227,7 @@ export function useValueRenderer() {
 
           {hasCurrentPosition && <PositionIcon position={normalizedPosition(parsed.current)} />}
 
-          {hasCurrentPosition && hasSelection && (
-            <div class="mx-0.5 h-3 w-px bg-black/25 dark:bg-white/25"></div>
-          )}
+          {hasCurrentPosition && hasSelection && <div class="bg-la-tint/25 mx-0.5 h-3 w-px"></div>}
 
           {hasSelection && <PositionIcon position={normalizedPosition(parsed.primary)} />}
           {parsed.secondary !== 'NONE' && parsed.secondary !== 'UNSELECTED' && (
@@ -259,7 +257,7 @@ export function useValueRenderer() {
         return value ? t('matchCard.statKeys.true') : t('matchCard.statKeys.false')
       }
 
-      return <span class="text-black/50 dark:text-white/50">N/A</span>
+      return <span class="text-la-fg/50">N/A</span>
     }
   }
 }

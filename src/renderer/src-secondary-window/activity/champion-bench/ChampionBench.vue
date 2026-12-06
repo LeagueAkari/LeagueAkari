@@ -9,9 +9,7 @@
             <ChampionIcon
               :champion-id="currentChampionId ?? -1"
               class="box-border size-(--bench-icon-size) rounded-sm border border-solid"
-              :class="
-                currentChampionId ? 'border-(--la-color-link)' : 'border-(--bench-border-muted)'
-              "
+              :class="currentChampionId ? 'border-la-link' : 'border-la-line/20'"
               role="img"
               :aria-label="t('activity.championBench.current')"
             />
@@ -69,8 +67,6 @@ const resources = useAkariResourceProvider()
 <style scoped>
 .bench-strip {
   --bench-gutter: 1.5rem;
-  --bench-border: rgb(var(--la-card-border-rgb) / 36%);
-  --bench-border-muted: rgb(var(--la-card-border-rgb) / 20%);
 
   /* Eleven portraits share the space left after the divider and nine bench gaps. */
   --bench-icon-size: min(2.25rem, calc((100cqi - var(--bench-gutter) - 2.25rem) / 11));
@@ -82,6 +78,6 @@ const resources = useAkariResourceProvider()
 .bench-divider {
   place-self: stretch center;
   width: 1px;
-  background: var(--bench-border-muted);
+  background: rgb(var(--la-card-border-rgb) / 20%);
 }
 </style>

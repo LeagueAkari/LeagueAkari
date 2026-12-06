@@ -74,7 +74,7 @@ defineExpose({
     padding-right: var(--settings-row-x-padding);
     column-gap: var(--settings-row-gap);
 
-    @apply box-border flex min-h-13 w-full max-w-full border-b border-black/5 py-3 dark:border-white/10;
+    @apply border-la-line/5 dark:border-la-line/10 box-border flex min-h-13 w-full max-w-full border-b py-3;
   }
 
   .settings-row--highlighted::before {
@@ -83,7 +83,7 @@ defineExpose({
     inset: 0;
     content: '';
     pointer-events: none;
-    background-color: color-mix(in srgb, var(--color-akari-400) 36%, transparent);
+    background-color: var(--la-settings-navigation-highlight-bg);
     animation: settings-row-navigation-highlight-fade 3400ms linear 1 forwards;
   }
 
@@ -119,16 +119,16 @@ defineExpose({
   }
 
   .settings-row-label-main {
-    @apply text-sm font-normal text-black/80 dark:text-white/90;
+    @apply text-la-fg/80 dark:text-la-fg/90 text-sm font-normal;
   }
 
   .settings-row-label-description {
-    @apply mt-0.5 text-[13px] text-black/60 dark:text-white/60;
+    @apply text-la-fg/60 mt-0.5 text-[13px];
   }
 
   .settings-row--disabled .settings-row-label-main,
   .settings-row--disabled .settings-row-label-description {
-    @apply text-black/50 dark:text-white/50;
+    @apply text-la-fg/50;
   }
 
   .settings-row-control {

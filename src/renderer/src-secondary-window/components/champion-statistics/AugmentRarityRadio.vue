@@ -17,7 +17,7 @@ defineProps<{
 @reference '@renderer-shared/assets/css/tailwind.css';
 
 [data-rarity='kSilver'] {
-  @apply text-slate-600 dark:text-slate-300;
+  @apply text-la-fg/70 dark:text-la-fg/75;
 }
 
 [data-rarity='kGold'] {

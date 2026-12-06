@@ -29,18 +29,13 @@
   .akari-tab-bar {
     --tab-bar-gap: --spacing(1);
     --tab-bar-height: --spacing(7);
-    --tab-bar-divider-color: rgb(0 0 0 / 0.12);
     --tab-edge-fade-width: --spacing(6);
     --tab-content-start-scale: 0.94;
     --tab-action-size: --spacing(5);
     --tab-action-gap: --spacing(0.5);
     --tab-action-padding: --spacing(2);
-    @apply min-w-0 border-0 border-b border-solid border-black/10 py-1 text-(--la-color-text-primary) dark:border-white/10;
+    @apply border-la-line/10 text-la-text min-w-0 border-0 border-b border-solid py-1;
     -webkit-app-region: no-drag;
-  }
-
-  [data-theme='dark'] .akari-tab-bar {
-    --tab-bar-divider-color: rgb(255 255 255 / 0.15);
   }
 
   .akari-tab-bar .tab-bar-tab {
@@ -48,15 +43,15 @@
   }
 
   .akari-tab-bar .tab-bar-tab:not(.is-active):hover {
-    @apply bg-black/3 dark:bg-white/5;
+    @apply bg-la-tint/3 dark:bg-la-tint/5;
   }
 
   .akari-tab-bar .tab-bar-tab.is-active {
-    @apply bg-black/6 dark:bg-white/10;
+    @apply bg-la-tint/6 dark:bg-la-tint/10;
   }
 
   .akari-tab-bar .tab-bar-tab.is-dragging {
-    @apply z-10 bg-black/3 shadow-lg dark:bg-white/5;
+    @apply bg-la-tint/3 dark:bg-la-tint/5 z-10 shadow-lg;
   }
 
   .akari-tab-bar .tab-bar-item {
@@ -138,7 +133,7 @@
 
   .akari-tab-bar .tab-bar-item + .tab-bar-item::before {
     content: '';
-    @apply pointer-events-none absolute top-1.5 -left-0.5 h-4 w-px origin-center scale-x-50 bg-(--tab-bar-divider-color) opacity-0 transition-opacity duration-200 motion-reduce:transition-none;
+    @apply bg-la-line/15 pointer-events-none absolute top-1.5 -left-0.5 h-4 w-px origin-center scale-x-50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none;
   }
 
   .akari-tab-bar
@@ -149,7 +144,7 @@
 
   .akari-tab-bar .tab-bar-fixed + .tab-bar-scroll-group::before {
     content: '';
-    @apply pointer-events-none absolute top-2.5 -left-0.5 h-4 w-px origin-center scale-x-50 bg-(--tab-bar-divider-color) opacity-0 transition-opacity duration-200 motion-reduce:transition-none;
+    @apply bg-la-line/15 pointer-events-none absolute top-2.5 -left-0.5 h-4 w-px origin-center scale-x-50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none;
   }
 
   .akari-tab-bar
@@ -169,7 +164,7 @@
   }
 
   .akari-tab-bar .tab-bar-tab:not(.is-active) .tab-bar-label {
-    @apply text-black/45 dark:text-white/45;
+    @apply text-la-fg/45;
   }
 
   .akari-tab-bar .tab-bar-tab:not(.is-active) .tab-bar-icon {
@@ -183,13 +178,13 @@
   }
 
   .akari-tab-bar .tab-bar-action {
-    @apply m-0 inline-flex size-(--tab-action-size) shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-black/45 outline-none dark:text-white/45;
+    @apply text-la-fg/45 m-0 inline-flex size-(--tab-action-size) shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 outline-none;
     font: inherit;
     line-height: 1;
   }
 
   .akari-tab-bar .tab-bar-action:hover {
-    @apply bg-black/8 text-black/80 dark:bg-white/10 dark:text-white/90;
+    @apply bg-la-tint/8 text-la-fg/80 dark:bg-la-tint/10 dark:text-la-fg/90;
   }
 
   .akari-tab-bar .tab-bar-action:disabled {
@@ -205,7 +200,7 @@
   }
 
   .akari-tab-bar button:focus-visible {
-    @apply outline-2 -outline-offset-2 outline-sky-500;
+    @apply outline-la-accent outline-2 -outline-offset-2;
   }
 
   .akari-tab-bar .tab-bar-groups,

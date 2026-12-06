@@ -6,14 +6,12 @@
           CHAMPION DATA
         </div>
         <div class="text-xl font-semibold">英雄数据 · 标签栏</div>
-        <div class="mt-2 text-sm text-black/50 dark:text-white/50">
-          梯队常驻，英雄自由排列。每个页面独立刷新。
-        </div>
+        <div class="text-la-fg/50 mt-2 text-sm">梯队常驻，英雄自由排列。每个页面独立刷新。</div>
       </div>
       <NButton size="small" secondary @click="reset">重置演示</NButton>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3 text-xs text-black/50 dark:text-white/50">
+    <div class="text-la-fg/50 flex flex-wrap items-center gap-3 text-xs">
       <span>预览宽度</span>
       <NRadioGroup v-model:value="width" size="small">
         <NRadioButton :value="760">宽敞 · 760</NRadioButton>
@@ -24,14 +22,14 @@
     </div>
 
     <div
-      class="max-w-full overflow-hidden rounded-lg border border-solid border-black/10 bg-(--la-card-surface-95) shadow-sm dark:border-white/10"
+      class="border-la-line/10 bg-la-card max-w-full overflow-hidden rounded-lg border border-solid shadow-sm"
       :style="{ width: `${width}px` }"
     >
       <div
-        class="flex items-center justify-between border-0 border-b border-solid border-black/5 px-3 py-2 dark:border-white/5"
+        class="border-la-line/5 flex items-center justify-between border-0 border-b border-solid px-3 py-2"
       >
         <span class="text-xs font-semibold text-sky-600 dark:text-sky-300">OP.GG</span>
-        <span class="text-xs text-black/40 dark:text-white/40">召唤师峡谷 · 翡翠及以上</span>
+        <span class="text-la-fg/40 text-xs">召唤师峡谷 · 翡翠及以上</span>
       </div>
       <TabBar v-model:active-id="activeId" v-model:order="tabOrder" :items="displayItems">
         <template #icon="{ tab }">
@@ -43,15 +41,13 @@
           <component :is="tab.icon" v-else-if="tab.icon" class="size-3.5" />
         </template>
       </TabBar>
-      <div
-        class="flex h-40 flex-col items-center justify-center gap-2 text-black/35 dark:text-white/35"
-      >
-        <span class="text-sm text-black/65 dark:text-white/65">{{ activeName }}</span>
+      <div class="text-la-fg/35 flex h-40 flex-col items-center justify-center gap-2">
+        <span class="text-la-fg/65 text-sm">{{ activeName }}</span>
         <span class="text-xs">内容由外部页面呈现</span>
       </div>
     </div>
 
-    <div class="flex flex-col gap-2 text-xs text-black/45 dark:text-white/45">
+    <div class="text-la-fg/45 flex flex-col gap-2 text-xs">
       <div>拖动英雄名称排序 · 滚轮横向浏览</div>
       <div>键盘：方向键切换页面；聚焦英雄名称后按空格、方向键、空格完成排序。</div>
       <div class="text-sky-700 dark:text-sky-300" aria-live="polite">{{ lastAction }}</div>

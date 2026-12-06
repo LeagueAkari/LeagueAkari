@@ -106,11 +106,7 @@ const shouldShowBottomBorder = computed(() => {
   z-index: 1000000;
 
   &.should-show-bottom-border {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-
-    [data-theme='dark'] & {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+    border-bottom: 1px solid rgb(var(--la-card-border-rgb) / 14%);
   }
 }
 
@@ -121,22 +117,11 @@ const shouldShowBottomBorder = computed(() => {
 }
 
 .app-name {
+  color: var(--la-color-text-primary);
   padding: 0 4px;
   font-family: 'Comfortaa', sans-serif;
   font-weight: bold;
   margin-left: 8px;
-}
-
-[data-theme='dark'] {
-  .app-name {
-    color: rgba(255, 255, 255, 0.8);
-  }
-}
-
-[data-theme='light'] {
-  .app-name {
-    color: rgba(0, 0, 0, 0.8);
-  }
 }
 
 .divider {
@@ -144,38 +129,10 @@ const shouldShowBottomBorder = computed(() => {
   height: 40%;
   box-sizing: border-box;
   margin: 0 8px;
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: rgb(var(--la-card-border-rgb) / 18%);
 
   &.invisible {
     visibility: hidden;
-  }
-}
-
-[data-theme='dark'] {
-  .divider {
-    background-color: rgba(255, 255, 255, 0.15);
-  }
-}
-
-[data-theme='light'] {
-  .divider {
-    background-color: rgba(0, 0, 0, 0.15);
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .app-name {
-    color: color-mix(in oklch, var(--la-color-text-themed) 84%, transparent);
-  }
-
-  .app-titlebar {
-    &.should-show-bottom-border {
-      border-bottom-color: rgb(var(--la-card-border-rgb) / 0.22);
-    }
-  }
-
-  .divider {
-    background-color: rgb(var(--la-card-border-rgb) / 0.3);
   }
 }
 </style>

@@ -22,6 +22,7 @@ import {
   type ChartOptions
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
+import { useThemeVars } from 'naive-ui'
 import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
 
@@ -31,6 +32,7 @@ import { getTeamColor } from '../utils/theme'
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, Title, ChartDataLabels)
 
 const resources = useAkariResourceProvider()
+const theme = useThemeVars()
 
 const { title = '', chartData = [] } = defineProps<{
   title?: string
@@ -95,6 +97,11 @@ const options = computed<ChartOptions<'bar'>>(() => ({
   plugins: {
     legend: { display: false },
     tooltip: {
+      backgroundColor: theme.value.popoverColor,
+      titleColor: theme.value.textColor1,
+      bodyColor: theme.value.textColor2,
+      borderColor: theme.value.borderColor,
+      borderWidth: 1,
       callbacks: {
         label: (item) => {
           const d = sortedData.value[item.dataIndex]
@@ -108,13 +115,7 @@ const options = computed<ChartOptions<'bar'>>(() => ({
     },
     datalabels: {
       display: 'auto',
-      color: () => {
-        if (resources.runtime.colorMode === 'dark') {
-          return '#fff'
-        }
-
-        return '#000'
-      },
+      color: theme.value.textColor1,
       clamp: true,
       anchor: 'end',
       align: 'end',
@@ -129,7 +130,13 @@ const options = computed<ChartOptions<'bar'>>(() => ({
   },
   scales: {
     x: {
+      ticks: { color: theme.value.textColor2 },
+      grid: { color: theme.value.dividerColor },
       grace: '15%'
+    },
+    y: {
+      ticks: { color: theme.value.textColor2 },
+      grid: { color: theme.value.dividerColor }
     }
   }
 }))

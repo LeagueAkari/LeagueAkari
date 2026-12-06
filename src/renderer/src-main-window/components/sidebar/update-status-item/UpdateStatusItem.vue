@@ -187,20 +187,18 @@ const handleAction = () => {
   }
 }
 
-const progressColor = 'var(--update-status-accent)'
-const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, transparent)'
+const progressColor = 'var(--la-update-status-progress)'
+const progressRailColor = 'color-mix(in oklch, var(--la-update-status-progress) 24%, transparent)'
 </script>
 
 <style scoped>
 .update-status-item {
-  --update-status-accent: var(--color-akari-700);
-
   display: block;
   width: 100%;
   box-sizing: border-box;
   padding: 0 var(--la-sidebar-icon-horizontal-padding, 4px);
   border: 0;
-  color: var(--update-status-accent);
+  color: var(--la-update-status-progress);
   background: transparent;
   font: inherit;
   text-align: left;
@@ -267,7 +265,7 @@ const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, 
 
 .update-status-item__label {
   overflow: hidden;
-  color: rgba(0, 0, 0, 0.8);
+  color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
   font-size: 14px;
   text-overflow: ellipsis;
   text-wrap-mode: nowrap;
@@ -297,28 +295,28 @@ const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, 
 .update-status-item--ready {
   .update-status-item__progress-shell,
   .update-status-item__glyph {
-    filter: drop-shadow(0 0 5px color-mix(in oklch, var(--update-status-accent) 56%, transparent));
+    filter: drop-shadow(
+      0 0 5px color-mix(in oklch, var(--la-update-status-progress) 56%, transparent)
+    );
   }
 }
 
 .update-status-item:hover .update-status-item__inner {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--la-sidebar-item-hover);
 }
 
 .update-status-item:hover .update-status-item__label {
-  color: rgba(0, 0, 0, 1);
+  color: var(--la-color-foreground);
 }
 
 .update-status-popover {
-  --update-status-accent: var(--color-akari-700);
-
   width: 248px;
   padding: 2px;
-  color: rgba(0, 0, 0, 0.8);
+  color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
 }
 
 .update-status-popover__title {
-  color: rgba(0, 0, 0, 0.9);
+  color: color-mix(in srgb, var(--la-color-foreground) 90%, transparent);
   font-size: 13px;
   font-weight: 650;
 }
@@ -328,7 +326,7 @@ const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, 
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  color: rgba(0, 0, 0, 0.68);
+  color: color-mix(in srgb, var(--la-color-foreground) 68%, transparent);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -342,14 +340,14 @@ const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, 
   justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
-  color: rgba(0, 0, 0, 0.72);
+  color: color-mix(in srgb, var(--la-color-foreground) 72%, transparent);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
 .update-status-popover__description {
   margin-top: 8px;
-  color: rgba(0, 0, 0, 0.72);
+  color: color-mix(in srgb, var(--la-color-foreground) 72%, transparent);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -359,47 +357,5 @@ const progressRailColor = 'color-mix(in oklch, var(--update-status-accent) 24%, 
   justify-content: flex-end;
   gap: 8px;
   margin-top: 12px;
-}
-
-[data-theme='dark'] {
-  .update-status-item,
-  .update-status-popover {
-    --update-status-accent: var(--color-akari-300);
-  }
-
-  .update-status-item:hover .update-status-item__inner {
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-
-  .update-status-item__label {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .update-status-item:hover .update-status-item__label {
-    color: rgba(255, 255, 255, 1);
-  }
-
-  .update-status-popover {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .update-status-popover__title {
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .update-status-popover__version {
-    color: rgba(255, 255, 255, 0.68);
-  }
-
-  .update-status-popover__details,
-  .update-status-popover__description {
-    color: rgba(255, 255, 255, 0.78);
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .update-status-item:hover .update-status-item__inner {
-    background-color: color-mix(in oklch, var(--la-color-link) 12%, transparent);
-  }
 }
 </style>

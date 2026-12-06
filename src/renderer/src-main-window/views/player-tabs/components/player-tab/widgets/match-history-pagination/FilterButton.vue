@@ -64,12 +64,8 @@ const iconSize = computed(() => (size === 'tiny' ? 14 : 16))
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background-color: #f59e0b;
-  box-shadow: 0 0 0 1px #fff;
+  background-color: var(--la-match-history-filter-active-dot);
+  box-shadow: 0 0 0 1px var(--la-color-surface);
   pointer-events: none;
-}
-
-[data-theme='dark'] .filter-toggle-button--active::after {
-  box-shadow: 0 0 0 1px #171717;
 }
 </style>

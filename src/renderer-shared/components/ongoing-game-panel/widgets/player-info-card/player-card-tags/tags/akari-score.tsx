@@ -19,7 +19,7 @@ export const AKARI_SCORE_TAG: PlayerCardTagDefinition = {
         content: (
           <div class="w-64">
             <AkariScorePopoverContent score={analysis.akariScore} totalPrecision={3} />
-            <div class="mt-2 text-xs leading-4 text-black/55 dark:text-white/55">
+            <div class="text-la-fg/55 mt-2 text-xs leading-4">
               {ctx.t('ongoingGame.playerCard.akariScorePopoverDescription')}
             </div>
           </div>

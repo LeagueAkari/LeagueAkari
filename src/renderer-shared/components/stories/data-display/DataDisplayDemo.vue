@@ -7,9 +7,7 @@
     <StoryPanel title="Jungle pathing maps">
       <div class="flex flex-wrap gap-8">
         <div>
-          <div class="mb-2 text-xs font-semibold text-black/70 dark:text-white/70">
-            Position + gank markers
-          </div>
+          <div class="text-la-fg/70 mb-2 text-xs font-semibold">Position + gank markers</div>
           <GankMap
             :position-points="storyGankPositionPoints"
             :kill-points="storyGankKillPoints"
@@ -21,7 +19,7 @@
           />
         </div>
         <div>
-          <div class="mb-2 text-xs font-semibold text-black/70 dark:text-white/70">Heatmap</div>
+          <div class="text-la-fg/70 mb-2 text-xs font-semibold">Heatmap</div>
           <GankMap
             :position-points="storyGankPositionPoints"
             :kill-points="storyGankKillPoints"

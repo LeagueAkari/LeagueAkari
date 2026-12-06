@@ -2,7 +2,7 @@ export const BUILTIN_LIGHT_THEME_IDS = ['light', 'sakura', 'butter', 'mint'] as 
 
 export const BUILTIN_DARK_THEME_IDS = ['dark', 'graphite', 'cyber', 'aurora'] as const
 
-const APP_THEME_IDS = [...BUILTIN_LIGHT_THEME_IDS, ...BUILTIN_DARK_THEME_IDS] as const
+export const APP_THEME_IDS = [...BUILTIN_LIGHT_THEME_IDS, ...BUILTIN_DARK_THEME_IDS] as const
 
 export const APP_THEME_VALUES = ['default', ...APP_THEME_IDS] as const
 
@@ -25,6 +25,10 @@ export function isAppThemeSetting(value: unknown): value is AppThemeSetting {
 
 export function getThemeColorTheme(themeId: AppThemeId): AppColorTheme {
   return THEME_COLOR_THEME_MAP[themeId]
+}
+
+export function isCustomTheme(themeId: AppThemeId) {
+  return themeId !== 'light' && themeId !== 'dark'
 }
 
 export interface ResolvedThemeSetting {

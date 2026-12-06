@@ -2,7 +2,7 @@
   <!-- right -->
   <div class="flex min-w-0 flex-1 flex-col">
     <!-- header -->
-    <div class="border-b border-black/10 p-3 dark:border-white/10">
+    <div class="border-la-line/10 border-b p-3">
       <!-- big title -->
 
       <div class="mb-4 flex items-center gap-2">
@@ -83,7 +83,7 @@
     <!-- search results -->
     <div class="@container relative flex min-h-0 flex-1 flex-col">
       <template v-if="searchResult.length > 0">
-        <div class="mx-3 mt-3 mb-1 font-bold text-black/80 dark:text-white/80">
+        <div class="text-la-fg/80 mx-3 mt-3 mb-1 font-bold">
           {{ t('playerSearch.resultCount', { count: searchResult.length }) }}
         </div>
 
@@ -93,7 +93,7 @@
               <div
                 v-for="result of searchResult"
                 :key="result.puuid"
-                class="flex cursor-pointer items-center gap-2 rounded border border-solid border-black/10 p-2 transition-colors hover:bg-black/10 dark:border-white/10 dark:hover:bg-white/10"
+                class="border-la-line/10 hover:bg-la-tint/10 flex cursor-pointer items-center gap-2 rounded border border-solid p-2 transition-colors"
                 @click="emits('navigateToSummoner', result.puuid, result.sgpServerId, true)"
                 @mousedown="handleMouseDown"
                 @mouseup.prevent="(event) => handleMouseUp(event, result.puuid, result.sgpServerId)"
@@ -115,9 +115,7 @@
                       }}
                     </div>
                     <div class="truncate text-xs font-bold">{{ result.gameName }}</div>
-                    <div class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                      #{{ result.tagLine }}
-                    </div>
+                    <div class="text-la-fg/60 text-[11px]">#{{ result.tagLine }}</div>
                   </div>
 
                   <!-- tags line -->
@@ -128,9 +126,7 @@
                     >
                       {{ t('playerSearch.privacy') }}
                     </div>
-                    <span class="text-[11px] text-black/60 dark:text-white/60"
-                      >Lv. {{ result.summonerLevel }}</span
-                    >
+                    <span class="text-la-fg/60 text-[11px]">Lv. {{ result.summonerLevel }}</span>
                   </div>
                 </div>
               </div>
@@ -140,7 +136,7 @@
       </template>
 
       <div
-        class="flex h-full items-center justify-center text-black/50 dark:text-white/50"
+        class="text-la-fg/50 flex h-full items-center justify-center"
         v-else-if="searchProgress.isProcessing && searchResult.length === 0"
       >
         <div class="flex items-center gap-2">
@@ -151,29 +147,24 @@
 
       <div class="flex h-full items-center justify-center" v-else>
         <div class="flex flex-col items-center gap-2">
-          <span class="mb-6 text-black/60 dark:text-white/60">{{
-            t('playerSearch.noResult')
-          }}</span>
-          <span class="text-xs text-black/50 dark:text-white/50"
+          <span class="text-la-fg/60 mb-6">{{ t('playerSearch.noResult') }}</span>
+          <span class="text-la-fg/50 text-xs"
             >{{ t('playerSearch.noResultHintFuzzy') }}
-            <span
-              class="rounded bg-neutral-200 px-1 py-0.5 font-mono text-black dark:bg-white/10 dark:text-white"
-              >{{ t('playerSearch.noResultHintFuzzyExample') }}</span
-            ></span
+            <span class="text-la-fg bg-la-tint/10 rounded px-1 py-0.5 font-mono">{{
+              t('playerSearch.noResultHintFuzzyExample')
+            }}</span></span
           >
-          <span class="text-xs text-black/50 dark:text-white/50"
+          <span class="text-la-fg/50 text-xs"
             >{{ t('playerSearch.noResultHintExact') }}
-            <span
-              class="rounded bg-neutral-200 px-1 py-0.5 font-mono text-black dark:bg-white/10 dark:text-white"
-              >{{ t('playerSearch.noResultHintExactExample') }}</span
-            ></span
+            <span class="text-la-fg bg-la-tint/10 rounded px-1 py-0.5 font-mono">{{
+              t('playerSearch.noResultHintExactExample')
+            }}</span></span
           >
-          <span class="text-xs text-black/50 dark:text-white/50"
+          <span class="text-la-fg/50 text-xs"
             >{{ t('playerSearch.noResultHintPuuid') }}
-            <span
-              class="rounded bg-neutral-200 px-1 py-0.5 font-mono text-black dark:bg-white/10 dark:text-white"
-              >{{ t('playerSearch.noResultHintPuuidExample') }}</span
-            ></span
+            <span class="text-la-fg bg-la-tint/10 rounded px-1 py-0.5 font-mono">{{
+              t('playerSearch.noResultHintPuuidExample')
+            }}</span></span
           >
         </div>
       </div>

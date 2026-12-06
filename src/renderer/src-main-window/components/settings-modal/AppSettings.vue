@@ -59,13 +59,13 @@
                     }}</span>
                   </div>
                   <div class="text-[11px] leading-relaxed">
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature1') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature2') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature3') }}
                     </div>
                   </div>
@@ -80,10 +80,10 @@
                     }}</span>
                   </div>
                   <div class="text-[11px] leading-relaxed">
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.lcu.feature1') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.lcu.feature2') }}
                     </div>
                   </div>
@@ -328,7 +328,7 @@
           >
             <div class="flex w-full flex-col gap-3">
               <div>
-                <div class="mb-1 text-xs text-black/60 dark:text-white/60">
+                <div class="text-la-fg/60 mb-1 text-xs">
                   {{ t('settings.app.mainWindowUi.customBackground.filePath') }}
                 </div>
                 <div class="flex gap-2">
@@ -345,7 +345,7 @@
                 </div>
               </div>
               <div>
-                <div class="mb-1 text-xs text-black/60 dark:text-white/60">
+                <div class="text-la-fg/60 mb-1 text-xs">
                   {{ t('settings.app.mainWindowUi.customBackground.overlayStrength') }}
                 </div>
                 <NSlider
@@ -800,7 +800,7 @@ const lessThan1024px = useMediaQuery('(max-width: 1024px)')
 
 @layer components {
   .hover-text {
-    @apply cursor-pointer text-xs text-black/60 transition-[color] duration-300 hover:text-black dark:text-white/60 dark:hover:text-white;
+    @apply text-la-fg/60 hover:text-la-fg cursor-pointer text-xs transition-[color] duration-300;
   }
 
   .step-title {

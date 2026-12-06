@@ -1,14 +1,14 @@
 <template>
   <div class="box-border flex h-full gap-4 p-4">
     <div class="flex min-w-0 flex-1 flex-col">
-      <div class="mb-2 text-sm font-bold text-black/60 dark:text-white/60">渲染结果</div>
-      <NScrollbar class="flex-1 rounded-md border border-black/10 dark:border-white/10">
+      <div class="text-la-fg/60 mb-2 text-sm font-bold">渲染结果</div>
+      <NScrollbar class="border-la-line/10 flex-1 rounded-md border">
         <div class="markdown-container markdown-body p-4" v-html="renderedMarkdown"></div>
       </NScrollbar>
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <div class="mb-2 text-sm font-bold text-black/60 dark:text-white/60">Markdown 输入</div>
+      <div class="text-la-fg/60 mb-2 text-sm font-bold">Markdown 输入</div>
       <NInput
         v-model:value="markdownText"
         type="textarea"

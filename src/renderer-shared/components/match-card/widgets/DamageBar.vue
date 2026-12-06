@@ -84,10 +84,6 @@ const ordered = computed(() => {
 }
 
 .bg {
-  fill: #e5e5e5;
-}
-
-[data-theme='dark'] .bg {
-  fill: #3a3a3a;
+  fill: var(--la-card-muted-surface);
 }
 </style>

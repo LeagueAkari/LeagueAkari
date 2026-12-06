@@ -6,9 +6,7 @@
     </NIcon>
 
     <!-- app name -->
-    <div
-      class="relative mb-1 font-['Comfortaa',sans-serif] text-2xl text-gray-800 dark:text-gray-100"
-    >
+    <div class="text-la-fg/90 relative mb-1 font-['Comfortaa',sans-serif] text-2xl">
       {{ t('appName', { ns: 'common' }) }}
 
       <span
@@ -20,7 +18,7 @@
     </div>
 
     <!-- version -->
-    <div class="text-xs text-black/40 dark:text-white/40">v{{ as.version }}</div>
+    <div class="text-la-fg/40 text-xs">v{{ as.version }}</div>
 
     <!-- spacer -->
     <div class="h-12"></div>
@@ -30,26 +28,22 @@
       <div
         v-if="lcs.summoner.me"
         @click="handleOpenSelfTab"
-        class="group flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2 hover:bg-black/10 dark:hover:bg-white/10"
+        class="group hover:bg-la-tint/10 flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2"
       >
         <LcuImage :src="profileIconUri(lcs.summoner.me.profileIconId)" class="size-5" />
 
         <div class="min-w-0">
           <div class="truncate">
-            <span class="mr-1 text-[11px] font-normal text-black/60 dark:text-white/60">
+            <span class="text-la-fg/60 mr-1 text-[11px] font-normal">
               {{ t(`sgpServers.${sgps.availability.sgpServerId}`, { ns: 'common' }) }}
             </span>
-            <span class="text-xs font-bold text-black/80 dark:text-white/80">{{
-              lcs.summoner.me.gameName
-            }}</span>
+            <span class="text-la-fg/80 text-xs font-bold">{{ lcs.summoner.me.gameName }}</span>
           </div>
-          <span class="text-xs text-black/40 dark:text-white/40"
-            >#{{ lcs.summoner.me.tagLine }}</span
-          >
+          <span class="text-la-fg/40 text-xs">#{{ lcs.summoner.me.tagLine }}</span>
         </div>
 
         <NIcon
-          class="ml-auto text-xs text-black/40 opacity-0 transition-opacity group-hover:opacity-100 dark:text-white/40"
+          class="text-la-fg/40 ml-auto text-xs opacity-0 transition-opacity group-hover:opacity-100"
         >
           <ChevronRight20Filled />
         </NIcon>
@@ -60,7 +54,7 @@
         <div
           v-for="(client, index) of otherClients"
           :key="client.pid"
-          class="flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2 hover:bg-black/10 dark:hover:bg-white/10"
+          class="hover:bg-la-tint/10 flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2"
           @click="handleConnect(client)"
         >
           <LcuImage
@@ -70,7 +64,7 @@
 
           <div class="min-w-0">
             <div class="truncate">
-              <span class="mr-1 text-[11px] font-normal text-black/60 dark:text-white/60">
+              <span class="text-la-fg/60 mr-1 text-[11px] font-normal">
                 ({{ client.pid }})
                 {{
                   t(`sgpServers.${getSgpServerId(client.region, client.rsoPlatformId)}`, {
@@ -78,17 +72,15 @@
                   })
                 }}
               </span>
-              <span class="text-xs font-bold text-black/80 dark:text-white/80">{{
+              <span class="text-la-fg/80 text-xs font-bold">{{
                 otherClientName(client, index)
               }}</span>
             </div>
-            <span class="text-xs text-black/40 dark:text-white/40">{{
-              otherClientTagLine(client)
-            }}</span>
+            <span class="text-la-fg/40 text-xs">{{ otherClientTagLine(client) }}</span>
           </div>
 
           <NSpin class="ml-auto" :size="12" v-if="lcs.connectingClient?.pid === client.pid" />
-          <NIcon v-else class="ml-auto text-sm text-black/60 dark:text-white/60">
+          <NIcon v-else class="text-la-fg/60 ml-auto text-sm">
             <PlugConnected24Filled />
           </NIcon>
         </div>
@@ -97,17 +89,14 @@
       <!-- shortcuts -->
       <div
         v-for="item of launchItems"
-        class="group flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2 hover:bg-black/10 dark:hover:bg-white/10"
+        class="group hover:bg-la-tint/10 flex cursor-pointer items-center gap-4 rounded p-2 transition-colors not-last:mb-2"
         @click="item.launch"
       >
         <img :src="item.imgUrl" class="size-5" />
 
         <div class="min-w-0">
-          <div class="text-xs font-bold text-black/80 dark:text-white/80">{{ item.name }}</div>
-          <NEllipsis
-            :tooltip="{ placement: 'right' }"
-            class="text-[11px] text-black/40 dark:text-white/40"
-          >
+          <div class="text-la-fg/80 text-xs font-bold">{{ item.name }}</div>
+          <NEllipsis :tooltip="{ placement: 'right' }" class="text-la-fg/40 text-[11px]">
             <template #tooltip>
               <span class="font-mono text-sm">{{ item.path }}</span>
             </template>
@@ -116,7 +105,7 @@
         </div>
 
         <NIcon
-          class="ml-auto text-xs text-black/40 opacity-0 transition-opacity group-hover:opacity-100 dark:text-white/40"
+          class="text-la-fg/40 ml-auto text-xs opacity-0 transition-opacity group-hover:opacity-100"
         >
           <ChevronRight20Filled />
         </NIcon>

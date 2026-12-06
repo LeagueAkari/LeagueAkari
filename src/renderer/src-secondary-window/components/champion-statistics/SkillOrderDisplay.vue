@@ -22,16 +22,13 @@
               v-for="(_, index) in order"
               :key="index"
               role="columnheader"
-              class="skill-cell text-black/50 dark:text-white/50"
+              class="skill-cell text-la-fg/50"
             >
               {{ index + 1 }}
             </span>
           </div>
           <div v-for="ability in abilities" :key="ability" role="row" class="contents">
-            <span
-              role="rowheader"
-              class="skill-cell font-semibold text-black/60 dark:text-white/60"
-            >
+            <span role="rowheader" class="skill-cell text-la-fg/60 font-semibold">
               {{ ability }}
             </span>
             <template v-for="(code, index) in order" :key="index">
@@ -48,7 +45,7 @@
                 v-else
                 role="cell"
                 class="skill-cell"
-                :class="code === ability ? skillColors[ability] : 'bg-black/5 dark:bg-black/20'"
+                :class="code === ability ? skillColors[ability] : 'bg-la-tint/6'"
               >
                 {{ code === ability ? ability : '' }}
               </span>
@@ -76,9 +73,9 @@ const { t } = useTranslation()
 
 const abilities = ['Q', 'W', 'E', 'R'] as const
 const skillColors: Record<string, string> = {
-  Q: 'bg-gray-200 text-[#0178c4] dark:bg-[#3f3f46] dark:text-[#01a8fb]',
-  W: 'bg-gray-200 text-[#00a085] dark:bg-[#3f3f46] dark:text-[#00d7b0]',
-  E: 'bg-gray-200 text-[#cc6600] dark:bg-[#3f3f46] dark:text-[#ff8200]',
+  Q: 'bg-la-muted text-[#0178c4] dark:text-[#01a8fb]',
+  W: 'bg-la-muted text-[#00a085] dark:text-[#00d7b0]',
+  E: 'bg-la-muted text-[#cc6600] dark:text-[#ff8200]',
   R: 'bg-[#5f32e6] text-white'
 }
 

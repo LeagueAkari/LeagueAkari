@@ -17,6 +17,8 @@
   ],
   "compilerOptions": {
     "target": "ESNext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "lib": ["ESNext", "DOM"],
     "composite": true,
     "types": ["@modyfi/vite-plugin-yaml/modules"],

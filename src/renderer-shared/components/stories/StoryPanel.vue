@@ -1,12 +1,12 @@
 <template>
   <section
-    class="box-border w-full min-w-0 rounded-lg border border-black/10 bg-white/55 p-4 shadow-sm shadow-black/5 dark:border-white/10 dark:bg-white/4 dark:shadow-black/20"
+    class="border-la-line/10 bg-la-card/55 dark:bg-la-tint/4 box-border w-full min-w-0 rounded-lg border p-4 shadow-sm shadow-black/5 dark:shadow-black/20"
   >
     <div v-if="title || description" class="mb-3">
-      <h2 v-if="title" class="text-sm font-semibold text-black/85 dark:text-white/90">
+      <h2 v-if="title" class="text-la-fg/85 dark:text-la-fg/90 text-sm font-semibold">
         {{ title }}
       </h2>
-      <p v-if="description" class="mt-1 text-xs leading-relaxed text-black/55 dark:text-white/55">
+      <p v-if="description" class="text-la-fg/55 mt-1 text-xs leading-relaxed">
         {{ description }}
       </p>
     </div>

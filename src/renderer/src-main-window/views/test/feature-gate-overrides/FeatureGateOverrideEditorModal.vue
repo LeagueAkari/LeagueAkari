@@ -208,7 +208,7 @@
         >
           <template #header>
             <div class="flex items-center justify-between gap-3">
-              <span class="text-sm leading-5 font-bold text-black/80 dark:text-white/90">
+              <span class="text-la-fg/80 dark:text-la-fg/90 text-sm leading-5 font-bold">
                 云端基线
               </span>
               <NTag v-if="editorKey" size="small" :bordered="false" :type="cloudStatusType">

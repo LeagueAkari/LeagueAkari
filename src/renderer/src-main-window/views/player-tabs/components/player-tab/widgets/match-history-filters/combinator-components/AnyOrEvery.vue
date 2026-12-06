@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10">
+  <div class="border-la-line/10 rounded border border-solid px-4 py-2">
     <div class="mb-2 flex items-center gap-2">
       <div v-if="node.type === 'anyone'" class="flex items-center gap-1.5 text-sm font-bold">
         <NIcon size="16"><PeopleTeam20Regular /></NIcon>
@@ -38,7 +38,7 @@
     <CombinatorComp v-if="childNode" :node="childNode" />
     <div
       v-else
-      class="flex h-16 items-center justify-center rounded border border-dashed border-black/20 dark:border-white/20"
+      class="border-la-line/20 flex h-16 items-center justify-center rounded border border-dashed"
     >
       <NDropdown trigger="click" :options="combinators" size="small" @select="handleAddNode">
         <NButton tertiary size="tiny" type="primary">

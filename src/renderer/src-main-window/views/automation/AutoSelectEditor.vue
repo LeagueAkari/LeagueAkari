@@ -2,7 +2,7 @@
   <div class="flex flex-col">
     <NCollapseTransition :show="as2.temporarilyDisabled" class="mb-4">
       <NAlert type="warning">
-        <div class="mb-1 text-sm text-gray-700 dark:text-gray-200">
+        <div class="text-la-fg/80 dark:text-la-fg/85 mb-1 text-sm">
           {{ t('automation.champSelect.temporarilyDisabled.description') }}
         </div>
         <NButton size="small" type="primary" @click="as.setTemporarilyDisabled(false)">
@@ -14,16 +14,16 @@
     <!-- 可选分组列表 -->
     <div class="flex gap-4">
       <div class="flex shrink-0 flex-col" v-if="visibleGroups.length > 0">
-        <div class="mb-1 ml-2 text-xs text-gray-600 dark:text-gray-300">
+        <div class="text-la-fg/70 dark:text-la-fg/75 mb-1 ml-2 text-xs">
           {{ t('automation.champSelect.groupTitle') }}
         </div>
         <div class="flex flex-col gap-0.5">
           <div
-            class="flex h-7 w-44 cursor-pointer items-center rounded px-2 text-sm text-gray-700 transition-colors duration-200 dark:text-gray-100"
+            class="text-la-fg/80 dark:text-la-fg/90 flex h-7 w-44 cursor-pointer items-center rounded px-2 text-sm transition-colors duration-200"
             :class="[
               currentGroupId === group.groupId
-                ? 'bg-black/10 text-gray-900 dark:bg-white/15 dark:text-white'
-                : 'text-black/90 hover:bg-black/5 hover:text-gray-900 dark:text-white/90 dark:hover:bg-white/10 dark:hover:text-white'
+                ? 'bg-la-tint/10 text-la-fg/95 dark:bg-la-tint/15 dark:text-la-fg'
+                : 'text-la-fg/90 hover:bg-la-tint/5 hover:text-la-fg/95 dark:hover:bg-la-tint/10 dark:hover:text-la-fg'
             ]"
             v-for="group in visibleGroups"
             :key="group.groupId"
@@ -53,7 +53,7 @@
 
       <!-- 一般来说这里不会抵达 -->
       <div class="flex h-full items-center justify-center" v-else>
-        <div class="text-xs text-gray-500 dark:text-gray-400">
+        <div class="text-la-fg/60 text-xs">
           {{ t('automation.champSelect.groupEmpty') }}
         </div>
       </div>
@@ -99,7 +99,7 @@
                   <template #trigger>
                     <PositionIcon
                       :position="position"
-                      class="shrink-0 text-lg text-gray-900 dark:text-white"
+                      class="text-la-fg/95 dark:text-la-fg shrink-0 text-lg"
                     />
                   </template>
                   <span
@@ -129,7 +129,7 @@
               <div class="mb-1 flex w-full items-center gap-2">
                 <PositionIcon
                   position="all"
-                  class="shrink-0 text-lg text-gray-900 dark:text-white"
+                  class="text-la-fg/95 dark:text-la-fg shrink-0 text-lg"
                 />
                 <OrderedChampionList
                   type="pick"
@@ -215,11 +215,9 @@
             />
           </SettingsRow>
 
-          <div
-            class="mx-(--settings-row-x-padding) mb-3 border-t border-gray-200 dark:border-white/20"
-          ></div>
+          <div class="border-la-line/20 mx-(--settings-row-x-padding) mb-3 border-t"></div>
           <TooltipWithIcon
-            class="mx-(--settings-row-x-padding) mb-2 text-xs text-gray-600 dark:text-gray-300"
+            class="text-la-fg/70 dark:text-la-fg/75 mx-(--settings-row-x-padding) mb-2 text-xs"
             :tooltip="t('automation.champSelect.pick.benchMode.tooltip')"
           >
             <div>{{ t('automation.champSelect.pick.benchMode.title') }}</div>
@@ -316,7 +314,7 @@
                   <template #trigger>
                     <PositionIcon
                       :position="position"
-                      class="shrink-0 text-lg text-gray-900 dark:text-white"
+                      class="text-la-fg/95 dark:text-la-fg shrink-0 text-lg"
                     />
                   </template>
                   <span
@@ -347,7 +345,7 @@
               <div class="mb-1 flex w-full items-center gap-2">
                 <PositionIcon
                   position="all"
-                  class="shrink-0 text-lg text-gray-900 dark:text-white"
+                  class="text-la-fg/95 dark:text-la-fg shrink-0 text-lg"
                 />
                 <OrderedChampionList
                   type="ban"

@@ -18,10 +18,10 @@
                   type="button"
                   :class="[
                     'flex h-6 shrink-0 cursor-pointer appearance-none items-center gap-1 rounded-md',
-                    'border border-white/20 bg-(--la-color-link) shadow-xs dark:border-black/10',
-                    'font-[inherit] text-xs leading-none font-normal whitespace-nowrap text-(--la-color-bg-primary)',
+                    'bg-la-link border border-white/20 shadow-xs dark:border-black/10',
+                    'text-la-bg font-[inherit] text-xs leading-none font-normal whitespace-nowrap',
                     'outline-hidden transition hover:brightness-105 active:brightness-95',
-                    'focus-visible:ring-2 focus-visible:ring-(--la-color-link) focus-visible:ring-offset-1',
+                    'focus-visible:ring-la-link focus-visible:ring-2 focus-visible:ring-offset-1',
                     '[-webkit-app-region:no-drag]',
                     compact ? 'w-7 justify-center p-0' : 'px-2'
                   ]"
@@ -41,8 +41,8 @@
 
         <section
           :class="[
-            'w-80 overflow-hidden rounded-lg border border-black/10 bg-white shadow-lg',
-            'text-(--la-color-text-primary) dark:border-white/10 dark:bg-neutral-900',
+            'border-la-line/10 bg-la-surface w-80 overflow-hidden rounded-lg border shadow-lg',
+            'text-la-text',
             '[-webkit-app-region:no-drag]'
           ]"
           role="dialog"
@@ -61,26 +61,22 @@
                 :class="[
                   'flex min-h-10 w-full cursor-pointer appearance-none items-center gap-2 rounded-md',
                   'border-0 bg-transparent px-2 py-1.5 text-left font-[inherit] text-xs text-inherit',
-                  'outline-hidden transition-colors hover:bg-black/5 active:bg-black/10',
-                  'focus-visible:ring-2 focus-visible:ring-(--la-color-link) focus-visible:ring-inset',
-                  'dark:hover:bg-white/5 dark:active:bg-white/10'
+                  'hover:bg-la-tint/5 active:bg-la-tint/10 outline-hidden transition-colors',
+                  'focus-visible:ring-la-link focus-visible:ring-2 focus-visible:ring-inset'
                 ]"
                 @click="handleSelect(item.id)"
               >
                 <span
-                  class="size-1.5 shrink-0 rounded-full bg-(--la-color-link) shadow-sm"
+                  class="bg-la-link size-1.5 shrink-0 rounded-full shadow-sm"
                   aria-hidden="true"
                 />
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="truncate leading-4 font-medium">{{ item.label }}</span>
-                  <span
-                    v-if="item.detail"
-                    class="truncate leading-4 text-black/50 dark:text-white/50"
-                  >
+                  <span v-if="item.detail" class="text-la-fg/50 truncate leading-4">
                     {{ item.detail }}
                   </span>
                 </span>
-                <NIcon class="shrink-0 text-xs text-black/40 dark:text-white/40" aria-hidden="true">
+                <NIcon class="text-la-fg/40 shrink-0 text-xs" aria-hidden="true">
                   <ChevronRight12RegularIcon />
                 </NIcon>
               </button>

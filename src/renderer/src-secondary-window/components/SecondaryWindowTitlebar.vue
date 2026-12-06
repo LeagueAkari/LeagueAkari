@@ -1,6 +1,6 @@
 <template>
   <div
-    class="box-border flex h-(--la-titlebar-height) shrink-0 items-stretch border-b border-black/8 [-webkit-app-region:drag] dark:border-white/8"
+    class="border-la-line/8 box-border flex h-(--la-titlebar-height) shrink-0 items-stretch border-b [-webkit-app-region:drag]"
   >
     <div
       v-if="appCommon.isMacOS"
@@ -17,10 +17,12 @@
               type="button"
               :aria-pressed="tab.id === activeTab"
               :disabled="!tab.enabled"
-              class="group relative m-0 flex h-full min-w-0 cursor-pointer appearance-none items-center border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal text-black/48 transition-colors focus-visible:outline-hidden enabled:hover:text-black/80 disabled:pointer-events-none disabled:opacity-35 dark:text-white/48 dark:enabled:hover:text-white/82"
-              :class="{
-                'text-blue-600! dark:text-blue-400!': tab.id === activeTab
-              }"
+              class="group relative m-0 flex h-full min-w-0 cursor-pointer appearance-none items-center border-0 bg-transparent p-0 font-[inherit] text-xs leading-normal transition-colors focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-35"
+              :class="
+                tab.id === activeTab
+                  ? 'text-la-secondary-titlebar-active-tab'
+                  : 'text-la-fg/48 enabled:hover:text-la-fg/80 dark:enabled:hover:text-la-fg/82'
+              "
               @click="$emit('select', tab.id)"
             >
               <HorizontalExpand
@@ -31,7 +33,7 @@
                   <span
                     role="img"
                     :aria-label="t('activity.champSelect.operations.title')"
-                    class="size-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                    class="bg-la-secondary-tab-status-dot size-1.5 shrink-0 rounded-full"
                   />
                 </span>
               </HorizontalExpand>
@@ -48,7 +50,7 @@
               }}</MarqueeText>
               <span
                 v-if="tab.id === activeTab"
-                class="absolute right-0 bottom-0 left-0 h-0.5 rounded-t bg-blue-600 dark:bg-blue-400"
+                class="absolute right-0 bottom-0 left-0 h-0.5 rounded-t bg-current"
               />
             </button>
           </span>
@@ -108,7 +110,7 @@
             type="button"
             tabindex="-1"
             :aria-label="t('secondaryWindow.minimize')"
-            class="m-0 flex h-full w-11.25 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 font-[inherit] text-xs text-inherit transition-colors duration-300 [-webkit-app-region:no-drag] hover:bg-black/10 active:brightness-80 dark:hover:bg-white/10"
+            class="hover:bg-la-tint/10 m-0 flex h-full w-11.25 cursor-pointer appearance-none items-center justify-center border-0 bg-transparent p-0 font-[inherit] text-xs text-inherit transition-colors duration-300 [-webkit-app-region:no-drag] active:brightness-80"
             @mousedown.left.prevent
             @click="windowManager.secondaryWindow.minimize()"
           >

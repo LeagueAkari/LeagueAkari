@@ -1,5 +1,5 @@
 <template>
-  <div class="w-118 text-black dark:text-white">
+  <div class="text-la-fg w-118">
     <div class="mb-3 flex min-w-0 items-center gap-2">
       <div class="mr-auto text-sm font-bold">{{ t('playerTags.editModal.title') }}</div>
 
@@ -9,14 +9,12 @@
           <template #masked>
             <div class="flex min-w-0 items-baseline gap-1">
               <span class="max-w-40 truncate text-xs font-bold">{{ maskedSummonerName }}</span>
-              <span class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                #{{ maskedTagLine }}
-              </span>
+              <span class="text-la-fg/60 text-[11px]"> #{{ maskedTagLine }} </span>
             </div>
           </template>
           <div class="flex min-w-0 items-baseline gap-1">
             <span class="max-w-40 truncate text-xs font-bold">{{ summoner.gameName }}</span>
-            <span class="text-[11px] text-neutral-500 dark:text-neutral-400">
+            <span class="text-la-fg/60 text-[11px]">
               {{ `#${summoner.tagLine}` }}
             </span>
           </div>
@@ -24,7 +22,7 @@
       </template>
 
       <template v-else>
-        <span class="text-xs text-black/60 dark:text-white/60">
+        <span class="text-la-fg/60 text-xs">
           {{ t('playerTags.editModal.loading') }}
         </span>
       </template>

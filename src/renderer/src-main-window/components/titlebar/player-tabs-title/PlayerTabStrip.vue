@@ -26,7 +26,7 @@
     </template>
 
     <template #text="{ tab }">
-      <span v-if="players[tab.id]?.serverLabel" class="mr-1 text-xs text-(--la-color-link)">
+      <span v-if="players[tab.id]?.serverLabel" class="text-la-link mr-1 text-xs">
         {{ players[tab.id].serverLabel }}
       </span>
       {{ tab.name }}

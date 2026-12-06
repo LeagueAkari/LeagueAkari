@@ -21,9 +21,9 @@
         <template #masked>
           <div class="ml-3 flex flex-col gap-1 self-center">
             <div class="flex items-center gap-1">
-              <span class="text-xl font-bold text-black dark:text-white">{{ maskedName }}</span>
+              <span class="text-la-fg text-xl font-bold">{{ maskedName }}</span>
             </div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">
+            <div class="text-la-fg/60 text-sm">
               {{ maskedTagLine }}
             </div>
           </div>
@@ -31,14 +31,14 @@
         <div class="ml-3 flex flex-col gap-1 self-center">
           <div class="flex items-center gap-1">
             <CopyableText
-              class="font-bold text-black dark:text-white"
+              class="text-la-fg font-bold"
               :class="summoner && summoner.gameName.length >= 16 ? 'text-sm' : 'text-xl'"
               :text="summoner ? `${summoner.gameName}#${summoner.tagLine}` : '—'"
             >
               {{ summoner?.gameName || '—' }}
             </CopyableText>
           </div>
-          <div class="text-sm text-gray-500 dark:text-gray-400">
+          <div class="text-la-fg/60 text-sm">
             {{ summoner ? `#${summoner.tagLine}` : '—' }}
           </div>
         </div>

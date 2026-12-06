@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="preset-monaco-editor min-h-0 overflow-hidden rounded-[5px] border border-black/10 dark:border-white/10"
-  >
+  <div class="preset-monaco-editor border-la-line/10 min-h-0 overflow-hidden rounded-[5px] border">
     <div v-if="isLoading" class="flex h-full items-center justify-center">
       <NSpin size="small" />
     </div>
@@ -24,9 +22,7 @@
       style="width: calc(100vw - 48px); max-width: none"
     >
       <div class="flex h-[calc(100vh-132px)] min-h-0 flex-col gap-3">
-        <div
-          class="min-h-0 flex-1 overflow-hidden rounded-[5px] border border-black/10 dark:border-white/10"
-        >
+        <div class="border-la-line/10 min-h-0 flex-1 overflow-hidden rounded-[5px] border">
           <MonacoEditor
             :model="currentModel"
             :theme="theme"
@@ -35,7 +31,7 @@
           />
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2">
-          <span class="text-xs text-black/45 tabular-nums dark:text-white/45">
+          <span class="text-la-fg/45 text-xs tabular-nums">
             {{ currentLength }} / {{ maxLength }}
           </span>
           <NButton size="small" secondary :disabled="!dirty" @click="emit('revert')">

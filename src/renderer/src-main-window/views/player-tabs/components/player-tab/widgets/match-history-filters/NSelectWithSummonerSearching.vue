@@ -219,7 +219,7 @@ const renderSummonerOption = (option: SelectOption) => {
       />
       <span class="truncate text-sm" title={option.label as string}>
         {gameName}
-        <span class="ml-1 text-xs text-black/50 dark:text-white/50">#{tagLine}</span>
+        <span class="text-la-fg/50 ml-1 text-xs">#{tagLine}</span>
       </span>
     </div>
   )

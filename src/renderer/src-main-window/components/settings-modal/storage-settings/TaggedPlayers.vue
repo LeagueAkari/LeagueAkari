@@ -197,7 +197,7 @@ const renderPlayer = (puuid: string, sgpServerId: string) => {
     <NTooltip keepAliveOnHover={false}>
       {{
         trigger: () => (
-          <span class="text-xs text-black/60 dark:text-white/60">
+          <span class="text-la-fg/60 text-xs">
             {t('settings.taggedPlayers.na', {
               truncatedPuuid: puuid.slice(0, 8)
             })}

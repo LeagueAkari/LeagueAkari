@@ -37,7 +37,7 @@
         <template v-else>
           <div class="mb-2 flex items-center gap-2 text-xs">
             <ChampionIcon ring :ring-width="1" round class="h-5.5 w-5.5" :champion-id="c.id" />
-            <div class="text-xs font-bold text-black/80 dark:text-white/80">
+            <div class="text-la-fg/80 text-xs font-bold">
               {{ resources.champions.name(c.id) }}
             </div>
           </div>

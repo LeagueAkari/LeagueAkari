@@ -7,14 +7,14 @@
     >
       <div class="flex w-full max-w-80 flex-col items-center">
         <div
-          class="mb-5 flex size-16 items-center justify-center rounded-2xl bg-black/4 text-black/35 dark:bg-white/5 dark:text-white/35"
+          class="bg-la-tint/4 text-la-fg/35 dark:bg-la-tint/5 mb-5 flex size-16 items-center justify-center rounded-2xl"
         >
           <NIcon :size="32"><ChartLineData /></NIcon>
         </div>
-        <div class="text-lg leading-7 font-semibold text-black/80 dark:text-white/85">
+        <div class="text-la-fg/80 dark:text-la-fg/85 text-lg leading-7 font-semibold">
           {{ t('opgg.sources.emptyTitle') }}
         </div>
-        <div class="mt-2 text-xs leading-5 text-black/50 dark:text-white/50">
+        <div class="text-la-fg/50 mt-2 text-xs leading-5">
           {{ emptyDescription }}
         </div>
       </div>

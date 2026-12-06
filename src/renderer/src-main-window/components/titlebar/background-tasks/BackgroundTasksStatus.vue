@@ -46,8 +46,8 @@
 
         <section
           :class="[
-            'w-80 overflow-hidden rounded-lg border border-black/10 bg-white shadow-lg',
-            'text-(--la-color-text-primary) dark:border-white/10 dark:bg-neutral-900',
+            'border-la-line/10 bg-la-surface w-80 overflow-hidden rounded-lg border shadow-lg',
+            'text-la-text',
             '[-webkit-app-region:no-drag]'
           ]"
           role="dialog"
@@ -79,7 +79,7 @@
                     <span class="truncate text-xs leading-4 font-medium">
                       <component :is="renderText(task.name)" />
                     </span>
-                    <span class="truncate text-xs leading-4 text-black/50 dark:text-white/50">
+                    <span class="text-la-fg/50 truncate text-xs leading-4">
                       <component :is="renderText(task.description)" />
                     </span>
                   </div>
@@ -165,7 +165,7 @@ const getTaskItemHoverClass = (status: BackgroundTask['status']) => {
     case 'warning':
       return 'hover:bg-amber-500/10'
     default:
-      return 'hover:bg-black/5 dark:hover:bg-white/5'
+      return 'hover:bg-la-tint/5'
   }
 }
 
@@ -176,7 +176,7 @@ const getTaskIndicatorClass = (status: BackgroundTask['status']) => {
     case 'warning':
       return 'bg-amber-500 shadow-sm'
     default:
-      return 'bg-black/40 shadow-sm dark:bg-white/40'
+      return 'bg-la-tint/40 shadow-sm'
   }
 }
 
@@ -187,7 +187,7 @@ const getTaskStatusTextClass = (status: BackgroundTask['status']) => {
     case 'warning':
       return 'text-amber-600 dark:text-amber-400'
     default:
-      return 'text-black/60 dark:text-white/60'
+      return 'text-la-fg/60'
   }
 }
 

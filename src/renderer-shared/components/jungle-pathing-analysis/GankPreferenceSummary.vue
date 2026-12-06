@@ -12,7 +12,7 @@
         position-dot-size-class="h-1 w-1"
         kill-marker-size-class="h-3 w-3"
       />
-      <div class="flex flex-col gap-1 pl-0.5 text-[10px] text-black/55 dark:text-white/55">
+      <div class="text-la-fg/55 flex flex-col gap-1 pl-0.5 text-[10px]">
         <span class="inline-flex items-center gap-1 whitespace-nowrap">
           <span class="grid w-7.5 grid-cols-3 place-items-center">
             <svg
@@ -57,7 +57,7 @@
         <NPopover :delay="50" :keep-alive-on-hover="false" :show-arrow="false">
           <template #trigger>
             <span
-              class="inline-flex w-fit cursor-help items-center gap-1 text-[10px] leading-4 text-black/40 transition-colors hover:text-black/55 dark:text-white/40 dark:hover:text-white/55"
+              class="text-la-fg/40 hover:text-la-fg/55 inline-flex w-fit cursor-help items-center gap-1 text-[10px] leading-4 transition-colors"
             >
               <span class="rounded border border-current/25 px-1 leading-3" aria-hidden="true"
                 >?</span
@@ -66,7 +66,7 @@
             </span>
           </template>
 
-          <div class="max-w-64 text-xs leading-relaxed text-black/65 dark:text-white/65">
+          <div class="text-la-fg/65 max-w-64 text-xs leading-relaxed">
             {{ t('ongoingGame.junglePathing.mapSemanticDescription') }}
           </div>
         </NPopover>

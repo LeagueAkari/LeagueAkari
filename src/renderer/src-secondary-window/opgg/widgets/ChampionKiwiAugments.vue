@@ -68,7 +68,7 @@
             <div class="flex items-center gap-1">
               <StatisticPopover metric="performance" :value="a.performance">
                 <div
-                  class="flex h-4 shrink-0 items-center justify-center rounded bg-black/10 px-1 text-[11px] text-black dark:bg-white/10 dark:text-white"
+                  class="bg-la-tint/10 text-la-fg flex h-4 shrink-0 items-center justify-center rounded px-1 text-[11px]"
                 >
                   {{ t('opgg.champion.augmentPerformance') }}
                   <span class="ml-1 font-bold">{{ a.performance }}</span>
@@ -77,7 +77,7 @@
 
               <StatisticPopover metric="popular" :value="a.popular">
                 <div
-                  class="flex h-4 shrink-0 items-center justify-center rounded bg-black/10 px-1 text-[11px] text-black dark:bg-white/10 dark:text-white"
+                  class="bg-la-tint/10 text-la-fg flex h-4 shrink-0 items-center justify-center rounded px-1 text-[11px]"
                 >
                   {{ t('opgg.champion.augmentPopular') }}
                   <span class="ml-1 font-bold">{{ a.popular }}</span>

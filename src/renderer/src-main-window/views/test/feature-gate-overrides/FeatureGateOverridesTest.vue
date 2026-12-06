@@ -8,7 +8,7 @@
               <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <div class="flex items-center gap-1.5">
                   <NIcon size="18"><Flag20Regular /></NIcon>
-                  <span class="text-sm leading-5 font-bold text-black/80 dark:text-white/90">
+                  <span class="text-la-fg/80 dark:text-la-fg/90 text-sm leading-5 font-bold">
                     Feature Gate 覆盖
                   </span>
                 </div>
@@ -16,9 +16,7 @@
                 <NTag size="tiny" :bordered="false" type="warning">
                   Dev {{ devOverrideCount }}
                 </NTag>
-                <span class="truncate text-xs text-black/50 dark:text-white/50">
-                  更新于 {{ snapshotUpdatedAt }}
-                </span>
+                <span class="text-la-fg/50 truncate text-xs"> 更新于 {{ snapshotUpdatedAt }} </span>
               </div>
 
               <div class="flex items-center gap-2">

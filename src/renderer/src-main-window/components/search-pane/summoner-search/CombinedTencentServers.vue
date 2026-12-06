@@ -7,18 +7,18 @@
     >
       <div class="flex items-center">
         <div
-          class="w-18 rounded px-2 py-0.5 text-center text-sm text-black dark:text-white"
+          class="text-la-fg w-18 rounded px-2 py-0.5 text-center text-sm"
           :class="group.themeColor"
         >
           {{ group.name }}
         </div>
-        <div class="h-px w-6 bg-black/20 dark:bg-white/20"></div>
+        <div class="bg-la-tint/20 h-px w-6"></div>
       </div>
       <div
-        class="flex max-w-60 flex-wrap gap-1 rounded border border-solid border-black/20 px-2 py-1 text-xs text-white dark:border-white/20"
+        class="border-la-line/20 flex max-w-60 flex-wrap gap-1 rounded border border-solid px-2 py-1 text-xs text-white"
       >
         <div
-          class="rounded bg-black/5 px-1 py-0.5 text-black dark:bg-white/10 dark:text-white"
+          class="bg-la-tint/5 text-la-fg dark:bg-la-tint/10 rounded px-1 py-0.5"
           v-for="member in group.members"
           :key="member"
         >
@@ -27,18 +27,18 @@
       </div>
     </div>
 
-    <div class="mt-4 flex items-center gap-1 text-xs text-black/60 dark:text-white/60">
+    <div class="text-la-fg/60 mt-4 flex items-center gap-1 text-xs">
       <NIcon class="mr-1">
         <Info24Regular />
       </NIcon>
       <template v-for="(group, index) of GROUPS.filter((g) => g.members.length === 1)">
-        <span class="font-bold text-black/80 dark:text-white/80">{{ group.name }}</span>
+        <span class="text-la-fg/80 font-bold">{{ group.name }}</span>
         <span v-if="index < GROUPS.filter((g) => g.members.length === 1).length - 1">, </span>
       </template>
       仍保持各自独立。
     </div>
 
-    <div class="flex items-center gap-1 text-xs text-black/60 dark:text-white/60">
+    <div class="text-la-fg/60 flex items-center gap-1 text-xs">
       <NIcon class="mr-1">
         <Info24Regular />
       </NIcon>

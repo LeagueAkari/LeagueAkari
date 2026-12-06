@@ -76,7 +76,7 @@ const perkStyleDisplay = computed(() => {
   }
 
   .empty {
-    @apply bg-gray-500/40 dark:bg-black/20;
+    @apply bg-la-tint/15;
   }
 }
 </style>

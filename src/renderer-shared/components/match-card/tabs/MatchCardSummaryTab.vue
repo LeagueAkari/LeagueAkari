@@ -1,11 +1,11 @@
 <template>
   <div>
     <div
-      class="mb-2 flex justify-end rounded-xs bg-neutral-200 px-2 py-1 dark:bg-neutral-800"
+      class="bg-la-muted mb-2 flex justify-end rounded-xs px-2 py-1"
       v-if="basicInfo.isCherrySubteam"
     >
       <div class="flex gap-0.5">
-        <div class="mr-1 text-xs text-black/60 dark:text-white/60">
+        <div class="text-la-fg/60 mr-1 text-xs">
           {{ t('matchCard.teamTable.bans') }}
         </div>
         <ChampionIcon

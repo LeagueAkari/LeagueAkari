@@ -1,7 +1,7 @@
 <template>
   <div v-if="totalCount > 0" class="flex flex-col gap-2 pt-3">
     <div class="flex items-center justify-between">
-      <div class="text-xs font-semibold text-black/70 dark:text-white/70">
+      <div class="text-la-fg/70 text-xs font-semibold">
         {{ t('premadeTitle', { selected: selectedGroupCount, total: totalGroupCount }) }}
       </div>
       <div class="flex items-center gap-1">
@@ -28,7 +28,7 @@
       <div
         v-for="teamView of teams"
         :key="teamView.team.teamIdentifier"
-        class="rounded border border-black/10 bg-black/3 p-2 dark:border-white/10 dark:bg-white/3"
+        class="border-la-line/10 bg-la-tint/3 rounded border p-2"
       >
         <div class="mb-1.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 text-xs font-semibold">
@@ -40,13 +40,10 @@
               ]"
             />
             <span>{{ teamView.team.primaryLabel }}</span>
-            <span
-              v-if="teamView.team.secondaryLabel"
-              class="font-normal text-black/45 dark:text-white/45"
-            >
+            <span v-if="teamView.team.secondaryLabel" class="text-la-fg/45 font-normal">
               · {{ teamView.team.secondaryLabel }}
             </span>
-            <span class="font-normal text-black/45 dark:text-white/45">
+            <span class="text-la-fg/45 font-normal">
               ({{ t('groupCount', { count: teamView.groups.length }) }})
             </span>
           </div>
@@ -58,7 +55,7 @@
             :indeterminate="isTeamIndeterminate(teamView.team.teamIdentifier)"
             @update:checked="(value) => setTeamSelected(teamView.team.teamIdentifier, value)"
           >
-            <span class="text-[11px] text-black/55 dark:text-white/55">
+            <span class="text-la-fg/55 text-[11px]">
               {{ t('selectAll') }}
             </span>
           </NCheckbox>
@@ -66,7 +63,7 @@
 
         <div
           v-if="teamView.groups.length === 0"
-          class="py-2 text-center text-[11px] text-black/40 dark:text-white/35"
+          class="text-la-fg/40 dark:text-la-fg/35 py-2 text-center text-[11px]"
         >
           {{ t('emptyPremadeGroups') }}
         </div>
@@ -74,7 +71,7 @@
           <div
             v-for="bucket of teamView.groups"
             :key="bucket.key"
-            class="flex cursor-pointer flex-col gap-1 rounded border px-1.5 py-1.5 transition-colors hover:bg-black/4 dark:hover:bg-white/4"
+            class="hover:bg-la-tint/4 flex cursor-pointer flex-col gap-1 rounded border px-1.5 py-1.5 transition-colors"
             :style="{
               borderColor: colors[bucket.groupLetter]?.foregroundColor + '55'
             }"
@@ -117,13 +114,10 @@
                 />
 
                 <div class="flex min-w-0 flex-1 items-baseline gap-0.5 text-[12px] leading-none">
-                  <span class="truncate font-medium text-black/85 dark:text-white/85">
+                  <span class="text-la-fg/85 truncate font-medium">
                     {{ player.gameName }}
                   </span>
-                  <span
-                    v-if="player.tagLine"
-                    class="shrink-0 text-[11px] text-black/50 dark:text-white/50"
-                  >
+                  <span v-if="player.tagLine" class="text-la-fg/50 shrink-0 text-[11px]">
                     #{{ player.tagLine }}
                   </span>
                 </div>

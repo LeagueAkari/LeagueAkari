@@ -34,7 +34,7 @@
     </div>
 
     <template v-if="augmentDisplay.tooltipHtml">
-      <div class="my-2 h-px bg-black/10 dark:bg-white/10" />
+      <div class="bg-la-tint/10 my-2 h-px" />
       <div class="max-w-[min(400px,calc(100vw_-_48px))]" v-html="augmentDisplay.tooltipHtml" />
     </template>
   </NPopover>
@@ -177,7 +177,7 @@ const formatRarity = (r: string) => {
   }
 
   .empty {
-    @apply bg-gray-500/40 dark:bg-black/20;
+    @apply bg-la-tint/15;
   }
 
   .rarity-indicator {

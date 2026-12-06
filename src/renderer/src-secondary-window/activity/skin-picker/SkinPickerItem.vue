@@ -163,16 +163,16 @@ const handleMenuBlur = (event: FocusEvent) => {
 }
 
 .skin-face:hover::after {
-  @apply border-black/50 dark:border-white/65;
+  @apply border-la-line/50 dark:border-la-line/65;
 }
 
 .skin-face[aria-pressed='true']::after {
-  @apply border-(--la-color-link);
+  @apply border-la-link;
 }
 
 .skin-face:focus-visible,
 .chroma-option:focus-visible {
-  @apply outline-2 outline-offset-1 outline-(--la-color-link);
+  @apply outline-la-link outline-2 outline-offset-1;
 }
 
 .skin-face[aria-disabled='true'],
@@ -181,7 +181,7 @@ const handleMenuBlur = (event: FocusEvent) => {
 }
 
 .skin-face .skin-check {
-  @apply pointer-events-none absolute right-0 bottom-0 rounded-tl-sm bg-(--la-color-link) text-(--la-color-bg-primary);
+  @apply bg-la-link text-la-bg pointer-events-none absolute right-0 bottom-0 rounded-tl-sm;
 }
 
 .chroma-dot {
@@ -194,10 +194,10 @@ const handleMenuBlur = (event: FocusEvent) => {
 }
 
 .chroma-option:hover {
-  @apply bg-black/5 dark:bg-white/8;
+  @apply bg-la-tint/5 dark:bg-la-tint/8;
 }
 
 .chroma-option[aria-pressed='true'] {
-  @apply bg-(--la-card-muted-surface) text-(--la-color-link);
+  @apply bg-la-muted text-la-link;
 }
 </style>

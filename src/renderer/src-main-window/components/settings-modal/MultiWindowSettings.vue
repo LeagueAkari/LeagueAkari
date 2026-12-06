@@ -17,9 +17,7 @@
                 :translation="t('settings.multiWindow.secondaryWindow.enabled.descriptionWithIcon')"
               >
                 <template #icon>
-                  <Window24FilledIcon
-                    class="inline-block size-4 align-middle text-black dark:text-white"
-                  />
+                  <Window24FilledIcon class="text-la-fg inline-block size-4 align-middle" />
                 </template>
               </TranslationComponent>
             </div>
@@ -239,21 +237,21 @@
           />
         </SettingsRow>
         <template #footer>
-          <div class="text-[11px] leading-4 text-black/50 dark:text-white/50">
+          <div class="text-la-fg/50 text-[11px] leading-4">
             {{ t('settings.multiWindow.cdTimerWindow.description.lineA') }}
           </div>
           <div
             class="mt-0.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[11px] leading-4"
           >
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.leftClick1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.leftClick2') }}</span>
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.rightDoubleClick1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.rightDoubleClick2') }}</span>
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.wheel1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.wheel2') }}</span>

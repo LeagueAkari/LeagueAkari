@@ -79,7 +79,7 @@ defineExpose({
   }
 
   .settings-section-title {
-    @apply text-sm leading-5 font-bold text-black/80 dark:text-white/90;
+    @apply text-la-fg/80 dark:text-la-fg/90 text-sm leading-5 font-bold;
   }
 
   .settings-section-header--with-suffix {
@@ -107,19 +107,19 @@ defineExpose({
     inset: 0;
     content: '';
     pointer-events: none;
-    background-color: color-mix(in srgb, var(--color-akari-400) 36%, transparent);
+    background-color: var(--la-settings-navigation-highlight-bg);
     animation: settings-section-navigation-highlight-fade 3400ms linear 1 forwards;
   }
 
   .settings-section:not(.settings-section--no-bg) .settings-section-body {
-    @apply bg-black/5 dark:bg-white/8;
+    @apply bg-la-tint/5 dark:bg-la-tint/8;
   }
 
   .settings-section-footer {
     padding-left: var(--settings-row-x-padding);
     padding-right: var(--settings-row-x-padding);
 
-    @apply mt-1 text-xs leading-snug text-black/55 dark:text-white/55;
+    @apply text-la-fg/55 mt-1 text-xs leading-snug;
   }
 }
 
@@ -135,7 +135,7 @@ defineExpose({
 
 @keyframes settings-section-navigation-outline-fade {
   from {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-akari-400) 90%, transparent);
+    box-shadow: inset 0 0 0 2px var(--la-settings-navigation-highlight-outline);
   }
 
   to {

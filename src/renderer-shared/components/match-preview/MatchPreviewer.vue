@@ -20,7 +20,7 @@
         @load-details="handleLoadDetails"
       />
       <div
-        class="flex h-50 w-210 items-center justify-center rounded border border-solid border-black/10 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900"
+        class="border-la-line/10 bg-la-surface flex h-50 w-210 items-center justify-center rounded border border-solid"
         v-else
       >
         <template v-if="loadingSummary">

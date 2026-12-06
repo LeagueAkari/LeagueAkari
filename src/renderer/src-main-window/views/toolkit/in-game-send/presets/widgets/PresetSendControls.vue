@@ -17,7 +17,7 @@
 
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-1.5">
-          <span class="text-xs text-black/60 dark:text-white/60">{{ t('shortcut') }}</span>
+          <span class="text-la-fg/60 text-xs">{{ t('shortcut') }}</span>
           <ShortcutSelector
             :shortcut-id="shortcuts[target.id]"
             :target-id="shortcutTargetIds[target.id]"

@@ -3,7 +3,6 @@ body,
 .sb-show-main {
   min-height: 100%;
   margin: 0;
-  --la-background-color-primary: var(--la-color-bg-primary);
   background: var(--la-color-bg-primary);
   color: var(--la-color-text-primary);
 }

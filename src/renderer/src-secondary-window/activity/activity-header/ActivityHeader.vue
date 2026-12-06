@@ -1,6 +1,6 @@
 <template>
   <header
-    class="@container mx-3 flex min-h-20 shrink-0 items-center gap-3 border-b border-black/10 px-1 dark:border-white/10"
+    class="border-la-line/10 @container mx-3 flex min-h-20 shrink-0 items-center gap-3 border-b px-1"
   >
     <div class="flex size-12 shrink-0 items-center justify-center">
       <LcuImage

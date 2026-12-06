@@ -22,7 +22,7 @@
       <span
         v-for="slot in emptySlots"
         :key="`empty-${slot}`"
-        class="box-border size-(--bench-icon-size) rounded-sm border border-solid border-black/10 bg-black/3 dark:border-white/10 dark:bg-white/3"
+        class="border-la-line/10 bg-la-tint/3 box-border size-(--bench-icon-size) rounded-sm border border-solid"
         aria-hidden="true"
       />
     </div>

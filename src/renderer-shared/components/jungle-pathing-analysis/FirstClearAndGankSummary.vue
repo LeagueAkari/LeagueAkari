@@ -38,7 +38,7 @@
             />
           </template>
 
-          <div class="min-w-36 text-[11px] text-black/75 dark:text-white/75">
+          <div class="text-la-fg/75 min-w-36 text-[11px]">
             <div class="mb-1 flex items-center gap-1.5">
               <span
                 class="size-2.5 rounded-full border"
@@ -47,10 +47,10 @@
                   borderColor: pt.hasInvade ? 'rgba(251,191,36,0.85)' : 'rgba(255,255,255,0.4)'
                 }"
               />
-              <span class="font-bold text-black/90 dark:text-white/90">{{ pt.campLabel }}</span>
+              <span class="text-la-fg/90 font-bold">{{ pt.campLabel }}</span>
             </div>
 
-            <div class="my-2 border-b border-black/10 dark:border-white/10"></div>
+            <div class="border-la-line/10 my-2 border-b"></div>
 
             <div class="flex flex-col gap-2">
               <div v-for="entry of pt.entries" :key="`${entry.side}-${entry.kind}`">
@@ -58,10 +58,8 @@
                   <span
                     :class="['size-2 rounded-full border border-white/20', entry.indicatorClass]"
                   />
-                  <span class="font-semibold text-black/80 dark:text-white/80">{{
-                    entry.sideLabel
-                  }}</span>
-                  <span class="text-black/45 dark:text-white/45">{{ entry.kindLabel }}</span>
+                  <span class="text-la-fg/80 font-semibold">{{ entry.sideLabel }}</span>
+                  <span class="text-la-fg/45">{{ entry.kindLabel }}</span>
                 </div>
                 <div class="flex flex-col gap-0.5 pl-3.5">
                   <HighlightedTranslation
@@ -101,10 +99,10 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-1 pl-0.5 text-[10px] text-black/55 dark:text-white/55">
+      <div class="text-la-fg/55 flex flex-col gap-1 pl-0.5 text-[10px]">
         <span class="inline-flex items-center gap-1 whitespace-nowrap">
           <span
-            class="inline-block h-2.5 w-2.5 rounded-full border border-black/30 bg-black/35 dark:border-white/40 dark:bg-white/40"
+            class="border-la-line/30 bg-la-tint/35 dark:border-la-line/40 dark:bg-la-tint/40 inline-block h-2.5 w-2.5 rounded-full border"
           />
           {{ t('ongoingGame.junglePathing.firstClearOwnLegend') }}
         </span>
@@ -147,23 +145,23 @@
 
     <template #content>
       <div>
-        <div class="mb-1 font-bold text-black/90 dark:text-white/90">
+        <div class="text-la-fg/90 mb-1 font-bold">
           {{ t('ongoingGame.junglePathing.firstClear') }}
         </div>
-        <div class="flex flex-col gap-1 text-black/75 dark:text-white/75">
+        <div class="text-la-fg/75 flex flex-col gap-1">
           <div
             v-for="row of firstClearRows"
             :key="`first-clear-${row.side}`"
             class="grid grid-cols-[58px_minmax(0,1fr)] items-start gap-x-2"
           >
             <span
-              class="row-span-2 inline-flex items-center gap-1 self-start font-bold text-black/75 dark:text-white/75"
+              class="text-la-fg/75 row-span-2 inline-flex items-center gap-1 self-start font-bold"
             >
               <span :class="['size-2 rounded-full border border-white/20', row.indicatorClass]" />
               <span>{{ row.label }}</span>
             </span>
             <div class="grid min-w-0 grid-cols-[8px_minmax(0,1fr)] items-start gap-x-1.5">
-              <span class="mt-1.25 size-1.5 rotate-45 bg-black/40 dark:bg-white/45" />
+              <span class="bg-la-tint/40 dark:bg-la-tint/45 mt-1.25 size-1.5 rotate-45" />
               <HighlightedTranslation
                 class="min-w-0 leading-4 wrap-break-word whitespace-normal"
                 :text-class="row.own.textClass"
@@ -185,17 +183,17 @@
       </div>
 
       <div>
-        <div class="mb-1 font-bold text-black/90 dark:text-white/90">
+        <div class="text-la-fg/90 mb-1 font-bold">
           {{ t('ongoingGame.junglePathing.earlyGank') }}
         </div>
-        <div class="flex flex-col gap-1 text-black/75 dark:text-white/75">
+        <div class="text-la-fg/75 flex flex-col gap-1">
           <div
             v-for="row of earlyGankRows"
             :key="`early-gank-${row.side}`"
             class="grid grid-cols-[58px_minmax(0,1fr)] items-start gap-x-2"
           >
             <span
-              class="row-span-2 inline-flex items-center gap-1 self-start font-bold text-black/75 dark:text-white/75"
+              class="text-la-fg/75 row-span-2 inline-flex items-center gap-1 self-start font-bold"
             >
               <span :class="['size-2 rounded-full border border-white/20', row.indicatorClass]" />
               <span>{{ row.label }}</span>
@@ -246,8 +244,8 @@ import type {
 
 const MAP_SIZE = 140
 const CAMP_MARKER_SIZE = 10
-const PLACEHOLDER_TEXT_CLASS = 'text-black/45 dark:text-white/45'
-const VALUE_TEXT_CLASS = 'font-semibold text-black/90 dark:text-white/90'
+const PLACEHOLDER_TEXT_CLASS = 'text-la-fg/45'
+const VALUE_TEXT_CLASS = 'font-semibold text-la-fg/90'
 
 const { stats } = defineProps<FirstClearAndGankSummaryProps>()
 

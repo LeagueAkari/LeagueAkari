@@ -32,10 +32,10 @@
         <div class="flex max-w-full flex-col items-center gap-3 text-center" role="status">
           <template v-if="loading">
             <NSpin size="large" />
-            <div class="text-sm text-black/65 dark:text-white/65">{{ t('qq101.loading') }}</div>
+            <div class="text-la-fg/65 text-sm">{{ t('qq101.loading') }}</div>
           </template>
           <template v-else>
-            <div class="text-sm text-black/65 dark:text-white/65">
+            <div class="text-la-fg/65 text-sm">
               {{ error?.split('\n')[0] || t('qq101.empty') }}
             </div>
             <NButton size="small" secondary @click="emit('refresh')">{{

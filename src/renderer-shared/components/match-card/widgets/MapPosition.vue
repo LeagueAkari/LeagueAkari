@@ -14,7 +14,7 @@
     <img class="absolute h-full w-full" :src="map11" v-if="mapId === 11" />
     <img class="absolute h-full w-full" :src="map12" v-else-if="mapId === 12" />
     <img class="absolute h-full w-full" :src="map21" v-else-if="mapId === 21" />
-    <div class="absolute h-full w-full bg-gray-700" v-else></div>
+    <div class="bg-la-muted absolute h-full w-full" v-else></div>
   </div>
 </template>
 

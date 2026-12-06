@@ -1,12 +1,6 @@
 @import '@renderer-shared/assets/fonts/comfortaa/stylesheet.css';
 
-::selection {
-  background: #c0c0c050;
-  text-shadow: none;
-}
-
 :root {
-  --la-background-color-primary: var(--la-color-bg-primary);
   --la-app-min-height: 520px;
   --la-app-min-width: 670px;
   --la-titlebar-height: 36px;
@@ -18,15 +12,6 @@
 ::-webkit-scrollbar {
   width: var(--la-scrollbar-width);
   height: var(--la-scrollbar-height);
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: var(--la-color-scrollbar-thumb);
-  border-radius: 2px;
-
-  &:hover {
-    background-color: var(--la-color-scrollbar-thumb-hover);
-  }
 }
 
 #app,

@@ -7,7 +7,7 @@
       :aria-label="t('titlebar.search.open')"
     >
       <div
-        class="search-pane flex h-full flex-col overflow-hidden rounded-lg border border-solid border-white/10 bg-neutral-100 dark:bg-neutral-900"
+        class="search-pane bg-la-surface flex h-full flex-col overflow-hidden rounded-lg border border-solid border-white/10"
       >
         <NTabs
           class="search-pane__tabs"

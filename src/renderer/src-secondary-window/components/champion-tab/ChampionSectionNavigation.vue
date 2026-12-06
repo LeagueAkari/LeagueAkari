@@ -1,7 +1,7 @@
 <template>
   <nav
     v-if="sections.length > 1"
-    class="flex shrink-0 flex-wrap gap-px border-b border-black/10 py-0.5 dark:border-white/10"
+    class="border-la-line/10 flex shrink-0 flex-wrap gap-px border-b py-0.5"
     :aria-label="t('secondaryWindow.sectionNavigation')"
   >
     <NTooltip
@@ -55,7 +55,7 @@ import {
   Users
 } from '@vicons/tabler'
 import { useTranslation } from 'i18next-vue'
-import { NIcon, NTooltip, useThemeVars } from 'naive-ui'
+import { NIcon, NTooltip } from 'naive-ui'
 import { type Component, computed } from 'vue'
 
 const { source } = defineProps<{ source: ChampionDataSourceId }>()
@@ -101,7 +101,6 @@ const chapters: Record<
 }
 
 const { t } = useTranslation()
-const theme = useThemeVars()
 const { sectionIds, visibleSections, scrollToSection } = useSettingsSectionScope()
 
 const sections = computed(() =>
@@ -117,11 +116,11 @@ const sections = computed(() =>
 
 .chapter-icon {
   font: inherit;
-  @apply relative inline-flex size-8 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-(--la-color-text-primary) transition-colors duration-150 motion-reduce:transition-none;
+  @apply text-la-text relative inline-flex size-8 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 transition-colors duration-150 motion-reduce:transition-none;
 }
 
 .chapter-icon:is(:hover, :focus-visible, .is-visible) {
-  color: v-bind('theme.primaryColor');
+  @apply text-la-accent;
 }
 
 .chapter-icon:focus-visible {

@@ -34,7 +34,8 @@ const handleClose = () => {
 .titlebar {
   display: flex;
   height: 20px;
-  background-color: #fc82eaa0;
+  background-color: var(--la-cd-timer-accent);
+  color: var(--la-cd-timer-caption);
   -webkit-app-region: drag;
 }
 
@@ -49,7 +50,6 @@ const handleClose = () => {
 
   .title {
     font-size: 12px;
-    color: #fffd;
   }
 }
 
@@ -76,7 +76,7 @@ const handleClose = () => {
 
   .traffic-button.close {
     &:hover {
-      background-color: rgb(194, 0, 0);
+      background-color: var(--la-window-controls-close-hover);
       color: #fff;
     }
   }

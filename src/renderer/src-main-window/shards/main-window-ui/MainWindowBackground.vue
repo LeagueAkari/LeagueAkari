@@ -56,7 +56,7 @@ const handleBackgroundMediaError = () => {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background-color: var(--la-background-color-primary);
+  background-color: var(--la-color-bg-primary);
   pointer-events: none;
 }
 
@@ -81,7 +81,7 @@ const handleBackgroundMediaError = () => {
 }
 
 .main-window-background__overlay {
-  background-color: var(--la-background-color-primary);
+  background-color: var(--la-color-bg-primary);
   transition: opacity 0.2s;
 }
 
@@ -98,7 +98,7 @@ const handleBackgroundMediaError = () => {
 
 <style>
 body {
-  background-color: var(--la-background-color-primary);
+  background-color: var(--la-color-bg-primary);
 }
 
 html.system-background-material-enabled,

@@ -17,9 +17,7 @@
         @compositionstart="handleSearchCompositionStart"
         @compositionend="handleSearchCompositionEnd"
       />
-      <span class="text-sm text-black/60 dark:text-white/60">
-        共 {{ filteredData.length }} 项
-      </span>
+      <span class="text-la-fg/60 text-sm"> 共 {{ filteredData.length }} 项 </span>
       <span v-if="!lcs.isConnected" class="text-sm text-yellow-600 dark:text-yellow-400">
         (未连接客户端)
       </span>
@@ -42,7 +40,7 @@
             <div
               v-for="item in row.items"
               :key="item.id"
-              class="flex min-w-0 items-center gap-3 rounded border border-black/10 p-2 dark:border-white/10"
+              class="border-la-line/10 flex min-w-0 items-center gap-3 rounded border p-2"
             >
               <!-- 根据类型使用不同的 Display 组件 -->
               <ItemDisplay
@@ -82,15 +80,15 @@
               />
               <div
                 v-else
-                class="flex size-10 shrink-0 items-center justify-center rounded bg-black/10 text-xs dark:bg-white/10"
+                class="bg-la-tint/10 flex size-10 shrink-0 items-center justify-center rounded text-xs"
               >
                 —
               </div>
 
               <div class="min-w-0 flex-1">
                 <div class="truncate text-sm font-bold">{{ item.name }}</div>
-                <div class="text-xs text-black/50 dark:text-white/50">ID: {{ item.id }}</div>
-                <div v-if="item.extra" class="truncate text-xs text-black/40 dark:text-white/40">
+                <div class="text-la-fg/50 text-xs">ID: {{ item.id }}</div>
+                <div v-if="item.extra" class="text-la-fg/40 truncate text-xs">
                   {{ item.extra }}
                 </div>
               </div>
@@ -111,10 +109,7 @@
         </div>
       </NScrollbar>
 
-      <div
-        v-else
-        class="flex h-full min-h-40 items-center justify-center text-black/40 dark:text-white/40"
-      >
+      <div v-else class="text-la-fg/40 flex h-full min-h-40 items-center justify-center">
         暂无数据
       </div>
     </div>

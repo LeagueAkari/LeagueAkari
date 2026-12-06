@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col pt-2">
-    <div class="text-xs leading-relaxed text-black/60 dark:text-white/70">
+    <div class="text-la-fg/60 dark:text-la-fg/70 text-xs leading-relaxed">
       {{ t('description') }}
     </div>
 

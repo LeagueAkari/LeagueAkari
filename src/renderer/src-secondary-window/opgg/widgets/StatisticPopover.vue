@@ -9,10 +9,7 @@
         <span>{{ t(`opgg.statistics.${metric}.label`) }}</span>
         <span class="tabular-nums">{{ value }}</span>
       </div>
-      <div
-        v-if="metric === 'performance' || metric === 'popular'"
-        class="text-black/65 dark:text-white/65"
-      >
+      <div v-if="metric === 'performance' || metric === 'popular'" class="text-la-fg/65">
         {{ t(`opgg.statistics.${metric}.description`) }}
       </div>
 

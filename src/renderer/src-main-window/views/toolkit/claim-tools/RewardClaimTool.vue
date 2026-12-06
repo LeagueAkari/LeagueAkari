@@ -38,7 +38,7 @@
         </NButton>
       </div>
       <NDataTable
-        :theme-overrides="dataTableThemeOverrides"
+        :theme-overrides="tableTheme"
         :loading="isLoading"
         size="small"
         :columns="columns"
@@ -56,7 +56,6 @@ import SettingsSection from '@renderer-shared/components/settings-navigation/Set
 import { useComponentName } from '@renderer-shared/composables/useComponentName'
 import { useActivated } from '@renderer-shared/composables/useActivated'
 import { useInstance } from '@renderer-shared/shards'
-import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
@@ -66,14 +65,15 @@ import { useTranslation } from 'i18next-vue'
 import { DataTableColumns, NButton, NDataTable, useMessage } from 'naive-ui'
 import { computed, ref, shallowRef, watch } from 'vue'
 
+import { useToolkitTableTheme } from '../useToolkitTableTheme'
 import ClaimableItem from './ClaimableItem.vue'
 
 const TARGET_REWARD_GRANT_STATUS = 'PENDING_SELECTION'
 
 const { t } = useTranslation()
+const tableTheme = useToolkitTableTheme('claim')
 const componentName = useComponentName()
 
-const as = useAppCommonStore()
 const lc = useInstance(LeagueClientRenderer)
 const log = useInstance(LoggerRenderer)
 const lcs = useLeagueClientStore()
@@ -86,20 +86,6 @@ const selectedGrantIds = ref<string[]>([])
 const grants = shallowRef<RewardsGrant[]>([])
 
 const isActivated = useActivated()
-
-const dataTableThemeOverrides = computed(() => {
-  if (as.colorTheme === 'dark') {
-    return {
-      thColor: 'rgba(23, 23, 23, 0.3)',
-      tdColor: 'rgba(23, 23, 23, 0.2)'
-    }
-  }
-
-  return {
-    thColor: 'rgba(15, 23, 42, 0.04)',
-    tdColor: 'rgba(15, 23, 42, 0.02)'
-  }
-})
 
 const columns = computed<DataTableColumns<RewardsGrant>>(() => [
   {

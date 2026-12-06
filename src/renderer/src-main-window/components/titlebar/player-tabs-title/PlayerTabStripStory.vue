@@ -31,9 +31,7 @@
       />
     </div>
 
-    <div
-      class="mt-2 flex min-w-0 items-center justify-between gap-3 text-[11px] text-black/45 dark:text-white/45"
-    >
+    <div class="text-la-fg/45 mt-2 flex min-w-0 items-center justify-between gap-3 text-[11px]">
       <span class="truncate">{{ lastAction }}</span>
       <span class="shrink-0 [font-variant-numeric:tabular-nums]">
         当前：{{ activeTabId || '无' }} · {{ tabs.length }} 项
@@ -257,7 +255,7 @@ const reset = () => {
   height: var(--la-titlebar-height);
   overflow: hidden;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  background-color: var(--la-background-color-primary);
+  background-color: var(--la-color-bg-primary);
 
   [data-theme='dark'] & {
     border-bottom-color: rgba(255, 255, 255, 0.1);

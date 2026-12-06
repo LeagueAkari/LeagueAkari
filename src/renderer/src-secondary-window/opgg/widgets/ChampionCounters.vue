@@ -50,7 +50,7 @@
             </div>
           </StatisticPopover>
           <StatisticPopover metric="plays" :value="c.play.toLocaleString()">
-            <div class="play text-center text-[10px] text-[#666666] dark:text-[#a4a4a4]">
+            <div class="play text-la-fg/60 text-center text-[10px]">
               {{
                 t('opgg.champion.times', {
                   times: c.play.toLocaleString()
@@ -61,10 +61,7 @@
         </div>
       </div>
 
-      <div
-        v-else
-        class="flex h-16 w-full items-center justify-center text-xs text-black/50 dark:text-white/50"
-      >
+      <div v-else class="text-la-fg/50 flex h-16 w-full items-center justify-center text-xs">
         {{ t('opgg.champion.empty') }}
       </div>
     </div>

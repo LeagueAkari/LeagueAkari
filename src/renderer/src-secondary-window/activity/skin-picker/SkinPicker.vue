@@ -1,7 +1,7 @@
 <template>
   <SettingsSection ref="section" :title="championName">
     <template #headerSuffix>
-      <div class="flex items-center gap-2 text-xs text-black/60 dark:text-white/60">
+      <div class="text-la-fg/60 flex items-center gap-2 text-xs">
         <NSpin v-if="applying" :size="12" />
         {{ t('activity.skinSelection.skins', { count: skins.length }) }}
       </div>

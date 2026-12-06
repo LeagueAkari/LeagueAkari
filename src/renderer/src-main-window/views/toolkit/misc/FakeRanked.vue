@@ -10,7 +10,7 @@
     >
       <div class="flex w-115 max-w-full flex-wrap items-end justify-end gap-2">
         <div class="min-w-0 flex-[1_1_170px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.queue') }}
           </div>
           <NSelect
@@ -22,7 +22,7 @@
           ></NSelect>
         </div>
         <div class="min-w-0 flex-[1_1_112px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.tier') }}
           </div>
           <NSelect
@@ -34,7 +34,7 @@
           ></NSelect>
         </div>
         <div class="min-w-0 flex-[0_1_88px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.division') }}
           </div>
           <NSelect

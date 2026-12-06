@@ -7,7 +7,7 @@
       </span>
     </template>
     <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-      <span class="inline-flex items-center gap-1.5 text-[13px] text-black/60 dark:text-white/60">
+      <span class="text-la-fg/60 inline-flex items-center gap-1.5 text-[13px]">
         <NIcon v-if="valueIcon" :component="valueIcon" :size="14" aria-hidden="true" />
         {{ summary }}
       </span>

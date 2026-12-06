@@ -47,7 +47,7 @@
               <template #details>
                 <NPopover :delay="50">
                   <template #trigger>
-                    <span class="cursor-pointer font-bold text-black/80 dark:text-white">
+                    <span class="text-la-fg/80 dark:text-la-fg cursor-pointer font-bold">
                       {{ t('settings.debug.files.appData.popoverTrigger') }}
                     </span>
                   </template>
@@ -171,7 +171,7 @@
       <SettingsSection v-if="as.isElevated">
         <template #header>
           <LeagueAkariSpan
-            class="text-sm leading-5 font-bold text-black/80 dark:text-white/90"
+            class="text-la-fg/80 dark:text-la-fg/90 text-sm leading-5 font-bold"
             text="League Akari X"
           />
         </template>

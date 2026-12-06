@@ -52,10 +52,10 @@
                 v-for="(ancestorLabel, ancestorIndex) in result.ancestorLabels"
                 :key="ancestorIndex"
               >
-                <span class="max-w-40 truncate text-xs text-black/45 dark:text-white/45">
+                <span class="text-la-fg/45 max-w-40 truncate text-xs">
                   {{ ancestorLabel }}
                 </span>
-                <NIcon class="shrink-0 text-xs text-black/30 dark:text-white/30">
+                <NIcon class="text-la-fg/30 shrink-0 text-xs">
                   <ChevronRight12RegularIcon />
                 </NIcon>
               </template>
@@ -144,10 +144,8 @@ const styles = useCssModule()
 const activeIndex = ref(0)
 const searchInput = useTemplateRef<InputInst>('search-input')
 const resultsViewport = useScrollbarViewport('results-scrollbar')
-const searchInputThemeOverrides = {
-  color: 'transparent',
-  colorFocus: 'transparent'
-}
+const searchInputThemeOverrides = { color: 'transparent', colorFocus: 'transparent' }
+
 const {
   inputValue: queryInput,
   committedValue: query,

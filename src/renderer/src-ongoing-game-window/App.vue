@@ -3,7 +3,7 @@
     <div
       v-show="ogws.fakeShow"
       ref="containerEl"
-      class="box-border h-full rounded-lg bg-(--la-background-color-primary) opacity-90"
+      class="bg-la-bg box-border h-full rounded-lg opacity-90"
     >
       <ConnectedMatchPreviewer
         :summary="previewingGame.summary"

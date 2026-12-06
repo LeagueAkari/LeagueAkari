@@ -9,9 +9,9 @@
         <div
           v-for="item in balanceItems"
           :key="item.type"
-          class="relative flex flex-col pl-2 before:absolute before:top-0 before:bottom-0 before:left-0 before:w-px before:bg-black/10 before:content-[''] dark:before:bg-white/10"
+          class="before:bg-la-tint/10 relative flex flex-col pl-2 before:absolute before:top-0 before:bottom-0 before:left-0 before:w-px before:content-['']"
         >
-          <div class="truncate text-xs text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 truncate text-xs">
             {{ t(`opgg.champion.balance.${item.field}`) }}
           </div>
           <div

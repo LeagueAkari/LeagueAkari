@@ -1,7 +1,7 @@
 <template>
   <div>
     <component v-if="nodeComponent" :is="nodeComponent" :node-id="node.id" />
-    <div class="rounded border border-solid border-black/10 p-2 dark:border-white/10" v-else>
+    <div class="border-la-line/10 rounded border border-solid p-2" v-else>
       {{ node.type }}
     </div>
 
@@ -13,14 +13,14 @@
       @select="handleInsertSibling"
     >
       <div class="mt-3 mb-1 flex items-center gap-4">
-        <div class="min-w-0 flex-1 border-t border-black/10 dark:border-white/10" />
+        <div class="border-la-line/10 min-w-0 flex-1 border-t" />
         <NButton tertiary size="tiny" type="primary">
           <template #icon>
             <NIcon size="14"><Add20Regular /></NIcon>
           </template>
           {{ t('playerTabs.matchHistory.filters.add') }}
         </NButton>
-        <div class="min-w-0 flex-1 border-t border-black/10 dark:border-white/10" />
+        <div class="border-la-line/10 min-w-0 flex-1 border-t" />
       </div>
     </NDropdown>
   </div>

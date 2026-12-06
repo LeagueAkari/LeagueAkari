@@ -1,9 +1,9 @@
 <template>
   <div
-    class="w-fit max-w-full overflow-x-auto rounded-md border border-black/10 bg-white/55 text-xs text-black shadow-sm shadow-black/5 dark:border-white/10 dark:bg-white/4 dark:text-gray-300 dark:shadow-black/20"
+    class="border-la-line/10 bg-la-surface/55 text-la-fg dark:bg-la-tint/4 dark:text-la-fg/75 w-fit max-w-full overflow-x-auto rounded-md border text-xs shadow-sm shadow-black/5 dark:shadow-black/20"
   >
     <table class="min-w-max border-collapse border-spacing-0">
-      <thead class="bg-black/4 dark:bg-white/6">
+      <thead class="bg-la-tint/4 dark:bg-la-tint/6">
         <tr>
           <th class="ranked-table-header-cell">
             {{ t('ranked.table.queueType') }}
@@ -35,9 +35,9 @@
         <tr
           v-for="r of sortedQueues"
           :key="r.queueType"
-          class="border-t border-black/[0.07] transition-colors hover:bg-black/2.5 dark:border-white/8 dark:hover:bg-white/[0.035]"
+          class="border-la-line/7 hover:bg-la-tint/3 dark:border-la-line/8 dark:hover:bg-la-tint/4 border-t transition-colors"
         >
-          <td class="ranked-table-cell font-medium text-black/80 dark:text-gray-200">
+          <td class="ranked-table-cell text-la-fg/80 dark:text-la-fg/85 font-medium">
             {{ formatQueueName(r.queueType) }}
           </td>
           <td class="ranked-table-cell">
@@ -190,9 +190,7 @@ const isUnrankedTier = (tier: string | undefined | null) => {
 }
 
 const placeholderClass = (value: string | number) => {
-  return value === '—'
-    ? 'text-black/[0.35] dark:text-white/[0.30]'
-    : 'text-black/80 dark:text-gray-100'
+  return value === '—' ? 'text-la-fg/35' : 'text-la-fg/80 dark:text-la-fg/90'
 }
 
 const getTierForDisplay = (entry: RankedEntry, type: string) => {
@@ -263,12 +261,12 @@ const formatLosses = (entry: RankedEntry) => {
 
 <style scoped>
 .ranked-table-header-cell {
-  border-left: 1px solid rgb(0 0 0 / 0.06);
+  border-left: 1px solid rgb(var(--la-card-border-rgb) / 8%);
   padding: 0.375rem 0.625rem;
   text-align: center;
   font-weight: 500;
   white-space: nowrap;
-  color: rgb(0 0 0 / 0.6);
+  color: color-mix(in srgb, var(--la-color-foreground) 60%, transparent);
 }
 
 .ranked-table-header-cell:first-child {
@@ -276,7 +274,7 @@ const formatLosses = (entry: RankedEntry) => {
 }
 
 .ranked-table-cell {
-  border-left: 1px solid rgb(0 0 0 / 0.06);
+  border-left: 1px solid rgb(var(--la-card-border-rgb) / 8%);
   padding: 0.375rem 0.625rem;
   text-align: center;
   white-space: nowrap;
@@ -284,14 +282,5 @@ const formatLosses = (entry: RankedEntry) => {
 
 .ranked-table-cell:first-child {
   border-left: 0;
-}
-
-[data-theme='dark'] .ranked-table-header-cell {
-  border-left-color: rgb(255 255 255 / 0.08);
-  color: rgb(255 255 255 / 0.6);
-}
-
-[data-theme='dark'] .ranked-table-cell {
-  border-left-color: rgb(255 255 255 / 0.08);
 }
 </style>

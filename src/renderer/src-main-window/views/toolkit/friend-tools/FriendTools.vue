@@ -67,7 +67,7 @@
               </NInput>
             </div>
             <NDataTable
-              :theme-overrides="dataTableThemeOverrides"
+              :theme-overrides="tableTheme"
               :loading="isLoading"
               :columns="columns"
               :data="tableData"
@@ -118,7 +118,10 @@ import { computed, ref, shallowRef, watch } from 'vue'
 
 import { PlayerTabsRenderer } from '@main-window/shards/player-tabs'
 
+import { useToolkitTableTheme } from '../useToolkitTableTheme'
+
 const { t } = useTranslation()
+const tableTheme = useToolkitTableTheme('friend')
 const componentName = useComponentName()
 
 const as = useAppCommonStore()
@@ -161,9 +164,9 @@ const extraInfoMap = ref<
 
 const renderFormattedDate = (date: number) => {
   return (
-    <span class="text-xs text-black/80 dark:text-white/80">
+    <span class="text-la-fg/80 text-xs">
       {dayjs(date).locale(as.settings.locale.toLowerCase()).format('YYYY-MM-DD HH:mm:ss')}{' '}
-      <span class="text-[11px] text-black/45 dark:text-white/60">
+      <span class="text-la-fg/45 dark:text-la-fg/60 text-[11px]">
         ({dayjs(date).locale(as.settings.locale.toLowerCase()).fromNow()})
       </span>
     </span>
@@ -182,7 +185,7 @@ const renderDateField = (
     return renderFormattedDate(extraInfo[field])
   }
 
-  return <span class="text-xs text-black/45 dark:text-white/65">{fallbackText}</span>
+  return <span class="text-la-fg/45 dark:text-la-fg/65 text-xs">{fallbackText}</span>
 }
 
 const renderGroupName = (row: any) => {
@@ -200,20 +203,6 @@ const renderGroupName = (row: any) => {
     </div>
   )
 }
-
-const dataTableThemeOverrides = computed(() => {
-  if (as.colorTheme === 'dark') {
-    return {
-      thColor: 'rgba(23, 23, 23, 0.6)',
-      tdColor: 'rgba(23, 23, 23, 0.4)'
-    }
-  }
-
-  return {
-    thColor: 'rgba(15, 23, 42, 0.04)',
-    tdColor: 'rgba(15, 23, 42, 0.02)'
-  }
-})
 
 const columns = computed<DataTableColumns<any>>(() => [
   {

@@ -132,8 +132,8 @@ const SuspiciousFlashPositionPopover = defineComponent({
     }))
 
     return () => (
-      <div class="w-80 text-xs text-black/75 dark:text-gray-200">
-        <div class="font-semibold text-black/85 dark:text-white/90">
+      <div class="text-la-fg/75 dark:text-la-fg/85 w-80 text-xs">
+        <div class="text-la-fg/85 dark:text-la-fg/90 font-semibold">
           {t('ongoingGame.playerCard.suspiciousFlashPositionPopoverTitle')}
         </div>
 
@@ -143,7 +143,7 @@ const SuspiciousFlashPositionPopover = defineComponent({
           </div>
 
           <div class="min-w-0 flex-1">
-            <div class="text-black/55 dark:text-white/55">
+            <div class="text-la-fg/55">
               {t('ongoingGame.playerCard.suspiciousFlashPositionPopoverDescription')}
             </div>
 
@@ -160,9 +160,7 @@ const SuspiciousFlashPositionPopover = defineComponent({
           </div>
         </div>
 
-        <div class="mt-2 border-t border-black/10 pt-2 text-black/45 dark:border-white/10 dark:text-white/45">
-          {totalSummary.value}
-        </div>
+        <div class="border-la-line/10 text-la-fg/45 mt-2 border-t pt-2">{totalSummary.value}</div>
       </div>
     )
   }

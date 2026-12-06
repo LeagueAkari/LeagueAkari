@@ -67,7 +67,7 @@
           <div v-else class="flex max-w-full flex-col items-center gap-3 text-center" role="status">
             <template v-if="isLoading">
               <NSpin size="large" />
-              <div class="text-sm text-black/65 dark:text-white/65">
+              <div class="text-la-fg/65 text-sm">
                 {{ t('opgg.view.loading') }}
               </div>
               <NButton size="small" secondary @click="cancel">
@@ -75,7 +75,7 @@
               </NButton>
             </template>
             <template v-else>
-              <div class="text-sm text-black/65 dark:text-white/65">
+              <div class="text-la-fg/65 text-sm">
                 {{ t(isError ? 'opgg.view.loadFailed' : 'opgg.view.notLoaded') }}
               </div>
               <NButton size="small" secondary @click="refresh">

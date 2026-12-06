@@ -16,16 +16,14 @@
       >
         刷新 Latest Release
       </NButton>
-      <span class="text-sm text-black/60 dark:text-white/60">
+      <span class="text-la-fg/60 text-sm">
         {{ releaseInfoStatus }}
       </span>
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col">
       <div class="mb-2 flex items-center gap-4">
-        <span class="text-sm font-bold text-black/60 dark:text-white/60">
-          Self Update Release Info (JSON)
-        </span>
+        <span class="text-la-fg/60 text-sm font-bold"> Self Update Release Info (JSON) </span>
         <NCheckbox v-model:checked="lineWrapping" size="small">自动换行</NCheckbox>
       </div>
       <NInput

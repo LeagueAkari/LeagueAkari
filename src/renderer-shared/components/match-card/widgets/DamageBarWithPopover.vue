@@ -16,13 +16,13 @@
     <div class="w-64 text-xs tabular-nums">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-la-fg/60">
             {{ t(`matchCard.damageMetrics.${metric}.total`) }}
           </div>
           <div class="mt-1 text-base font-bold">{{ totalDamage.toLocaleString() }}</div>
         </div>
         <div class="text-right">
-          <div class="text-gray-500 dark:text-gray-400">
+          <div class="text-la-fg/60">
             {{ t('matchCard.damageMetrics.teamShare') }}
           </div>
           <div class="mt-1 text-base font-bold">
@@ -30,17 +30,17 @@
           </div>
         </div>
       </div>
-      <div class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+      <div class="text-la-fg/60 mt-1 text-[11px]">
         {{
           t(`matchCard.damageMetrics.${metric}.teamTotal`, {
             total: teamTotalDamage.toLocaleString()
           })
         }}
       </div>
-      <div class="my-3 h-px bg-gray-300 dark:bg-gray-700"></div>
+      <div class="bg-la-muted my-3 h-px"></div>
       <div class="mb-2 flex items-center justify-between gap-2">
         <span class="font-bold">{{ t(`matchCard.damageMetrics.${metric}.composition`) }}</span>
-        <span class="text-[11px] text-gray-500 dark:text-gray-400">
+        <span class="text-la-fg/60 text-[11px]">
           {{ t('matchCard.damageMetrics.shareOfOwnTotal') }}
         </span>
       </div>
@@ -60,7 +60,7 @@
             <span class="size-2 shrink-0 rounded-xs" :class="part.color" />
             <span>{{ t(`matchCard.damageMetrics.${part.type}`) }}</span>
           </div>
-          <div class="text-right text-gray-500 dark:text-gray-400">
+          <div class="text-la-fg/60 text-right">
             {{ part.value.toLocaleString() }}
           </div>
           <div class="text-right font-medium">{{ formatShare(part.value, totalDamage) }}%</div>

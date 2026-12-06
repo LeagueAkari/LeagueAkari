@@ -36,7 +36,7 @@ export const GREAT_PERFORMANCE_TAG: PlayerCardTagDefinition = {
                 : ctx.t('ongoingGame.playerCard.akariLoved.outstandingPopover')}
             </div>
             <AkariScorePopoverContent
-              class="mt-2 border-t border-black/10 pt-2 dark:border-white/10"
+              class="border-la-line/10 mt-2 border-t pt-2"
               score={score}
               totalPrecision={1}
             />

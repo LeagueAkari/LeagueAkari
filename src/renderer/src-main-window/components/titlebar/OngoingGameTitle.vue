@@ -327,6 +327,7 @@ const titleModel = computed(() => {
 
 <style scoped>
 .ongoing-game-title {
+  color: var(--la-color-text-primary);
   height: 100%;
   align-items: center;
   display: flex;
@@ -372,9 +373,9 @@ const titleModel = computed(() => {
   box-sizing: border-box;
   padding: 12px;
   border-radius: 8px;
-  border: 1px solid rgb(0 0 0 / 0.12);
-  background-color: rgb(250 250 250 / 0.98);
-  color: rgb(0 0 0 / 0.86);
+  border: 1px solid rgb(var(--la-card-border-rgb) / 14%);
+  background-color: var(--la-card-surface-95);
+  color: var(--la-color-text-primary);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   -webkit-app-region: no-drag;
 }
@@ -418,30 +419,5 @@ const titleModel = computed(() => {
 
 .action-controls.is-compact {
   gap: 4px;
-}
-
-[data-theme='dark'] {
-  .ongoing-game-title {
-    color: #fffd;
-  }
-
-  .title-settings-panel {
-    border-color: rgb(255 255 255 / 0.12);
-    background-color: rgb(24 24 27 / 0.98);
-    color: rgb(255 255 255 / 0.88);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.36);
-  }
-}
-
-[data-theme='light'] {
-  .ongoing-game-title {
-    color: #000d;
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .ongoing-game-title {
-    color: color-mix(in oklch, var(--la-color-text-themed) 92%, transparent);
-  }
 }
 </style>

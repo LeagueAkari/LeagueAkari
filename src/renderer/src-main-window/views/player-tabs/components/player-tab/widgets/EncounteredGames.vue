@@ -1,11 +1,11 @@
 <template>
   <div
-    class="rounded bg-black/5 px-4 py-2 dark:bg-white/5"
+    class="bg-la-tint/5 rounded px-4 py-2"
     v-if="pagedGames && pagedGames.total > 0 && !isSelfTab"
   >
     <!-- Header Section -->
     <div class="mb-3 flex items-center justify-between">
-      <span class="text-base font-bold text-gray-900 dark:text-white"
+      <span class="text-la-fg/95 dark:text-la-fg text-base font-bold"
         >{{ t('playerTabs.encounteredGames.title') }} ({{ pagedGames.total }})</span
       >
 
@@ -22,7 +22,7 @@
           </template>
         </NButton>
 
-        <span class="text-[11px] text-gray-500 dark:text-white/70">
+        <span class="text-la-fg/60 dark:text-la-fg/70 text-[11px]">
           {{ pagedGames.page }} /
           {{ Math.ceil(pagedGames.total / pagedGames.pageSize) }}
         </span>
@@ -69,11 +69,11 @@
               }}
             </div>
 
-            <div class="w-0 flex-1 truncate text-xs font-bold text-black dark:text-white/80">
+            <div class="text-la-fg dark:text-la-fg/80 w-0 flex-1 truncate text-xs font-bold">
               {{ game.queueName }}
             </div>
 
-            <div class="ml-auto text-[11px] text-gray-500 dark:text-white/70" v-if="game.date">
+            <div class="text-la-fg/60 dark:text-la-fg/70 ml-auto text-[11px]" v-if="game.date">
               {{ dayjs(game.date).format('MM-DD') }}
             </div>
           </div>
@@ -100,7 +100,7 @@
                       : t('playerTabs.encounteredGames.lose')
                 }}
               </div>
-              <div class="text-[11px] text-gray-500 dark:text-white/70">
+              <div class="text-la-fg/60 dark:text-la-fg/70 text-[11px]">
                 {{ game.p1.kda.join('/') }}
               </div>
             </template>
@@ -126,7 +126,7 @@
                       : t('playerTabs.encounteredGames.lose')
                 }}
               </div>
-              <div class="text-[11px] text-gray-500 dark:text-white/70">
+              <div class="text-la-fg/60 dark:text-la-fg/70 text-[11px]">
                 {{ game.p2.kda.join('/') }}
               </div>
             </template>
@@ -154,7 +154,7 @@
 
     <!-- Empty State -->
     <div
-      class="flex h-20 items-center justify-center text-xs text-gray-500 dark:text-white/70"
+      class="text-la-fg/60 dark:text-la-fg/70 flex h-20 items-center justify-center text-xs"
       v-else
     >
       <span>{{ t('playerTabs.encounteredGames.noData') }}</span>

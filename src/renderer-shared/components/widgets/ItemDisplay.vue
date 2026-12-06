@@ -15,7 +15,7 @@
       <div class="right-side">
         <div class="name">
           {{ itemDisplay.name }}
-          <span class="font-normal text-black/50 dark:text-white/50">({{ itemDisplay.id }})</span>
+          <span class="text-la-fg/50 font-normal">({{ itemDisplay.id }})</span>
         </div>
         <div class="price">
           {{ itemDisplay.totalPrice }} G
@@ -165,7 +165,7 @@ const itemDisplay = computed(() => {
   }
 
   .empty {
-    @apply bg-gray-500/40 dark:bg-black/20;
+    @apply bg-la-tint/15;
   }
 }
 </style>

@@ -3,7 +3,7 @@
     title="Player tag quick phrases"
     description="新增、删除并点击短语追加到玩家标记。此 Story 只使用本地状态，不依赖 LCU 或 saved-player shard。"
   >
-    <div class="w-118 max-w-full text-black dark:text-white">
+    <div class="text-la-fg w-118 max-w-full">
       <NInput
         ref="input"
         v-model:value="tag"

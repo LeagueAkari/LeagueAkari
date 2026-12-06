@@ -74,19 +74,17 @@ const detailLabel = computed(() =>
   })
 )
 
-const progressColor = 'var(--respawn-timer-accent)'
-const progressRailColor = 'color-mix(in oklch, var(--respawn-timer-accent) 24%, transparent)'
+const progressColor = 'var(--la-respawn-timer-progress)'
+const progressRailColor = 'color-mix(in oklch, var(--la-respawn-timer-progress) 24%, transparent)'
 </script>
 
 <style scoped>
 .respawn-timer-item {
-  --respawn-timer-accent: var(--color-akari-700);
-
   display: block;
   width: 100%;
   box-sizing: border-box;
   padding: 0 var(--la-sidebar-icon-horizontal-padding, 4px);
-  color: var(--respawn-timer-accent);
+  color: var(--la-respawn-timer-progress);
   -webkit-app-region: no-drag;
 }
 
@@ -120,7 +118,7 @@ const progressRailColor = 'color-mix(in oklch, var(--respawn-timer-accent) 24%, 
 }
 
 .respawn-timer-item__countdown {
-  color: var(--respawn-timer-accent);
+  color: var(--la-respawn-timer-progress);
   font-size: 10px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -129,7 +127,7 @@ const progressRailColor = 'color-mix(in oklch, var(--respawn-timer-accent) 24%, 
 
 .respawn-timer-item__label {
   overflow: hidden;
-  color: rgba(0, 0, 0, 0.8);
+  color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
   font-size: 14px;
   text-overflow: ellipsis;
   text-wrap-mode: nowrap;
@@ -140,15 +138,15 @@ const progressRailColor = 'color-mix(in oklch, var(--respawn-timer-accent) 24%, 
 }
 
 .respawn-timer-item:hover .respawn-timer-item__inner {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: var(--la-sidebar-item-hover);
 }
 
 .respawn-timer-item:hover .respawn-timer-item__label {
-  color: rgba(0, 0, 0, 1);
+  color: var(--la-color-foreground);
 }
 
 .respawn-timer-item__popover {
-  color: rgba(0, 0, 0, 0.8);
+  color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
   font-size: 14px;
   font-weight: 650;
 }
@@ -160,30 +158,5 @@ const progressRailColor = 'color-mix(in oklch, var(--respawn-timer-accent) 24%, 
 
 .respawn-timer-item--collapsed .respawn-timer-item__label {
   opacity: 0;
-}
-
-[data-theme='dark'] {
-  .respawn-timer-item {
-    --respawn-timer-accent: var(--color-akari-300);
-  }
-
-  .respawn-timer-item:hover .respawn-timer-item__inner {
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-
-  .respawn-timer-item__label,
-  .respawn-timer-item__popover {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .respawn-timer-item:hover .respawn-timer-item__label {
-    color: rgba(255, 255, 255, 1);
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .respawn-timer-item:hover .respawn-timer-item__inner {
-    background-color: color-mix(in oklch, var(--la-color-link) 12%, transparent);
-  }
 }
 </style>

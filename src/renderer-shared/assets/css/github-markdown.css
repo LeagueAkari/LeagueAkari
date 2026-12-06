@@ -9,28 +9,26 @@
   --base-text-weight-semibold: 600;
   --fontStack-monospace:
     ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
-  --fgColor-accent: Highlight;
+  --fgColor-default: var(--la-color-text-primary);
+  --fgColor-muted: color-mix(in srgb, var(--la-color-foreground) 65%, transparent);
+  --fgColor-accent: var(--la-color-link);
+  --focus-outlineColor: var(--la-color-accent);
+  --bgColor-default: transparent;
+  --bgColor-muted: var(--la-card-muted-surface);
+  --bgColor-neutral-muted: rgb(var(--la-card-tint-rgb) / 12%);
+  --borderColor-default: rgb(var(--la-card-border-rgb) / 28%);
+  --borderColor-muted: rgb(var(--la-card-border-rgb) / 18%);
+  --borderColor-neutral-muted: var(--borderColor-muted);
+  --borderColor-accent-emphasis: var(--la-color-accent);
 }
 [data-theme='dark'] .markdown-body {
   /* dark */
   color-scheme: dark;
-  --focus-outlineColor: #1f6feb;
-  --fgColor-default: #f0f6fc;
-  --fgColor-muted: #9198a1;
-  --fgColor-accent: #4493f8;
   --fgColor-success: #3fb950;
   --fgColor-attention: #d29922;
   --fgColor-danger: #f85149;
   --fgColor-done: #ab7df8;
-  /* --bgColor-default: #0d1117; */
-  --bgColor-default: #0000;
-  --bgColor-muted: #151b23;
-  --bgColor-neutral-muted: #656c7633;
   --bgColor-attention-muted: #bb800926;
-  --borderColor-default: #3d444d;
-  --borderColor-muted: #3d444db3;
-  --borderColor-neutral-muted: #3d444db3;
-  --borderColor-accent-emphasis: #1f6feb;
   --borderColor-success-emphasis: #238636;
   --borderColor-attention-emphasis: #9e6a03;
   --borderColor-danger-emphasis: #da3633;
@@ -71,23 +69,11 @@
 [data-theme='light'] .markdown-body {
   /* light */
   color-scheme: light;
-  --focus-outlineColor: #0969da;
-  --fgColor-default: #1f2328;
-  --fgColor-muted: #59636e;
-  --fgColor-accent: #0969da;
   --fgColor-success: #1a7f37;
   --fgColor-attention: #9a6700;
   --fgColor-danger: #d1242f;
   --fgColor-done: #8250df;
-  /* --bgColor-default: #ffffff; */
-  --bgColor-default: #0000;
-  --bgColor-muted: #f6f8fa;
-  --bgColor-neutral-muted: #818b981f;
   --bgColor-attention-muted: #fff8c5;
-  --borderColor-default: #d1d9e0;
-  --borderColor-muted: #d1d9e0b3;
-  --borderColor-neutral-muted: #d1d9e0b3;
-  --borderColor-accent-emphasis: #0969da;
   --borderColor-success-emphasis: #1a7f37;
   --borderColor-attention-emphasis: #9a6700;
   --borderColor-danger-emphasis: #cf222e;

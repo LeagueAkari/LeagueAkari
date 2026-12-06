@@ -1,7 +1,7 @@
 <template>
   <div v-if="totalCount > 0" class="flex flex-col gap-2 pt-3">
     <div class="flex items-center justify-between">
-      <div class="text-xs font-semibold text-black/70 dark:text-white/70">
+      <div class="text-la-fg/70 text-xs font-semibold">
         {{ t('playersTitle', { selected: selectedCount, total: totalCount }) }}
       </div>
       <div class="flex items-center gap-1">
@@ -18,7 +18,7 @@
       <div
         v-for="team of teams"
         :key="team.teamIdentifier"
-        class="rounded border border-black/10 bg-black/3 p-2 dark:border-white/10 dark:bg-white/3"
+        class="border-la-line/10 bg-la-tint/3 rounded border p-2"
       >
         <div class="mb-1.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 text-xs font-semibold">
@@ -30,10 +30,10 @@
               ]"
             />
             <span>{{ team.primaryLabel }}</span>
-            <span v-if="team.secondaryLabel" class="font-normal text-black/45 dark:text-white/45">
+            <span v-if="team.secondaryLabel" class="text-la-fg/45 font-normal">
               · {{ team.secondaryLabel }}
             </span>
-            <span class="font-normal text-black/45 dark:text-white/45">
+            <span class="text-la-fg/45 font-normal">
               ({{ selectedInTeam(team.teamIdentifier) }}/{{ team.players.length }})
             </span>
           </div>
@@ -44,7 +44,7 @@
             :indeterminate="isTeamIndeterminate(team.teamIdentifier)"
             @update:checked="(value) => setTeamSelected(team.teamIdentifier, value)"
           >
-            <span class="text-[11px] text-black/55 dark:text-white/55">
+            <span class="text-la-fg/55 text-[11px]">
               {{ t('selectAll') }}
             </span>
           </NCheckbox>
@@ -54,7 +54,7 @@
           <div
             v-for="player of team.players"
             :key="player.puuid"
-            class="flex cursor-pointer items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+            class="hover:bg-la-tint/5 flex cursor-pointer items-center gap-2 rounded px-1 py-1 transition-colors"
             @click="setPlayerSelected(player.puuid, !isPlayerSelected(player.puuid))"
           >
             <span @click.stop>
@@ -78,13 +78,10 @@
             />
 
             <div class="flex min-w-0 flex-1 items-baseline gap-0.5 text-[12px] leading-none">
-              <span class="truncate font-medium text-black/85 dark:text-white/85">
+              <span class="text-la-fg/85 truncate font-medium">
                 {{ player.gameName }}
               </span>
-              <span
-                v-if="player.tagLine"
-                class="shrink-0 text-[11px] text-black/50 dark:text-white/50"
-              >
+              <span v-if="player.tagLine" class="text-la-fg/50 shrink-0 text-[11px]">
                 #{{ player.tagLine }}
               </span>
             </div>

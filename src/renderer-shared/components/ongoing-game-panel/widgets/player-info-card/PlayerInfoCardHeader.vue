@@ -34,7 +34,7 @@
               <div class="w-fit max-w-full overflow-hidden text-ellipsis whitespace-nowrap">
                 <template v-if="summonerName">
                   <span
-                    class="text-[13px] font-bold text-black/80 dark:text-white/80"
+                    class="text-la-fg/80 text-[13px] font-bold"
                     :style="{
                       color: premadeTeamId
                         ? premadeColors[premadeTeamId]?.foregroundColor
@@ -42,9 +42,7 @@
                     }"
                     >{{ masked(summonerName, championName) }}</span
                   >
-                  <span
-                    v-if="!ongoingGame.streamerMode"
-                    class="ml-1 text-xs text-gray-500 dark:text-gray-400"
+                  <span v-if="!ongoingGame.streamerMode" class="text-la-fg/60 ml-1 text-xs"
                     >#{{ summoner?.tagLine || '—' }}</span
                   >
                 </template>
@@ -78,12 +76,7 @@
             :options="playerActionOptions"
             @select="handlePlayerActionSelect"
           >
-            <NButton
-              quaternary
-              size="tiny"
-              class="shrink-0 text-black/60 dark:text-white/60"
-              @click.stop
-            >
+            <NButton quaternary size="tiny" class="text-la-fg/60 shrink-0" @click.stop>
               <template #icon>
                 <NIcon size="16">
                   <MoreVertFilledIcon />
@@ -104,12 +97,12 @@
                 alt="rank"
               />
               <span
-                class="overflow-hidden text-[11px] text-ellipsis whitespace-nowrap text-black/80 dark:text-white/80"
+                class="text-la-fg/80 overflow-hidden text-[11px] text-ellipsis whitespace-nowrap"
                 >{{ rankedSoloFlex.solo.text }}</span
               >
             </div>
             <div v-else class="flex w-0 flex-1 items-center justify-center">
-              <span class="text-[11px] text-black/60 dark:text-white/60">{{
+              <span class="text-la-fg/60 text-[11px]">{{
                 t('shortTiers.UNRANKED', {
                   ns: 'common'
                 })
@@ -123,12 +116,12 @@
                 alt="rank"
               />
               <span
-                class="overflow-hidden text-[11px] text-ellipsis whitespace-nowrap text-black/80 dark:text-white/80"
+                class="text-la-fg/80 overflow-hidden text-[11px] text-ellipsis whitespace-nowrap"
                 >{{ rankedSoloFlex.flex.text }}</span
               >
             </div>
             <div v-else class="flex w-0 flex-1 items-center justify-center">
-              <span class="text-[11px] text-black/60 dark:text-white/60">{{
+              <span class="text-la-fg/60 text-[11px]">{{
                 t('shortTiers.UNRANKED', {
                   ns: 'common'
                 })

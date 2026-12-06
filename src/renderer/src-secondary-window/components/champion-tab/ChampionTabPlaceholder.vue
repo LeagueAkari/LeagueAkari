@@ -8,16 +8,14 @@
       <ChampionIcon
         round
         :champion-id="championId"
-        class="size-16 shrink-0 ring-2 ring-black/10 dark:ring-white/15"
+        class="ring-la-line/10 dark:ring-la-line/15 size-16 shrink-0 ring-2"
       />
 
       <div class="mt-4 text-xl leading-7 font-bold wrap-break-word">
         {{ resources.champions.name(championId) }}
       </div>
 
-      <div
-        class="mt-4 flex items-center justify-center gap-2 text-xs leading-5 text-black/55 dark:text-white/55"
-      >
+      <div class="text-la-fg/55 mt-4 flex items-center justify-center gap-2 text-xs leading-5">
         <NSpin v-if="loading" size="small" />
         <span>{{ description }}</span>
       </div>

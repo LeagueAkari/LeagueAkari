@@ -2,17 +2,17 @@
   <NScrollbar
     ref="scrollbarRef"
     x-scrollable
-    class="max-h-142 rounded border border-solid border-black/5 dark:border-white/5"
+    class="border-la-line/5 max-h-142 rounded border border-solid"
   >
-    <div class="mb-1 flex items-center gap-4 bg-black/5 px-2 py-1 dark:bg-white/5">
-      <div class="text-[11px] text-black/80 dark:text-white/60" v-if="!hidePrivacy">
+    <div class="bg-la-tint/5 mb-1 flex items-center gap-4 px-2 py-1">
+      <div class="text-la-fg/80 dark:text-la-fg/60 text-[11px]" v-if="!hidePrivacy">
         {{ t('matchCard.detailsTab.gameId') }}:
         <span class="select-text">{{ basicInfo.gameId }}</span> ({{ basicInfo.dataSource }})
       </div>
-      <div class="text-[11px] text-black/80 dark:text-white/60">
+      <div class="text-la-fg/80 dark:text-la-fg/60 text-[11px]">
         {{ gameCreationText }}
       </div>
-      <div class="text-[11px] text-black/80 dark:text-white/60">
+      <div class="text-la-fg/80 dark:text-la-fg/60 text-[11px]">
         {{ t('matchCard.detailsTab.gameVersion') }}:
         <span class="select-text">{{ basicInfo.gameVersion }}</span>
       </div>
@@ -23,7 +23,7 @@
         <tr>
           <!-- divider -->
           <th
-            class="sticky top-0 left-0 z-10 w-30 max-w-30 border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 bg-[#e5e5e5] p-2 text-left transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:bg-[#1a1a1a]"
+            class="border-b-la-line/5 bg-la-muted sticky top-0 left-0 z-10 w-30 max-w-30 border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-left transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0"
           >
             <NInput
               size="small"
@@ -40,7 +40,7 @@
           <th
             v-for="p of rawStats"
             :key="p.participantId"
-            class="sticky top-0 z-1 border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 bg-[#e5e5e5] p-2 text-center transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:bg-[#1a1a1a]"
+            class="border-b-la-line/5 bg-la-muted sticky top-0 z-1 border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-center transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0"
           >
             <div
               class="flex items-center justify-center"
@@ -67,7 +67,7 @@
         <tr>
           <td
             :colspan="rawStats.length + 1"
-            class="h-16 border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 p-2 text-center text-xs text-black/60 dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:text-white/60"
+            class="border-b-la-line/5 text-la-fg/60 h-16 border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-center text-xs dark:border-t-0 dark:border-r-0 dark:border-l-0"
           >
             {{ t('matchCard.detailsTab.noFilterResult') }}
           </td>
@@ -78,7 +78,7 @@
         <tr v-if="index > 0">
           <td
             :colspan="rawStats.length + 1"
-            class="h-4 border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 text-center text-xs text-black/60 dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:text-white/60"
+            class="border-b-la-line/5 text-la-fg/60 h-4 border-t-0 border-r-0 border-b border-l-0 border-solid text-center text-xs dark:border-t-0 dark:border-r-0 dark:border-l-0"
           ></td>
         </tr>
 
@@ -86,7 +86,7 @@
           <NPopover placement="right" v-if="row.chartData" :delay="200">
             <template #trigger>
               <td
-                class="sticky left-0 z-2 w-30 max-w-30 truncate border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 bg-[#e5e5e5] p-2 text-center text-xs font-bold transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:bg-[#1a1a1a]"
+                class="border-b-la-line/5 bg-la-muted sticky left-0 z-2 w-30 max-w-30 truncate border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-center text-xs font-bold transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0"
               >
                 {{ getStatKeyTranslation(row.key) }}
               </td>
@@ -96,7 +96,7 @@
           <td
             v-else
             :title="getStatKeyTranslation(row.key)"
-            class="sticky left-0 z-2 w-30 max-w-30 truncate border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 bg-[#e5e5e5] p-2 text-center text-xs font-bold transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5 dark:bg-[#1a1a1a]"
+            class="border-b-la-line/5 bg-la-muted sticky left-0 z-2 w-30 max-w-30 truncate border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-center text-xs font-bold transition-colors dark:border-t-0 dark:border-r-0 dark:border-l-0"
           >
             {{ getStatKeyTranslation(row.key) }}
           </td>
@@ -104,7 +104,7 @@
           <!-- players from 1 to 10 -->
           <td
             v-for="cell of row.cells"
-            class="max-w-24 truncate border-t-0 border-r-0 border-b border-l-0 border-solid border-b-black/5 p-2 text-center text-xs dark:border-t-0 dark:border-r-0 dark:border-l-0 dark:border-b-white/5"
+            class="border-b-la-line/5 max-w-24 truncate border-t-0 border-r-0 border-b border-l-0 border-solid p-2 text-center text-xs dark:border-t-0 dark:border-r-0 dark:border-l-0"
           >
             <component :is="renderFn(() => row.render(cell as never))" />
           </td>
@@ -280,7 +280,3 @@ const groups = computed(() => {
     .filter((g) => g.rows.length > 0)
 })
 </script>
-
-<style scoped>
-@import '../match-card.css';
-</style>

@@ -105,7 +105,7 @@ const spellDisplay = computed(() => {
   }
 
   .empty {
-    @apply rounded-xs bg-gray-500/40 dark:bg-black/20;
+    @apply bg-la-tint/15 rounded-xs;
   }
 }
 </style>

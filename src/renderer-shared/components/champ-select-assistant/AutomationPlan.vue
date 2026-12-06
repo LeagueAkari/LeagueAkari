@@ -1,20 +1,20 @@
 <template>
   <NCard size="small" v-if="hasDelayedItems">
     <div v-if="as2.delayedPick" class="flex flex-col gap-1 not-last:mb-1">
-      <div class="text-sm font-bold text-black/90 dark:text-white">
+      <div class="text-la-fg/90 dark:text-la-fg text-sm font-bold">
         {{ t('activity.automationPlan.autoPick.title') }}
       </div>
       <div class="flex-1">
         <div class="flex items-center gap-1">
-          <span class="text-xs text-black/90 dark:text-white">{{
+          <span class="text-la-fg/90 dark:text-la-fg text-xs">{{
             t('activity.automationPlan.autoPick.willPick')
           }}</span>
           <div class="flex items-center gap-1">
             <ChampionIcon class="size-4" :champion-id="as2.delayedPick.championId" />
-            <div class="text-xs font-bold text-black dark:text-white">
+            <div class="text-la-fg text-xs font-bold">
               {{ championName(as2.delayedPick.championId) }}
             </div>
-            <div class="text-xs text-black/90 dark:text-white">
+            <div class="text-la-fg/90 dark:text-la-fg text-xs">
               {{ formatMsToSeconds(pickCountdown) }}s
             </div>
           </div>
@@ -24,20 +24,20 @@
     </div>
 
     <div v-if="as2.delayedBan" class="flex flex-col gap-1 not-last:mb-1">
-      <div class="text-sm font-bold text-black/90 dark:text-white">
+      <div class="text-la-fg/90 dark:text-la-fg text-sm font-bold">
         {{ t('activity.automationPlan.autoBan.title') }}
       </div>
       <div class="flex-1">
         <div class="flex items-center gap-1">
-          <span class="text-xs text-black/90 dark:text-white">{{
+          <span class="text-la-fg/90 dark:text-la-fg text-xs">{{
             t('activity.automationPlan.autoBan.willBan')
           }}</span>
           <div class="flex items-center gap-1">
             <ChampionIcon class="size-4" :champion-id="as2.delayedBan.championId" />
-            <div class="text-xs font-bold text-black dark:text-white">
+            <div class="text-la-fg text-xs font-bold">
               {{ championName(as2.delayedBan.championId) }}
             </div>
-            <div class="text-xs text-black/90 dark:text-white">
+            <div class="text-la-fg/90 dark:text-la-fg text-xs">
               {{ formatMsToSeconds(banCountdown) }}s
             </div>
           </div>
@@ -47,20 +47,20 @@
     </div>
 
     <div v-if="as2.delayedBenchSwap" class="flex flex-col gap-1 not-last:mb-1">
-      <div class="text-sm font-bold text-black/90 dark:text-white">
+      <div class="text-la-fg/90 dark:text-la-fg text-sm font-bold">
         {{ t('activity.automationPlan.autoBenchSwap.title') }}
       </div>
       <div class="flex-1">
         <div class="flex items-center gap-1">
-          <span class="text-xs text-black/90 dark:text-white">{{
+          <span class="text-la-fg/90 dark:text-la-fg text-xs">{{
             t('activity.automationPlan.autoBenchSwap.willSwap')
           }}</span>
           <div class="flex items-center gap-1">
             <ChampionIcon class="size-4" :champion-id="as2.delayedBenchSwap.championId" />
-            <div class="text-xs font-bold text-black dark:text-white">
+            <div class="text-la-fg text-xs font-bold">
               {{ championName(as2.delayedBenchSwap.championId) }}
             </div>
-            <div class="text-xs text-black/90 dark:text-white">
+            <div class="text-la-fg/90 dark:text-la-fg text-xs">
               {{ formatMsToSeconds(benchSwapCountdown) }}s
             </div>
           </div>
@@ -75,12 +75,12 @@
     </div>
 
     <div v-if="as2.delayedChampionSwap" class="flex flex-col gap-1 not-last:mb-1">
-      <div class="text-sm font-bold text-black/90 dark:text-white">
+      <div class="text-la-fg/90 dark:text-la-fg text-sm font-bold">
         {{ t('activity.automationPlan.autoChampionSwap.title') }}
       </div>
       <div class="flex-1">
         <div class="flex items-center gap-1">
-          <span class="text-xs text-black/90 dark:text-white">{{
+          <span class="text-la-fg/90 dark:text-la-fg text-xs">{{
             t('activity.automationPlan.autoChampionSwap.willAccept')
           }}</span>
           <div class="flex items-center gap-1">
@@ -88,10 +88,10 @@
               class="size-4"
               :champion-id="as2.delayedChampionSwap.requesterChampionId"
             />
-            <div class="text-xs font-bold text-black dark:text-white">
+            <div class="text-la-fg text-xs font-bold">
               {{ championName(as2.delayedChampionSwap.requesterChampionId) }}
             </div>
-            <div class="text-xs text-black/90 dark:text-white">
+            <div class="text-la-fg/90 dark:text-la-fg text-xs">
               {{ formatMsToSeconds(championSwapCountdown) }}s
             </div>
           </div>

@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-full flex-col">
-    <div class="flex items-end border-b border-black/10 px-6 dark:border-white/10">
-      <div class="mr-6 mb-1 flex shrink-0 items-center gap-2 text-black/80 dark:text-white/80">
+    <div class="border-la-line/10 flex items-end border-b px-6">
+      <div class="text-la-fg/80 mr-6 mb-1 flex shrink-0 items-center gap-2">
         <NIcon class="text-2xl" :component="icon" />
         <span class="text-base font-bold">{{ title }}</span>
       </div>

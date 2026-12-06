@@ -11,14 +11,14 @@
     </template>
 
     <div
-      class="w-120 max-w-[calc(100vw-32px)] overflow-hidden rounded bg-neutral-100 shadow-lg shadow-black/15 dark:bg-neutral-900 dark:shadow-black/40"
+      class="bg-la-surface w-120 max-w-[calc(100vw-32px)] overflow-hidden rounded shadow-lg shadow-black/15 dark:shadow-black/40"
     >
       <NAlert type="error" :show-icon="false" class="w-full">
         <template #header>
           <div class="flex w-full min-w-0 items-baseline justify-between gap-4">
             <span class="min-w-0">{{ t('lastErrorTitle') }}</span>
             <time
-              class="shrink-0 text-xs font-normal text-black/40 tabular-nums dark:text-white/38"
+              class="text-la-fg/40 dark:text-la-fg/38 shrink-0 text-xs font-normal tabular-nums"
             >
               {{ occurredAtText }}
             </time>

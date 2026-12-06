@@ -3,7 +3,6 @@ import '@renderer-shared/assets/css/tailwind.css'
 import '@renderer-shared/assets/css/base-styles.css'
 import '@renderer-shared/assets/css/github-markdown.css'
 import '@renderer-shared/assets/css/lol-view.css'
-import '@renderer-shared/assets/css/theme-system.css'
 import { useColorThemeAttr } from '@renderer-shared/composables/useColorThemeAttr'
 import { i18next } from '@renderer-shared/i18n'
 import { AkariResourceProvider } from '@renderer-shared/providers/akari-resource'
@@ -14,7 +13,7 @@ import {
   getNaiveUiTheme,
   getNaiveUiThemeOverrides
 } from '@renderer-shared/theme/naive-ui'
-import { type AppThemeId, getThemeColorTheme } from '@shared/types/app-theme'
+import { APP_THEME_IDS, getThemeColorTheme } from '@shared/types/app-theme'
 import { type Preview, setup } from '@storybook/vue3-vite'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
@@ -30,17 +29,6 @@ import './preview.css'
 dayjs.extend(relativeTime)
 dayjs.extend(duration)
 
-const THEME_IDS: AppThemeId[] = [
-  'light',
-  'dark',
-  'graphite',
-  'cyber',
-  'sakura',
-  'butter',
-  'mint',
-  'aurora'
-]
-
 setup((app) => {
   app.use(createPinia())
   app.use(I18nextVue, { i18next })
@@ -53,7 +41,7 @@ const preview: Preview = {
       toolbar: {
         title: 'Theme',
         icon: 'paintbrush',
-        items: THEME_IDS.map((value) => ({ value, title: value }))
+        items: APP_THEME_IDS.map((value) => ({ value, title: value }))
       }
     },
     locale: {
@@ -89,7 +77,7 @@ const preview: Preview = {
         const appCommon = useAppCommonStore()
         const themeId = computed(() => {
           const value = context.globals.themeId
-          return THEME_IDS.includes(value) ? value : 'dark'
+          return APP_THEME_IDS.includes(value) ? value : 'dark'
         })
         const colorTheme = computed(() => getThemeColorTheme(themeId.value))
         const locale = computed(() => (context.globals.locale === 'zh-CN' ? 'zh-CN' : 'en'))
@@ -114,7 +102,7 @@ const preview: Preview = {
           colorMode: colorTheme
         })
 
-        useColorThemeAttr(colorTheme, themeId)
+        useColorThemeAttr(themeId)
 
         watchEffect(() => {
           appCommon.settings.theme = themeId.value

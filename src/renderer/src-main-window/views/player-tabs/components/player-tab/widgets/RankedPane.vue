@@ -3,7 +3,7 @@
     <!-- Cross Region Unsupported Card -->
     <div
       v-if="isCrossRegion"
-      class="relative flex h-27 w-36 flex-col items-center justify-center rounded-lg bg-black/5 text-xs text-gray-700 @[1280px]:w-60 dark:bg-white/5 dark:text-gray-400"
+      class="bg-la-tint/5 text-la-fg/80 dark:text-la-fg/60 relative flex h-27 w-36 flex-col items-center justify-center rounded-lg text-xs @[1280px]:w-60"
     >
       <div>{{ t('playerTabs.ranked.crossRegion', 'Cross Region') }}</div>
       <div>{{ t('playerTabs.ranked.unavailable', 'Unavailable') }}</div>
@@ -14,11 +14,11 @@
       <div
         v-for="entry in displayedRankedEntries"
         :key="entry.queueType"
-        class="relative flex h-27 w-36 items-center justify-center rounded-lg bg-black/5 @[1280px]:w-60 dark:bg-white/5"
+        class="bg-la-tint/5 relative flex h-27 w-36 items-center justify-center rounded-lg @[1280px]:w-60"
       >
         <!-- Queue Type Label -->
         <div
-          class="absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
+          class="text-la-fg/60 absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs"
         >
           <span class="min-w-0 truncate">
             {{
@@ -30,7 +30,7 @@
           </span>
           <span
             v-if="hasEntryTopRecord(entry)"
-            class="shrink-0 rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 whitespace-nowrap text-gray-600 dark:bg-white/10 dark:text-gray-300"
+            class="bg-la-tint/8 text-la-fg/70 dark:bg-la-tint/10 dark:text-la-fg/75 shrink-0 rounded px-1.5 py-px text-[10px] leading-4 whitespace-nowrap"
           >
             {{ formatEntryTopRecord(entry) }}
           </span>
@@ -48,18 +48,18 @@
 
           <!-- Info -->
           <div class="flex min-w-16 flex-col">
-            <span class="text-base font-bold text-gray-900 dark:text-gray-100">{{
+            <span class="text-la-fg/95 dark:text-la-fg/90 text-base font-bold">{{
               formatTier(entry)
             }}</span>
-            <span class="text-xs text-gray-500 dark:text-gray-400">
+            <span class="text-la-fg/60 text-xs">
               {{ formatEntryRecord(entry) }}
             </span>
 
             <!-- Historical Highest -->
             <div
-              class="flex items-center text-[10px] text-gray-500 dark:text-gray-300"
+              class="text-la-fg/60 dark:text-la-fg/75 flex items-center text-[10px]"
               :class="{
-                'text-gray-400 dark:text-gray-500': !entry.highestTier || entry.highestTier === 'NA'
+                'text-la-fg/40': !entry.highestTier || entry.highestTier === 'NA'
               }"
             >
               <span class="mr-0.5">{{ t('playerTabs.ranked.highest') }}</span>
@@ -97,16 +97,16 @@
   </div>
 
   <NModal v-model:show="isShowingRankedModal">
-    <div class="flex flex-col items-center rounded bg-neutral-100/95 p-4 dark:bg-neutral-900/95">
+    <div class="bg-la-card flex flex-col items-center rounded p-4">
       <div class="mb-4 grid grid-cols-2 gap-4">
         <div
           v-for="entry in displayedRankedEntries"
           :key="entry.queueType"
-          class="relative flex h-27 w-60 items-center justify-center rounded bg-black/5 dark:bg-white/5"
+          class="bg-la-tint/5 relative flex h-27 w-60 items-center justify-center rounded"
         >
           <!-- Queue Type Label -->
           <div
-            class="absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs text-gray-500 dark:text-gray-400"
+            class="text-la-fg/60 absolute top-0 left-0 box-border flex w-full items-center gap-1.5 px-2 py-1 text-xs"
           >
             <span class="min-w-0 truncate">
               {{
@@ -118,7 +118,7 @@
             </span>
             <span
               v-if="hasEntryTopRecord(entry)"
-              class="shrink-0 rounded bg-black/8 px-1.5 py-px text-[10px] leading-4 whitespace-nowrap text-gray-600 dark:bg-white/10 dark:text-gray-300"
+              class="bg-la-tint/8 text-la-fg/70 dark:bg-la-tint/10 dark:text-la-fg/75 shrink-0 rounded px-1.5 py-px text-[10px] leading-4 whitespace-nowrap"
             >
               {{ formatEntryTopRecord(entry) }}
             </span>
@@ -136,19 +136,18 @@
 
             <!-- Info -->
             <div class="flex min-w-16 flex-col">
-              <span class="text-base font-bold text-gray-900 dark:text-gray-100">{{
+              <span class="text-la-fg/95 dark:text-la-fg/90 text-base font-bold">{{
                 formatTier(entry)
               }}</span>
-              <span class="text-xs text-gray-500 dark:text-gray-400">
+              <span class="text-la-fg/60 text-xs">
                 {{ formatEntryRecord(entry) }}
               </span>
 
               <!-- Historical Highest -->
               <div
-                class="flex items-center text-[10px] text-gray-500 dark:text-gray-300"
+                class="text-la-fg/60 dark:text-la-fg/75 flex items-center text-[10px]"
                 :class="{
-                  'text-gray-400 dark:text-gray-500':
-                    !entry.highestTier || entry.highestTier === 'NA'
+                  'text-la-fg/40': !entry.highestTier || entry.highestTier === 'NA'
                 }"
               >
                 <span class="mr-0.5">{{ t('playerTabs.ranked.highest') }}</span>

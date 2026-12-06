@@ -456,16 +456,16 @@ const renderDamageGoldEfficiencyPopover = (
   analysis: AggregatedAnalysis
 ) => (
   <div class="max-w-72 text-xs leading-5">
-    <div class="text-black/75 dark:text-gray-200">
+    <div class="text-la-fg/75 dark:text-la-fg/85">
       {ctx.t('ongoingGame.playerCard.damageGoldEfficiencyPopover', {
         rate: (analysis.summary.avgDamageGoldEfficiency * 100).toFixed(2),
         count: analysis.count
       })}
     </div>
-    <div class="mt-1 text-black/55 dark:text-white/55">
+    <div class="text-la-fg/55 mt-1">
       {ctx.t('ongoingGame.playerCard.damageGoldEfficiencyPopoverDefinition')}
     </div>
-    <div class="mt-1 text-black/55 dark:text-white/55">
+    <div class="text-la-fg/55 mt-1">
       {ctx.t('ongoingGame.playerCard.damageGoldEfficiencyPopoverUsage')}
     </div>
   </div>

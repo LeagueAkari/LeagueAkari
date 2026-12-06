@@ -12,7 +12,7 @@
         <span class="card-header-title">{{ t('notices.modal.title') }}</span>
         <div
           v-if="noticeUpdatedAt"
-          class="flex max-w-full min-w-0 items-center gap-1.5 text-xs font-normal text-black/60 dark:text-white/60"
+          class="text-la-fg/60 flex max-w-full min-w-0 items-center gap-1.5 text-xs font-normal"
         >
           <NTooltip :keep-alive-on-hover="false" placement="top-start">
             <template #trigger>

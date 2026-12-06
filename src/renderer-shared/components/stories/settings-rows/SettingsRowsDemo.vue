@@ -109,12 +109,12 @@
       description="no-bg 去掉浅色卡片背景，用于已有自定义容器，比如标题栏的 popover 设置面板。"
     >
       <div
-        class="rounded-lg border border-black/10 bg-white/95 p-3 shadow-sm shadow-black/5 dark:border-white/10 dark:bg-neutral-900/95 dark:shadow-black/30"
+        class="border-la-line/10 bg-la-card rounded-lg border p-3 shadow-sm shadow-black/5 dark:shadow-black/30"
       >
         <SettingsSection no-bg>
           <template #header>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-bold text-black/80 dark:text-white/90">
+              <span class="text-la-fg/80 dark:text-la-fg/90 text-sm font-bold">
                 {{ t('label.popoverTitle') }}
               </span>
               <NButton size="tiny" tertiary>{{ t('label.close') }}</NButton>
@@ -138,10 +138,10 @@
       <SettingsSection>
         <template #header>
           <div class="flex items-center gap-2">
-            <NIcon class="text-base text-black/70 dark:text-white/70">
+            <NIcon class="text-la-fg/70 text-base">
               <SettingsIcon />
             </NIcon>
-            <span class="text-sm font-bold text-black/80 dark:text-white/90">
+            <span class="text-la-fg/80 dark:text-la-fg/90 text-sm font-bold">
               {{ t('label.customHeader') }}
             </span>
             <NTag size="small" type="warning" :bordered="false">{{ t('label.beta') }}</NTag>

@@ -7,14 +7,14 @@
       <div
         v-for="entry of entries"
         :key="entry.position"
-        class="grid grid-cols-[1rem_minmax(0,1fr)_max-content] items-center gap-2 rounded bg-black/4 px-2 py-1.5 dark:bg-white/6"
+        class="bg-la-tint/4 dark:bg-la-tint/6 grid grid-cols-[1rem_minmax(0,1fr)_max-content] items-center gap-2 rounded px-2 py-1.5"
       >
         <span class="size-2.5 rounded-full" :style="{ backgroundColor: entry.color }" />
         <span class="inline-flex items-center gap-1.5">
           <PositionIcon :position="entry.position" class="text-sm" />
           {{ entry.label }}
         </span>
-        <span class="font-semibold text-black/85 tabular-nums dark:text-white/85">
+        <span class="text-la-fg/85 font-semibold tabular-nums">
           {{ entry.count }} · {{ formatPercent(entry.count / total) }}
         </span>
       </div>

@@ -99,78 +99,13 @@ const handleClose = async () => {
   }
 }
 
-[data-theme='dark'] {
-  .traffic-buttons {
-    .traffic-button.minimize {
-      &:hover {
-        background-color: #fff3;
-        color: #fff;
-      }
-    }
-
-    .traffic-button.maximize {
-      &:hover {
-        background-color: #fff3;
-        color: #fff;
-      }
-    }
-
-    .traffic-button.close {
-      &:hover {
-        background-color: #e81123;
-        color: #fff;
-      }
-    }
-  }
+.traffic-button:is(.minimize, .maximize):hover {
+  background-color: var(--la-window-controls-hover);
+  color: var(--la-color-foreground);
 }
 
-[data-theme='light'] {
-  .traffic-buttons {
-    .traffic-button.minimize {
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.162);
-        color: #000;
-      }
-    }
-
-    .traffic-button.maximize {
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.162);
-        color: #000;
-      }
-    }
-
-    .traffic-button.close {
-      &:hover {
-        background-color: rgb(194, 0, 0);
-        color: #fff;
-      }
-    }
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .traffic-buttons {
-    .traffic-button.minimize {
-      &:hover {
-        background-color: color-mix(in oklch, var(--la-color-link) 22%, transparent);
-        color: var(--la-color-text-themed);
-      }
-    }
-
-    .traffic-button.maximize {
-      &:hover {
-        background-color: color-mix(in oklch, var(--la-color-link) 22%, transparent);
-        color: var(--la-color-text-themed);
-      }
-    }
-
-    .traffic-button.close {
-      &:hover {
-        background-color: #cc3047;
-        color: #fff;
-      }
-    }
-  }
+.traffic-button.close:hover {
+  background-color: var(--la-window-controls-close-hover);
+  color: white;
 }
 </style>

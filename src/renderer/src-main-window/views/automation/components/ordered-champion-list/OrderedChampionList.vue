@@ -2,11 +2,9 @@
   <div class="flex h-6 min-w-0 flex-1 items-center">
     <NModal v-model:show="show">
       <div
-        class="w-[min(90vw,50rem)] overflow-hidden rounded-lg border border-solid border-white/10 bg-neutral-100 dark:bg-neutral-900"
+        class="bg-la-surface w-[min(90vw,50rem)] overflow-hidden rounded-lg border border-solid border-white/10"
       >
-        <div
-          class="flex h-11 items-center gap-2 border-b border-black/10 px-3 dark:border-white/10"
-        >
+        <div class="border-la-line/10 flex h-11 items-center gap-2 border-b px-3">
           <div class="mr-auto text-base font-bold">
             {{ t(`automation.orderedChampionList.${type}ModalTitle`) }}
           </div>
@@ -66,7 +64,7 @@
       >
         <template #trigger>
           <div
-            class="absolute top-1/2 flex h-5 w-9 -translate-y-1/2 cursor-default items-center justify-center rounded text-xs text-black/60 [font-variant-numeric:tabular-nums] transition-colors hover:bg-black/5 dark:text-white/60 dark:hover:bg-white/6"
+            class="text-la-fg/60 hover:bg-la-tint/5 dark:hover:bg-la-tint/6 absolute top-1/2 flex h-5 w-9 -translate-y-1/2 cursor-default items-center justify-center rounded text-xs [font-variant-numeric:tabular-nums] transition-colors"
             :style="{ left: `${visibleChampionCount * PREVIEW_ITEM_SLOT_WIDTH}px` }"
           >
             +{{ hiddenChampionCount }}
@@ -82,7 +80,7 @@
             :data-unavailable="isChampionUnavailable(championId) || undefined"
           >
             <span
-              class="w-4 shrink-0 text-center text-[10px] font-medium text-black/35 [font-variant-numeric:tabular-nums] dark:text-white/35"
+              class="text-la-fg/35 w-4 shrink-0 text-center text-[10px] font-medium [font-variant-numeric:tabular-nums]"
             >
               {{ index + 1 }}
             </span>
@@ -93,7 +91,7 @@
               :title="championName(championId)"
             />
             <span
-              class="min-w-0 flex-1 truncate text-xs font-medium text-black/78 dark:text-white/82"
+              class="text-la-fg/78 dark:text-la-fg/82 min-w-0 flex-1 truncate text-xs font-medium"
             >
               {{ championName(championId) }}
             </span>
@@ -101,10 +99,7 @@
         </ol>
       </NPopover>
 
-      <div
-        v-if="champions.length === 0"
-        class="min-w-0 truncate text-xs text-black/60 dark:text-white/60"
-      >
+      <div v-if="champions.length === 0" class="text-la-fg/60 min-w-0 truncate text-xs">
         {{ t('automation.orderedChampionList.unselected') }}
       </div>
     </div>

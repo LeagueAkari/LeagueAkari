@@ -7,9 +7,7 @@
 
     <div class="mb-2 grid gap-1.5">
       <div class="flex items-center gap-2">
-        <span class="w-20 shrink-0 text-right text-xs text-black/55 dark:text-white/55">
-          变暗英雄 ID
-        </span>
+        <span class="text-la-fg/55 w-20 shrink-0 text-right text-xs"> 变暗英雄 ID </span>
         <NSelect
           v-model:value="unavailableChampionIds"
           class="min-w-0 flex-1"
@@ -24,9 +22,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span class="w-20 shrink-0 text-right text-xs text-black/55 dark:text-white/55">
-          缺少资料 ID
-        </span>
+        <span class="text-la-fg/55 w-20 shrink-0 text-right text-xs"> 缺少资料 ID </span>
         <NSelect
           v-model:value="fallbackChampionIds"
           class="min-w-0 flex-1"

@@ -8,8 +8,8 @@
               class="text-[11px]"
               :class="{
                 'brightness-80': a.completed,
-                'text-black dark:text-white': a.isInProgress,
-                'text-black/60 dark:text-white/60': !a.isInProgress
+                'text-la-fg': a.isInProgress,
+                'text-la-fg/60': !a.isInProgress
               }"
               >{{ formatActionTypeText(a) }}</span
             >
@@ -18,19 +18,19 @@
           <template v-if="a.completed">
             <div class="flex items-center gap-1 brightness-80" v-if="a.type === 'pick'">
               <ChampionIcon class="size-4 rounded" :stretched="false" :champion-id="a.championId" />
-              <span class="text-[10px] text-black/60 dark:text-white/60">{{
+              <span class="text-la-fg/60 text-[10px]">{{
                 t('activity.champSelect.actions.picked')
               }}</span>
             </div>
             <div class="flex items-center gap-1 brightness-80" v-else-if="a.type === 'vote'">
               <ChampionIcon class="size-4 rounded" :stretched="false" :champion-id="a.championId" />
-              <span class="text-[10px] text-black/60 dark:text-white/60">{{
+              <span class="text-la-fg/60 text-[10px]">{{
                 t('activity.champSelect.actions.voted')
               }}</span>
             </div>
             <div class="flex items-center gap-1 brightness-80" v-else-if="a.type === 'ban'">
               <ChampionIcon class="size-4 rounded" :stretched="false" :champion-id="a.championId" />
-              <span class="text-[10px] text-black/60 dark:text-white/60">{{
+              <span class="text-la-fg/60 text-[10px]">{{
                 t('activity.champSelect.actions.banned')
               }}</span>
             </div>

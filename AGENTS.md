@@ -175,15 +175,20 @@ Shared across all 4 windows:
 
 ## Renderer Theme System
 
-The app does **not** use a `.dark` class for dark mode. Renderer windows set theme state on
+The app does **not** use a `.dark` class for dark mode. Renderer windows set two attributes on
 `document.documentElement` through `useColorThemeAttr(...)`:
 
 - `data-theme`: current color mode, usually `light` or `dark`
 - `data-theme-id`: concrete theme id, such as `light`, `dark`, `graphite`, `cyber`, etc.
-- `color-scheme`: kept in sync with the current color mode
+
+Tailwind compiles the TS presets into `:root[data-theme-id]` rules that set the corresponding
+`--la-*` variables and `color-scheme`. The shared defaults are in the `theme` cascade layer.
 
 Tailwind usage:
 
+- Use the semantic utilities in `@theme inline` for application UI, for example
+  `text-la-fg/60`, `bg-la-card`, `border-la-line/10`, and `text-la-accent`.
+  They use the same `--la-*` colors in templates, scoped CSS and `@apply`.
 - `dark:*` utilities are allowed in templates because `src/renderer-shared/assets/css/tailwind.css`
   defines the `dark` variant as `[data-theme=dark]`.
 - Tailwind is provided through `@tailwindcss/vite`, but the app does not use Tailwind's base/preflight
@@ -196,8 +201,14 @@ Plain CSS / scoped CSS usage:
 - Use `[data-theme='dark'] ...` when writing manual dark-mode selectors.
 - When an SFC `<style>` block uses Tailwind-only syntax such as `@apply`, add
   `@reference '@renderer-shared/assets/css/tailwind.css';` before using it.
-- For themed variants beyond classic light/dark, prefer the CSS variables in
-  `src/renderer-shared/assets/css/theme-system.css`, especially for surfaces, borders, and text.
+- Define each theme's `--la-*` variables and Naive UI overrides together in
+  `src/renderer-shared/theme/presets/<theme>.ts`. Shared component defaults live in `base.ts`.
+  Classic light and dark themes use Naive UI's default accents and Akari's existing surface colors.
+- Name component-specific colors `--la-<component>-<role>`, such as
+  `--la-match-card-win-bg` or `--la-search-button-text`. Use shared colors directly for
+  ordinary foregrounds, surfaces and dividers.
+- For Canvas charts, read concrete colors from Naive UI's reactive `useThemeVars()`.
+  Game data, team colors and artwork can retain their own palettes.
 
 ---
 

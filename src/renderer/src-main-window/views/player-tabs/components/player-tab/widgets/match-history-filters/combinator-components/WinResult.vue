@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10">
+  <div class="border-la-line/10 rounded border border-solid px-4 py-2">
     <div class="flex items-center gap-2">
       <div v-if="node.type === 'isWin'" class="flex items-center gap-1.5 text-sm font-bold">
         <NIcon size="16"><Trophy20Regular /></NIcon>
@@ -34,7 +34,7 @@
         >{{ t('playerTabs.matchHistory.filters.surrenderLoss') }}</NCheckbox
       >
     </div>
-    <div v-else class="mt-2 text-xs text-black/50 dark:text-white/50">
+    <div v-else class="text-la-fg/50 mt-2 text-xs">
       {{ t(`playerTabs.matchHistory.filters.descriptions.${node.type}`) }}
     </div>
   </div>
@@ -71,10 +71,7 @@ const { nodeMap, updateNode, deleteNode } = useMatchHistoryFilterEditor()
 const node = computed(
   () =>
     nodeMap.value[nodeId] as
-      | IsAbortCombinator
-      | IsRemakeCombinator
-      | IsWinCombinator
-      | IsLossCombinator
+      IsAbortCombinator | IsRemakeCombinator | IsWinCombinator | IsLossCombinator
 )
 
 const handleUpdateIsSurrender = (value: boolean) => {

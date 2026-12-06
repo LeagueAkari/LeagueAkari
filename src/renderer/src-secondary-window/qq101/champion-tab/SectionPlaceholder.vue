@@ -1,6 +1,6 @@
 <template>
   <div role="status" class="flex min-h-24 flex-col justify-center gap-3 px-3 py-4">
-    <div class="flex items-center gap-2 text-xs leading-5 text-black/55 dark:text-white/55">
+    <div class="text-la-fg/55 flex items-center gap-2 text-xs leading-5">
       <span>{{ description }}</span>
     </div>
     <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2">

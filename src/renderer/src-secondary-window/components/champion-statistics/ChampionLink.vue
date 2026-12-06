@@ -27,7 +27,7 @@ const resources = useAkariResourceProvider()
 @reference '@renderer-shared/assets/css/tailwind.css';
 
 .champion-link {
-  @apply m-0 inline-flex min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left text-inherit transition-[filter] duration-200 hover:brightness-120 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100;
+  @apply focus-visible:outline-la-accent m-0 inline-flex min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left text-inherit transition-[filter] duration-200 hover:brightness-120 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100;
   font: inherit;
 }
 </style>

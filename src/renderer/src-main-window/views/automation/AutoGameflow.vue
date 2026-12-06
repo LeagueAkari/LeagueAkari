@@ -276,7 +276,7 @@
                 <tbody>
                   <tr v-for="s of invitationStrategiesArray" :key="s.queueType">
                     <td
-                      class="max-w-40 truncate py-1 pr-4 text-[13px] font-bold text-black/80 dark:text-white/90"
+                      class="text-la-fg/80 dark:text-la-fg/90 max-w-40 truncate py-1 pr-4 text-[13px] font-bold"
                     >
                       {{ queueTypes[s.queueType]?.label || s.queueType }}
                     </td>
@@ -320,7 +320,7 @@
         <SettingsSection setting-id="automation.gameflow.aram-team-side">
           <template #header>
             <TooltipWithIcon>
-              <span class="text-sm leading-5 font-bold text-black/80 dark:text-white/90">
+              <span class="text-la-fg/80 dark:text-la-fg/90 text-sm leading-5 font-bold">
                 {{ t('automation.gameflow.sections.aramTeamSide') }}
               </span>
               <template #tooltip>
@@ -328,7 +328,7 @@
                   <img
                     :src="aramTeamSideMessageImage"
                     :alt="t('automation.gameflow.autoSendARAMTeamSideEnabled.tooltipImageAlt')"
-                    class="mb-2 aspect-1680/935 w-90 max-w-full rounded border border-black/10 object-cover dark:border-white/10"
+                    class="border-la-line/10 mb-2 aspect-1680/935 w-90 max-w-full rounded border object-cover"
                   />
                   <div>{{ t('automation.gameflow.autoSendARAMTeamSideEnabled.tooltipBody') }}</div>
                 </div>
