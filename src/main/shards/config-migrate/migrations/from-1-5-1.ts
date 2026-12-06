@@ -1,5 +1,6 @@
 import { createChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
 import type { SecondaryWindowAutoShowStage } from '@shared/shards/window-manager'
+import type { AppThemeSetting } from '@shared/types/app-theme'
 import type { FlashPosition, OpggChampionDataPreferences } from '@shared/types/champion-data'
 import { Like } from 'typeorm'
 
@@ -131,7 +132,34 @@ async function migrateNetworkProxySettings({ manager }: MigrationContext) {
   await manager.remove(legacy)
 }
 
+async function migrateTheme({ manager }: MigrationContext) {
+  const record = await manager.findOneBy(Setting, { key: 'app-common-main/theme' })
+
+  if (typeof record?.value !== 'string') {
+    return
+  }
+
+  const themes: Record<string, AppThemeSetting> = {
+    default: { themeId: 'classic', mode: 'system' },
+    light: { themeId: 'classic', mode: 'light' },
+    dark: { themeId: 'classic', mode: 'dark' },
+    sakura: { themeId: 'sakura', mode: 'light' },
+    butter: { themeId: 'butter', mode: 'light' },
+    mint: { themeId: 'mint', mode: 'light' },
+    graphite: { themeId: 'graphite', mode: 'dark' },
+    cyber: { themeId: 'cyber', mode: 'dark' },
+    aurora: { themeId: 'aurora', mode: 'dark' }
+  }
+
+  if (Object.hasOwn(themes, record.value)) {
+    record.value = themes[record.value]
+    await manager.save(record)
+  }
+}
+
 export async function migrateFrom151(context: MigrationContext) {
+  await migrateTheme(context)
+
   if (await hasMigration(context.manager, MIGRATION_FROM_151)) {
     return
   }

@@ -83,7 +83,7 @@
     --la-search-button-shortcut-shadow: 0 1px 0 rgb(0 0 0 / 12%);
   }
 
-  [data-theme-id]:not([data-theme-id='light'], [data-theme-id='dark']) {
+  [data-theme-id]:not([data-theme-id='classic']) {
     --la-color-control-hover: color-mix(in srgb, var(--la-color-accent) 12%, transparent);
     --la-color-control-pressed: color-mix(in srgb, var(--la-color-accent) 18%, transparent);
   }
@@ -103,7 +103,7 @@
   background-color: var(--la-scrollbar-thumb-hover);
 }
 
-[data-theme-id]:not([data-theme-id='light'], [data-theme-id='dark']) {
+[data-theme-id]:not([data-theme-id='classic']) {
   .n-switch.n-switch--active .n-switch__rail {
     box-shadow:
       0 0 0 1px var(--la-selection-control-ring, rgb(var(--la-card-border-rgb) / 0.45)),

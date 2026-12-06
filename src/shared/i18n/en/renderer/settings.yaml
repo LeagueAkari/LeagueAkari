@@ -48,17 +48,13 @@ settings:
       theme:
         label: Theme Color
         description: Theme color for $t(common:appName)
-        groups:
-          system: System
-          brightBuiltin: Light
-          darkBuiltin: Dark
-        tone:
+        appearance: Appearance
+        modes:
+          system: Follow system
           light: Light
           dark: Dark
         options:
-          default: Follow System
-          light: Light
-          dark: Dark
+          classic: Classic
           graphite: Graphite Blue
           cyber: Cyber Neon
           sakura: Sakura Pink

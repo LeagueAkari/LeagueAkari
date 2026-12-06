@@ -1,6 +1,5 @@
 import elevateExecutablePath from '@resources/elevate.exe?asset&asarUnpack'
 import { IAkariShardInitDispose, Shard, SharedGlobalShard } from '@shared/akari-shard'
-import { APP_THEME_VALUES } from '@shared/types/app-theme'
 import { app, clipboard, shell } from 'electron'
 import { exec } from 'node:child_process'
 import os from 'node:os'
@@ -19,6 +18,7 @@ import { AppCommonIpcHandlers } from './ipc-handlers'
 import { RendererLinkProtocol } from './renderer-link-protocol'
 import { AppCommonSettings, AppCommonState } from './state'
 import { AppCommonThemeController } from './theme-controller'
+import { themeSetting } from './theme-setting'
 
 const execAsync = promisify(exec)
 
@@ -57,7 +57,7 @@ export class AppCommonMain implements IAkariShardInitDispose {
           schema: z.boolean()
         },
         locale: { default: this._getSystemLocale(), schema: z.string() },
-        theme: { default: this.settings.theme, schema: z.enum(APP_THEME_VALUES) },
+        theme: themeSetting,
         streamerMode: { default: this.settings.streamerMode, schema: z.boolean() },
         streamerModeUseAkariStyledName: {
           default: this.settings.streamerModeUseAkariStyledName,
@@ -204,6 +204,7 @@ export class AppCommonMain implements IAkariShardInitDispose {
     this._mobxUtils.propSync(AppCommonMain.id, 'state', this.state, [
       'isElevated',
       'platform',
+      'systemMode',
       'disableHardwareAcceleration',
       'baseConfig',
       'startupDeepLink',
@@ -224,5 +225,9 @@ export class AppCommonMain implements IAkariShardInitDispose {
     this._ipcHandlers.register()
     this._rendererLinkProtocol.register()
     this._diagnosticsController.start()
+  }
+
+  async onDispose() {
+    this._themeController.dispose()
   }
 }

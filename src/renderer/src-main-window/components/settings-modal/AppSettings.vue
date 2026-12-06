@@ -109,21 +109,12 @@
             </div>
           </div>
         </SettingsRow>
-        <SettingsRow
-          setting-id="app.basic.theme"
-          :label="t('settings.app.basic.theme.label')"
-          :label-description="t('settings.app.basic.theme.description')"
-          :label-width="400"
-        >
-          <NSelect
-            class="w-40!"
-            size="small"
-            :value="as.settings.theme"
-            @update:value="(val) => app.setTheme(val)"
-            :options="themes"
-          />
-        </SettingsRow>
       </SettingsSection>
+
+      <SettingsSection setting-id="app.basic.theme" :title="t('settings.app.basic.theme.label')">
+        <ThemePicker large class="p-3" />
+      </SettingsSection>
+
       <SettingsSection
         setting-id="app.self-update"
         :title="t('settings.app.selfUpdate.title')"
@@ -517,12 +508,7 @@ import {
   useMainWindowStore,
   useWindowManagerStore
 } from '@renderer-shared/shards/window-manager/store'
-import {
-  AppThemeId,
-  BUILTIN_DARK_THEME_IDS,
-  BUILTIN_LIGHT_THEME_IDS,
-  getThemeColorTheme
-} from '@shared/types/app-theme'
+import ThemePicker from '@main-window/components/theme-picker/ThemePicker.vue'
 import { formatSeconds } from '@shared/utils/format'
 import { useMediaQuery } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
@@ -613,38 +599,6 @@ const lolSourceOptions = [
   { label: 'SGP', value: 'sgp' },
   { label: 'LCU', value: 'lcu' }
 ]
-
-const themeToneLabel = (id: AppThemeId) => {
-  const colorTheme = getThemeColorTheme(id)
-  return t(`settings.app.basic.theme.tone.${colorTheme}`)
-}
-
-const themeLabel = (id: AppThemeId) => {
-  return `${t(`settings.app.basic.theme.options.${id}`, { defaultValue: id })} · ${themeToneLabel(id)}`
-}
-
-const themes = computed(() => {
-  return [
-    {
-      type: 'group',
-      key: 'system',
-      label: t('settings.app.basic.theme.groups.system'),
-      children: [{ label: t('settings.app.basic.theme.options.default'), value: 'default' }]
-    },
-    {
-      type: 'group',
-      key: 'bright-core',
-      label: t('settings.app.basic.theme.groups.brightBuiltin'),
-      children: BUILTIN_LIGHT_THEME_IDS.map((id) => ({ label: themeLabel(id), value: id }))
-    },
-    {
-      type: 'group',
-      key: 'dark-core',
-      label: t('settings.app.basic.theme.groups.darkBuiltin'),
-      children: BUILTIN_DARK_THEME_IDS.map((id) => ({ label: themeLabel(id), value: id }))
-    }
-  ]
-})
 
 const logLevels = [
   { label: 'Info', value: 'info' },

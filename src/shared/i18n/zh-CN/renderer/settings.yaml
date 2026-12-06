@@ -48,17 +48,13 @@ settings:
       theme:
         label: 主题颜色
         description: $t(common:appName) 的主题颜色
-        groups:
-          system: 系统
-          brightBuiltin: 亮色
-          darkBuiltin: 暗色
-        tone:
-          light: 亮
-          dark: 暗
+        appearance: 外观模式
+        modes:
+          system: 跟随系统
+          light: 浅色
+          dark: 深色
         options:
-          default: 跟随系统
-          light: 亮色
-          dark: 暗色
+          classic: 经典
           graphite: 石墨青蓝
           cyber: 赛博荧光
           sakura: 樱花粉

@@ -1,4 +1,27 @@
 import { type ThemePreset, popupOverrides } from './base.ts'
+import { createColorPreset } from './color-preset.ts'
+
+export const mintDark = createColorPreset({
+  accent: '#85d8b9',
+  accentHover: '#a4e7ce',
+  accentPressed: '#66bc9c',
+  onAccent: '#102d24',
+
+  background: '#15231f',
+  surface: '#20322c',
+  raised: '#2a4038',
+  sidebar: '#192b25',
+  text: '#e7f4ed',
+  secondaryText: '#c7ded2',
+  mutedText: '#a2b9ad',
+  tint: [117, 174, 149],
+
+  success: '#bbd88f',
+  warning: '#ebc17e',
+  error: '#fa9c9c',
+  win: '#68a7d0',
+  loss: '#d5778b'
+})
 
 const accent = '#248873'
 

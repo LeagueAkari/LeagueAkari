@@ -1,5 +1,5 @@
 import { NATIVE_SUPPORT } from '@main/native'
-import { AppThemeSetting } from '@shared/types/app-theme'
+import { type AppColorTheme, type AppThemeSetting, DEFAULT_THEME } from '@shared/types/app-theme'
 import { AkariSupportedPlatform, BaseConfig, NativeSupport } from '@shared/types/common'
 import { makeAutoObservable, observableRef } from 'mobx'
 
@@ -15,7 +15,7 @@ export class AppCommonState {
 
   baseConfig: BaseConfig | null = null
 
-  shouldUseDarkColors: boolean = false
+  systemMode: AppColorTheme = 'light'
 
   /**
    * 跟随本次启动而来的 deep link
@@ -42,8 +42,8 @@ export class AppCommonState {
     this.baseConfig = s
   }
 
-  setShouldUseDarkColors(s: boolean) {
-    this.shouldUseDarkColors = s
+  setSystemMode(mode: AppColorTheme) {
+    this.systemMode = mode
   }
 
   setStartupDeepLink(s: string | null) {
@@ -73,7 +73,7 @@ export class AppCommonSettings {
   /**
    * 主题色
    */
-  theme: AppThemeSetting = 'dark'
+  theme = DEFAULT_THEME
 
   streamerMode: boolean = false
 

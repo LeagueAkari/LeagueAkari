@@ -179,9 +179,9 @@ The app does **not** use a `.dark` class for dark mode. Renderer windows set two
 `document.documentElement` through `useColorThemeAttr(...)`:
 
 - `data-theme`: current color mode, usually `light` or `dark`
-- `data-theme-id`: concrete theme id, such as `light`, `dark`, `graphite`, `cyber`, etc.
+- `data-theme-id`: theme family, such as `classic`, `sakura` or `graphite`.
 
-Tailwind compiles the TS presets into `:root[data-theme-id]` rules that set the corresponding
+Tailwind compiles the TS presets into `:root[data-theme-id][data-theme]` rules that set the corresponding
 `--la-*` variables and `color-scheme`. The shared defaults are in the `theme` cascade layer.
 
 Tailwind usage:

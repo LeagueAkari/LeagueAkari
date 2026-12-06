@@ -1,4 +1,4 @@
-import type { AppThemeId } from '@shared/types/app-theme'
+import type { ThemePalette } from '@shared/types/app-theme'
 import merge from 'lodash/merge'
 import { type GlobalThemeOverrides, dateEnUS, dateZhCN, enUS, zhCN } from 'naive-ui'
 
@@ -23,13 +23,13 @@ export function getNaiveUiLocale(locale: string) {
 }
 
 export function getNaiveUiThemeOverrides(
-  themeId: AppThemeId,
+  palette: ThemePalette,
   fitSmallSize = false
 ): GlobalThemeOverrides {
   return merge(
     {},
     baseOverrides,
-    themePresets[themeId].overrides,
+    themePresets[palette].overrides,
     fitSmallSize ? { Message: compactMessage } : undefined
   )
 }

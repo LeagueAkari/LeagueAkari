@@ -1,4 +1,27 @@
 import { type ThemePreset, popupOverrides } from './base.ts'
+import { createColorPreset } from './color-preset.ts'
+
+export const butterDark = createColorPreset({
+  accent: '#e9c17a',
+  accentHover: '#f6d79a',
+  accentPressed: '#d3a960',
+  onAccent: '#302419',
+
+  background: '#242019',
+  surface: '#302a21',
+  raised: '#3c3427',
+  sidebar: '#2a241b',
+  text: '#f5ece0',
+  secondaryText: '#dfd1bd',
+  mutedText: '#bfae97',
+  tint: [197, 165, 116],
+
+  success: '#a6ca92',
+  warning: '#ffac70',
+  error: '#fa9994',
+  win: '#6da8c7',
+  loss: '#d87a79'
+})
 
 const accent = '#c27f22'
 

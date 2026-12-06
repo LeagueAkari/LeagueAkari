@@ -1,4 +1,27 @@
 import { type ThemePreset, popupOverrides } from './base.ts'
+import { createColorPreset } from './color-preset.ts'
+
+export const auroraLight = createColorPreset({
+  accent: '#7047a8',
+  accentHover: '#5f3996',
+  accentPressed: '#503180',
+  onAccent: '#ffffff',
+
+  background: '#f3f0f8',
+  surface: '#faf7fe',
+  raised: '#fdfbff',
+  sidebar: '#e5dfef',
+  text: '#342c43',
+  secondaryText: '#514561',
+  mutedText: '#6b5d79',
+  tint: [136, 113, 170],
+
+  success: '#216e78',
+  warning: '#925d19',
+  error: '#ad4069',
+  win: '#4299a7',
+  loss: '#be6491'
+})
 
 const accent = '#c1a8ff'
 

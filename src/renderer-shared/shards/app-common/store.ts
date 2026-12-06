@@ -1,9 +1,4 @@
-import {
-  AppThemeId,
-  AppThemeSetting,
-  isAppThemeSetting,
-  resolveThemeSetting
-} from '@shared/types/app-theme'
+import { type AppColorTheme, DEFAULT_THEME, resolveThemeSetting } from '@shared/types/app-theme'
 import { AkariSupportedPlatform, BaseConfig, NativeSupport } from '@shared/types/common'
 import { usePreferredColorScheme } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
@@ -14,7 +9,7 @@ export const useAppCommonStore = defineStore('shard:app-common-renderer', () => 
   const settings = shallowReactive({
     showFreeSoftwareDeclaration: false,
     locale: 'zh-CN',
-    theme: 'default' as AppThemeSetting,
+    theme: DEFAULT_THEME,
     streamerMode: false,
     streamerModeUseAkariStyledName: false,
     preferredLolSource: 'sgp' as 'sgp' | 'lcu'
@@ -69,30 +64,17 @@ export const useAppCommonStore = defineStore('shard:app-common-renderer', () => 
     shown: false
   })
 
+  const systemMode = ref<AppColorTheme>('light')
   const preferredColorScheme = usePreferredColorScheme()
-  const rawThemeSetting = computed(() => settings.theme as unknown as string)
-
-  const normalizedThemeSetting = computed<AppThemeSetting>(() => {
-    if (isAppThemeSetting(rawThemeSetting.value)) {
-      return rawThemeSetting.value
-    }
-
-    return 'dark'
-  })
-
   const resolvedTheme = computed(() => {
     return resolveThemeSetting(
-      normalizedThemeSetting.value,
+      settings.theme,
       preferredColorScheme.value === 'dark' ? 'dark' : 'light'
     )
   })
 
   const colorTheme = computed<'light' | 'dark'>(() => {
     return resolvedTheme.value.colorTheme
-  })
-
-  const themeId = computed<AppThemeId>(() => {
-    return resolvedTheme.value.themeId
   })
 
   return {
@@ -109,7 +91,8 @@ export const useAppCommonStore = defineStore('shard:app-common-renderer', () => 
     baseConfig,
     startupDeepLink,
     isRunInTempDir,
-    themeId,
+    systemMode,
+    resolvedTheme,
     colorTheme,
     nativeSupport,
     tempAkariSubscriptionInfo

@@ -72,22 +72,20 @@
     </HorizontalExpand>
 
     <!-- theme selector -->
-    <NDropdown
-      trigger="click"
-      placement="bottom-end"
-      size="small"
-      :width="180"
-      :z-index="TITLE_BAR_TOOLTIP_Z_INDEX"
-      :options="themeDropdownOptions"
-      :theme-overrides="{ fontSizeSmall: '12px', optionHeightSmall: '28px' }"
-      @select="handleThemeSelect"
-    >
-      <div class="common-button-outer">
-        <div class="common-button-inner">
-          <NIcon><ColorPaletteOutline /></NIcon>
-        </div>
-      </div>
-    </NDropdown>
+    <NPopover trigger="click" placement="bottom-end" :z-index="TITLE_BAR_TOOLTIP_Z_INDEX">
+      <template #trigger>
+        <button
+          type="button"
+          class="common-button-outer border-0 bg-transparent p-0"
+          :aria-label="t('settings.app.basic.theme.label')"
+        >
+          <span class="common-button-inner">
+            <NIcon><ColorPaletteOutline /></NIcon>
+          </span>
+        </button>
+      </template>
+      <ThemePicker />
+    </NPopover>
   </div>
 </template>
 
@@ -95,29 +93,19 @@
 import HorizontalExpand from '@renderer-shared/components/HorizontalExpand.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useAkariApiStore } from '@renderer-shared/shards/akari-api/store'
-import { AppCommonRenderer } from '@renderer-shared/shards/app-common'
-import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { WindowManagerRenderer } from '@renderer-shared/shards/window-manager'
 import {
   useMainWindowStore,
   useSecondaryWindowStore
 } from '@renderer-shared/shards/window-manager/store'
 import { LEAGUE_AKARI_GITHUB } from '@shared/constants/common'
-import {
-  AppThemeId,
-  AppThemeSetting,
-  BUILTIN_DARK_THEME_IDS,
-  BUILTIN_LIGHT_THEME_IDS,
-  getThemeColorTheme,
-  isAppThemeSetting
-} from '@shared/types/app-theme'
-import { Checkmark, Notification } from '@vicons/carbon'
+import ThemePicker from '@main-window/components/theme-picker/ThemePicker.vue'
+import { Notification } from '@vicons/carbon'
 import { Window24Filled } from '@vicons/fluent'
 import { ColorPaletteOutline, LogoGithub } from '@vicons/ionicons5'
 import { useTranslation } from 'i18next-vue'
-import { NBadge, NButton, NDropdown, NIcon, NPopover, NTag, NTooltip } from 'naive-ui'
-import { DropdownMixedOption } from 'naive-ui/es/dropdown/src/interface'
-import { computed, h, ref } from 'vue'
+import { NBadge, NButton, NIcon, NPopover, NTooltip } from 'naive-ui'
+import { computed, ref } from 'vue'
 
 import { SimpleNotificationsRenderer } from '@main-window/shards/simple-notifications'
 import { useSimpleNotificationsStore } from '@main-window/shards/simple-notifications/store'
@@ -128,10 +116,8 @@ const mws = useMainWindowStore()
 const secondaryWindowStore = useSecondaryWindowStore()
 const aks = useAkariApiStore()
 const sns = useSimpleNotificationsStore()
-const as = useAppCommonStore()
 const wm = useInstance(WindowManagerRenderer)
 const sn = useInstance(SimpleNotificationsRenderer)
-const app = useInstance(AppCommonRenderer)
 
 const TITLE_BAR_TOOLTIP_Z_INDEX = 75000
 
@@ -141,92 +127,6 @@ const handleShowSecondaryWindow = () => {
 
 const handleToGithub = () => {
   window.open(LEAGUE_AKARI_GITHUB, '_blank')
-}
-
-const themeToneLabel = (id: AppThemeId) => {
-  const colorTheme = getThemeColorTheme(id)
-  return t(`titlebar.actions.themeSelector.tone.${colorTheme}`)
-}
-
-const selectedThemeIcon = (key: AppThemeSetting) => {
-  if (activeThemePresetKey.value !== key) {
-    return undefined
-  }
-
-  return () =>
-    h(NIcon, null, {
-      default: () => h(Checkmark)
-    })
-}
-
-const activeThemePresetKey = computed(() => {
-  if (isAppThemeSetting(as.settings.theme)) {
-    return as.settings.theme
-  }
-
-  return 'dark'
-})
-
-const themeToneTag = (id: AppThemeId) => {
-  const colorTheme = getThemeColorTheme(id)
-
-  return () =>
-    h(
-      NTag,
-      {
-        bordered: false,
-        round: true,
-        size: 'tiny',
-        type: colorTheme === 'light' ? 'success' : 'info'
-      },
-      {
-        default: () => themeToneLabel(id)
-      }
-    )
-}
-
-const createThemeDropdownOption = (id: AppThemeId): DropdownMixedOption => {
-  return {
-    key: id,
-    label: t(`titlebar.actions.themeSelector.presets.${id}`, { defaultValue: id }),
-    icon: selectedThemeIcon(id),
-    extra: themeToneTag(id)
-  }
-}
-
-const themeDropdownOptions = computed<DropdownMixedOption[]>(() => {
-  return [
-    {
-      type: 'group',
-      key: 'system',
-      label: t('titlebar.actions.themeSelector.groups.system'),
-      children: [
-        {
-          key: 'default',
-          label: t('titlebar.actions.themeSelector.presets.followSystem'),
-          icon: selectedThemeIcon('default')
-        }
-      ]
-    },
-    {
-      type: 'group',
-      key: 'bright-core',
-      label: t('titlebar.actions.themeSelector.groups.brightBuiltin'),
-      children: BUILTIN_LIGHT_THEME_IDS.map(createThemeDropdownOption)
-    },
-    {
-      type: 'group',
-      key: 'dark-core',
-      label: t('titlebar.actions.themeSelector.groups.darkBuiltin'),
-      children: BUILTIN_DARK_THEME_IDS.map(createThemeDropdownOption)
-    }
-  ]
-})
-
-const handleThemeSelect = (key: string | number) => {
-  if (isAppThemeSetting(key)) {
-    app.setTheme(key)
-  }
 }
 
 const shouldShowNoticeBadge = computed(() => {

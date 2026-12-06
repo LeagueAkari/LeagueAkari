@@ -27,7 +27,12 @@ export const mainWindowTargets = [
         id: 'app.basic.preferred-lol-source',
         labelKey: 'settings.app.basic.preferredLolSource.label',
         descriptionKey: 'settings.app.basic.preferredLolSource.description'
-      },
+      }
+    ]
+  },
+  {
+    groupKeys: ['settings.app.title'],
+    targets: [
       {
         id: 'app.basic.theme',
         labelKey: 'settings.app.basic.theme.label',

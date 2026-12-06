@@ -3,6 +3,7 @@ import 'reflect-metadata'
 import type { FindOperator } from 'typeorm'
 import { describe, expect, it } from 'vitest'
 
+import { themeSetting } from '../../app-common/theme-setting'
 import { Setting } from '../../storage/entities/Settings'
 import type { MigrationContext } from './context'
 import { BACKGROUND_MATERIAL_SETTING_KEY, MIGRATION_FROM_151, migrateFrom151 } from './from-1-5-1'
@@ -47,6 +48,49 @@ const OPGG = 'window-manager-main/opgg-window'
 const SECONDARY = 'window-manager-main/secondary-window'
 
 describe('from 1.5.1 migration', () => {
+  it.each([
+    ['default', 'classic', 'system'],
+    ['dark', 'classic', 'dark'],
+    ['sakura', 'sakura', 'light'],
+    ['aurora', 'aurora', 'dark']
+  ])('preserves %s even after an earlier migration ran', async (previous, themeId, mode) => {
+    const key = 'app-common-main/theme'
+    const { context, settings } = setup({
+      [key]: previous,
+      [MIGRATION_FROM_151]: MIGRATION_FROM_151
+    })
+
+    await migrateFrom151(context)
+    expect(settings.get(key)?.value).toEqual({ themeId, mode })
+  })
+
+  it.each([
+    ['unrecognized', { themeId: 'classic', mode: 'dark' }],
+    [
+      { themeId: 'cyber', mode: 'system' },
+      { themeId: 'classic', mode: 'dark' }
+    ],
+    [
+      { themeId: 'mint', mode: 'system' },
+      { themeId: 'mint', mode: 'system' }
+    ]
+  ])('resolves %j without changing the saved value', async (saved, expected) => {
+    const key = 'app-common-main/theme'
+    const { context, settings } = setup({ [key]: saved })
+
+    await migrateFrom151(context)
+    const value = settings.get(key)?.value
+    expect(value).toEqual(saved)
+    expect(
+      await themeSetting.restore!({
+        namespace: 'app-common-main',
+        key: 'theme',
+        value,
+        defaultValue: themeSetting.default
+      })
+    ).toEqual(expected)
+  })
+
   it('combines the released windows directly and preserves their distinct display preferences', async () => {
     const bounds = { x: -1200, y: 80, width: 640, height: 800 }
     const { settings, context } = setup({

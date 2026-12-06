@@ -13,8 +13,9 @@ import {
   getNaiveUiTheme,
   getNaiveUiThemeOverrides
 } from '@renderer-shared/theme/naive-ui'
-import { APP_THEME_IDS, getThemeColorTheme } from '@shared/types/app-theme'
+import { APP_THEME_IDS, THEME_MODES, getFixedThemeMode } from '@shared/types/app-theme'
 import { type Preview, setup } from '@storybook/vue3-vite'
+import { usePreferredDark } from '@vueuse/core'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import duration from 'dayjs/plugin/duration'
@@ -44,6 +45,10 @@ const preview: Preview = {
         items: APP_THEME_IDS.map((value) => ({ value, title: value }))
       }
     },
+    mode: {
+      description: 'Appearance',
+      toolbar: { title: 'Appearance', icon: 'mirror', items: [...THEME_MODES] }
+    },
     locale: {
       description: 'Locale',
       toolbar: {
@@ -57,7 +62,8 @@ const preview: Preview = {
     }
   },
   initialGlobals: {
-    themeId: 'dark',
+    themeId: 'classic',
+    mode: 'dark',
     locale: 'zh-CN'
   },
   parameters: {
@@ -75,14 +81,13 @@ const preview: Preview = {
       },
       setup() {
         const appCommon = useAppCommonStore()
-        const themeId = computed(() => {
-          const value = context.globals.themeId
-          return APP_THEME_IDS.includes(value) ? value : 'dark'
-        })
-        const colorTheme = computed(() => getThemeColorTheme(themeId.value))
+        const systemDark = usePreferredDark()
+        const colorTheme = computed(() => appCommon.colorTheme)
         const locale = computed(() => (context.globals.locale === 'zh-CN' ? 'zh-CN' : 'en'))
         const naiveUiTheme = computed(() => getNaiveUiTheme(colorTheme.value))
-        const naiveUiThemeOverrides = computed(() => getNaiveUiThemeOverrides(themeId.value))
+        const naiveUiThemeOverrides = computed(() =>
+          getNaiveUiThemeOverrides(appCommon.resolvedTheme.palette)
+        )
         const naiveUiLocale = computed(() => getNaiveUiLocale(locale.value))
         const storyPanelMaxWidth = computed(() => {
           const value = context.parameters.akariStoryPanelMaxWidth
@@ -102,10 +107,14 @@ const preview: Preview = {
           colorMode: colorTheme
         })
 
-        useColorThemeAttr(themeId)
+        useColorThemeAttr(() => appCommon.resolvedTheme)
 
         watchEffect(() => {
-          appCommon.settings.theme = themeId.value
+          appCommon.systemMode = systemDark.value ? 'dark' : 'light'
+          appCommon.settings.theme = {
+            themeId: context.globals.themeId,
+            mode: getFixedThemeMode(context.globals.themeId) ?? context.globals.mode
+          }
           appCommon.settings.locale = locale.value
           void i18next.changeLanguage(locale.value)
         })

@@ -40,7 +40,7 @@ const as = useAppCommonStore()
 const akariResourceProvider = createAkariResourceProvider()
 
 const themeOverrides = computed(() => {
-  return getNaiveUiThemeOverrides(as.themeId, true)
+  return getNaiveUiThemeOverrides(as.resolvedTheme.palette, true)
 })
 
 const naiveUiLocale = computed(() => {
@@ -51,7 +51,7 @@ const naiveUiTheme = computed(() => {
   return getNaiveUiTheme(as.colorTheme)
 })
 
-useColorThemeAttr(() => as.themeId)
+useColorThemeAttr(() => as.resolvedTheme)
 </script>
 
 <style></style>

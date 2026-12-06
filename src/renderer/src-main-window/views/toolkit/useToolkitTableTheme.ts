@@ -9,5 +9,5 @@ export function useToolkitTableTheme(kind: 'claim' | 'friend') {
     tdColor: `var(--la-toolkit-${kind}-row)`
   }
 
-  return computed(() => (isCustomTheme(app.themeId) ? undefined : overrides))
+  return computed(() => (isCustomTheme(app.settings.theme.themeId) ? undefined : overrides))
 }

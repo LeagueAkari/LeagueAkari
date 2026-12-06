@@ -1,4 +1,27 @@
 import { type ThemePreset, popupOverrides } from './base.ts'
+import { createColorPreset } from './color-preset.ts'
+
+export const graphiteLight = createColorPreset({
+  accent: '#205e85',
+  accentHover: '#154d73',
+  accentPressed: '#124263',
+  onAccent: '#ffffff',
+
+  background: '#edf2f6',
+  surface: '#f6f9fb',
+  raised: '#fcfdfe',
+  sidebar: '#dae4ec',
+  text: '#233546',
+  secondaryText: '#40566a',
+  mutedText: '#546a7b',
+  tint: [82, 117, 145],
+
+  success: '#28765f',
+  warning: '#945a17',
+  error: '#ab4353',
+  win: '#4686ba',
+  loss: '#bc6176'
+})
 
 const accent = '#69caff'
 
