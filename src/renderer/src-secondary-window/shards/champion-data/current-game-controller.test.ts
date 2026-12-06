@@ -1,8 +1,8 @@
 import { useAutoChampConfigStore } from '@renderer-shared/shards/auto-champ-config/store'
+import { useChampionDataAutomationStore } from '@renderer-shared/shards/champion-data-automation/store'
 import { useExtraAssetsStore } from '@renderer-shared/shards/extra-assets/store'
 import type { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
-import { useSecondaryWindowStore } from '@renderer-shared/shards/window-manager/store'
 import { createOpggSourceState } from '@secondary-window/opgg/source-context'
 import { createQq101SourceState } from '@secondary-window/qq101/source-context'
 import type { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
@@ -51,7 +51,7 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
   const game = createCurrentGameState()
   const client = useLeagueClientStore()
   const presets = useAutoChampConfigStore()
-  const window = useSecondaryWindowStore()
+  const automation = useChampionDataAutomationStore()
   client.gameData.champions = Object.fromEntries(
     Array.from({ length: 22 }, (_, index) => [
       index + 1,
@@ -74,11 +74,10 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
       }
     }
   } as unknown as GameflowSession
-  window.show = true
+  automation.canAutoApplyRunes = true
   presets.isReady = true
   store.opgg.enabled = true
   store.qq101.enabled = true
-  store.settings.automation = { ...store.settings.automation, enabled: true }
 
   const perks = {
     getPerkInventory: vi.fn(async () => ({ data: { canAddCustomPage: true } })),
@@ -228,7 +227,7 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
     game,
     client,
     presets,
-    window,
+    automation,
     perks,
     champSelectApi,
     runes,
@@ -356,9 +355,9 @@ describe('current game pages and rune automation', () => {
     expect(f.qqLoader.loadPatches).toHaveBeenCalledOnce()
     expect(f.api.getRankedChampion).toHaveBeenCalledTimes(2) // One managed and one deliberately independent ordinary page.
     await f.opgg.refresh(id)
-    f.window.show = false
+    f.automation.canAutoApplyRunes = false
     await nextTick()
-    f.window.show = true
+    f.automation.canAutoApplyRunes = true
     await nextTick()
     expect(f.perks.putCurrentPage).toHaveBeenCalledOnce()
     f.client.gameflow.phase = 'InProgress'
@@ -485,7 +484,6 @@ describe('current game pages and rune automation', () => {
       gameData: { ...f.client.gameflow.session!.gameData, gameId: 999 }
     }
     f.client.gameData.champions = { ...f.client.gameData.champions }
-    f.window.status = 'minimized'
     await nextTick()
     expect(f.game.automation.status).toBe('applying')
     expect(f.opgg.currentGamePage).toBe(opggPage)
@@ -601,21 +599,20 @@ describe('current game pages and rune automation', () => {
     }
   )
 
-  it('keeps pages while hidden, pauses writes, and continues when minimized or shown', async () => {
+  it('keeps pages up to date while automatic writes are disabled and resumes when allowed', async () => {
     const f = setup()
-    f.window.show = false
+    f.automation.canAutoApplyRunes = false
     f.select(1)
     f.openWindow()
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
-    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
+    expect(f.game.automation).toEqual({ status: 'inactive', reason: 'disabled' })
     expect(f.perks.postPerkPage).not.toHaveBeenCalled()
-    f.window.show = true
-    f.window.status = 'minimized'
+    f.automation.canAutoApplyRunes = true
     await vi.waitFor(() => expect(f.perks.putCurrentPage).toHaveBeenCalledOnce())
-    f.window.show = false
+    f.automation.canAutoApplyRunes = false
     f.select(2)
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.query.championId).toBe(2))
-    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
+    expect(f.game.automation).toEqual({ status: 'inactive', reason: 'disabled' })
     expect(f.perks.putCurrentPage).toHaveBeenCalledOnce()
   })
 
@@ -780,18 +777,18 @@ describe('current game pages and rune automation', () => {
     await vi.waitFor(() => expect(f.perks.putCurrentPage).toHaveBeenCalledOnce())
   })
 
-  it('invalidates an in-flight automatic write on hide and lets manual application take priority', async () => {
+  it('invalidates an in-flight automatic write when permission is revoked and lets manual application take priority', async () => {
     const f = setup()
     const inventory = deferred<{ data: { canAddCustomPage: boolean } }>()
     f.perks.getPerkInventory.mockReturnValueOnce(inventory.promise)
     f.select(1)
     f.openWindow()
     await vi.waitFor(() => expect(f.perks.getPerkInventory).toHaveBeenCalledOnce())
-    f.window.show = false
+    f.automation.canAutoApplyRunes = false
     await nextTick()
     inventory.resolve({ data: { canAddCustomPage: true } })
     await vi.waitFor(() =>
-      expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'hidden' })
+      expect(f.game.automation).toEqual({ status: 'inactive', reason: 'disabled' })
     )
     expect(f.perks.postPerkPage).not.toHaveBeenCalled()
     await f.runes.setRunes(
@@ -802,13 +799,13 @@ describe('current game pages and rune automation', () => {
       },
       'Manual'
     )
-    f.window.show = true
+    f.automation.canAutoApplyRunes = true
     await nextTick()
     expect(f.game.automation).toMatchObject({ status: 'skipped', reason: 'manual' })
     expect(f.perks.putPage).toHaveBeenCalledOnce()
   })
 
-  it('starts a fresh write after hiding and showing the window during a pending read', async () => {
+  it('starts a fresh write if permission is revoked and restored during a pending read', async () => {
     const f = setup()
     const inventory = deferred<{ data: { canAddCustomPage: boolean } }>()
     f.perks.getPerkInventory.mockReturnValueOnce(inventory.promise)
@@ -817,9 +814,9 @@ describe('current game pages and rune automation', () => {
     f.openWindow()
     await vi.waitFor(() => expect(f.perks.getPerkInventory).toHaveBeenCalledOnce())
 
-    f.window.show = false
+    f.automation.canAutoApplyRunes = false
     await nextTick()
-    f.window.show = true
+    f.automation.canAutoApplyRunes = true
     await nextTick()
 
     inventory.resolve({ data: { canAddCustomPage: true } })

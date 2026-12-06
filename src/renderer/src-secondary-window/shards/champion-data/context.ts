@@ -4,9 +4,11 @@ import type { PiniaMobxUtilsRenderer } from '@renderer-shared/shards/pinia-mobx-
 import type { ChampionRunesConfig } from '@shared/shards/auto-champ-config'
 import type { ChampionDataSourceId } from '@shared/types/champion-data'
 
-export const CHAMPION_DATA_MAIN_NAMESPACE = 'champion-data-main'
-export const CHAMPION_DATA_OPGG_NAMESPACE = `${CHAMPION_DATA_MAIN_NAMESPACE}/opgg`
-export const CHAMPION_DATA_QQ101_NAMESPACE = `${CHAMPION_DATA_MAIN_NAMESPACE}/qq101`
+export {
+  CHAMPION_DATA_MAIN_NAMESPACE,
+  CHAMPION_DATA_OPGG_NAMESPACE,
+  CHAMPION_DATA_QQ101_NAMESPACE
+} from '@shared/shards/champion-data'
 export const CHAMPION_DATA_RENDERER_NAMESPACE = 'champion-data-renderer'
 
 export interface ChampionDataRendererContext {
@@ -26,8 +28,7 @@ export type RuneAutomationState =
   | { status: 'inactive'; reason: 'no-target' | 'disabled' | 'in-game' }
   | {
       status: 'waiting'
-      reason:
-        'champion' | 'lock' | 'presets' | 'recommendation' | 'refresh' | 'hidden' | 'disconnected'
+      reason: 'champion' | 'lock' | 'presets' | 'recommendation' | 'refresh' | 'disconnected'
     }
   | {
       status: 'skipped'

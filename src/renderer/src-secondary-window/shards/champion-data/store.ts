@@ -1,5 +1,8 @@
 import { createChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
-import { createChampionDataSourcePreferences } from '@shared/shards/champion-data/source-preferences'
+import {
+  createChampionDataSourcePreferences,
+  getChampionDataSourceStates
+} from '@shared/shards/champion-data/source-preferences'
 import {
   CHAMPION_DATA_SOURCE_ORDER,
   type FlashPosition,
@@ -40,18 +43,9 @@ export const useChampionDataStore = defineStore('shard:champion-data-renderer', 
   const opgg = shallowReactive({ enabled: true })
   const qq101 = shallowReactive({ enabled: true })
 
-  const sourceStates = computed(() => ({
-    opgg: {
-      visible: opgg.enabled,
-      enabled: settings.sourcePreferences.enabled.opgg,
-      canRequest: opgg.enabled && settings.sourcePreferences.enabled.opgg
-    },
-    qq101: {
-      visible: qq101.enabled,
-      enabled: settings.sourcePreferences.enabled.qq101,
-      canRequest: qq101.enabled && settings.sourcePreferences.enabled.qq101
-    }
-  }))
+  const sourceStates = computed(() =>
+    getChampionDataSourceStates(settings.sourcePreferences, { opgg, qq101 })
+  )
 
   const visibleSources = computed(() =>
     CHAMPION_DATA_SOURCE_ORDER.filter((source) => sourceStates.value[source].visible)

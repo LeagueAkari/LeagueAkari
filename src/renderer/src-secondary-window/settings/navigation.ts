@@ -1,4 +1,4 @@
-import { FLASH_POSITION_TARGET_ID } from '@renderer-shared/components/settings-navigation/targets/secondary-window'
+import { secondaryWindowTargets } from '@renderer-shared/components/settings-navigation/targets/secondary-window'
 import { createSettingsNavigationTargetStepKey } from '@renderer-shared/components/settings-navigation/useSettingsNavigationTarget'
 import { useInstance } from '@renderer-shared/shards'
 import {
@@ -23,7 +23,7 @@ export function useSecondarySettingsNavigation() {
   })
 
   navigation.onNavigationRequest(({ targetId }) => {
-    if (targetId === FLASH_POSITION_TARGET_ID) {
+    if (secondaryWindowTargets.some(({ targets }) => targets.some(({ id }) => id === targetId))) {
       void navigation.runtime.navigate([
         { key: SETTINGS_PAGE_STEP_KEY },
         { key: createSettingsNavigationTargetStepKey(targetId) }

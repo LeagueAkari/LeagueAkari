@@ -34,6 +34,7 @@
             :value="windowStore.settings.enabled"
           />
           <SettingsRow
+            :setting-id="AUTO_RUNES_TARGET_ID"
             :label="t('opgg.automation.enabled')"
             :label-description="t('opgg.automation.description')"
           >
@@ -86,7 +87,10 @@
 </template>
 
 <script setup lang="ts">
-import { FLASH_POSITION_TARGET_ID } from '@renderer-shared/components/settings-navigation/targets/secondary-window'
+import {
+  AUTO_RUNES_TARGET_ID,
+  FLASH_POSITION_TARGET_ID
+} from '@renderer-shared/components/settings-navigation/targets/secondary-window'
 import SettingsNavigationRow from '@secondary-window/components/SettingsNavigationRow.vue'
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'

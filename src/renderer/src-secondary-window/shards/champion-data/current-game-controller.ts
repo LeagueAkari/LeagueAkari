@@ -1,8 +1,8 @@
 import { useStableComputed } from '@renderer-shared/composables/useStableComputed'
 import { i18next } from '@renderer-shared/i18n'
 import { useAutoChampConfigStore } from '@renderer-shared/shards/auto-champ-config/store'
+import { useChampionDataAutomationStore } from '@renderer-shared/shards/champion-data-automation/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
-import { useSecondaryWindowStore } from '@renderer-shared/shards/window-manager/store'
 import { resolveChampionPresetKey } from '@shared/shards/auto-champ-config/preset'
 import { CHAMPION_DATA_SOURCE_ORDER, type ChampionDataSourceId } from '@shared/types/champion-data'
 import { formatError } from '@shared/utils/errors'
@@ -332,7 +332,6 @@ export class CurrentGameController {
 
     const store = useChampionDataStore()
     const client = useLeagueClientStore()
-    const window = useSecondaryWindowStore()
     if (!client.isConnected) {
       return { status: 'waiting', reason: 'disconnected' }
     }
@@ -354,10 +353,6 @@ export class CurrentGameController {
     }
 
     const presetStore = useAutoChampConfigStore()
-    if (store.settings.automation.enabled && !presetStore.isReady) {
-      return { status: 'waiting', reason: 'presets' }
-    }
-
     const presets = presetStore.settings
     const saved = presets.runesV2[target.championId]
     const presetKey = resolveChampionPresetKey(
@@ -368,6 +363,14 @@ export class CurrentGameController {
     )
     if (presets.enabled && presetKey && saved?.[presetKey]) {
       return { status: 'skipped', reason: 'preset' }
+    }
+
+    if (!useChampionDataAutomationStore().canAutoApplyRunes) {
+      return { status: 'inactive', reason: 'disabled' }
+    }
+
+    if (!presetStore.isReady) {
+      return { status: 'waiting', reason: 'presets' }
     }
 
     const source = store.effectiveDefaultSource
@@ -383,15 +386,6 @@ export class CurrentGameController {
       runes.status === 'missing-position'
     ) {
       return { status: 'skipped', reason: runes.status }
-    }
-
-    if (!store.settings.automation.enabled) {
-      return { status: 'inactive', reason: 'disabled' }
-    }
-
-    // Minimizing preserves show; an explicit hide clears it even while status is minimized.
-    if (!window.show) {
-      return { status: 'waiting', reason: 'hidden' }
     }
 
     if (!locked) {

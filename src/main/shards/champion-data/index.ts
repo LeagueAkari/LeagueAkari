@@ -14,7 +14,6 @@ import {
   OPGG_REGIONS,
   OPGG_TIER_FILTERS
 } from '@shared/types/opgg'
-import { makeAutoObservable } from 'mobx'
 import { z } from 'zod'
 
 import { AkariProtocolMain } from '../akari-protocol'
@@ -25,16 +24,18 @@ import { MobxUtilsMain } from '../mobx-utils'
 import { NetworkMain } from '../network'
 import { SettingFactoryMain } from '../setting-factory'
 import type { SetterSettingService } from '../setting-factory/setter-setting-service'
+import { WindowManagerMain } from '../window-manager'
 import {
   CHAMPION_DATA_MAIN_NAMESPACE,
   CHAMPION_DATA_OPGG_FEATURE_GATE,
   CHAMPION_DATA_OPGG_NAMESPACE,
   CHAMPION_DATA_QQ101_FEATURE_GATE,
+  CHAMPION_DATA_QQ101_NAMESPACE,
   type ChampionDataMainContext
 } from './context'
 import { ChampionDataIpcHandlers } from './ipc-handlers'
 import { ChampionDataProtocolController } from './protocol-controller'
-import { ChampionDataSettings } from './state'
+import { ChampionDataSettings, ChampionDataState } from './state'
 
 const opggPreferencesSchema: z.ZodType<OpggChampionDataPreferences> = z.object({
   mode: z.enum(OPGG_CHAMPION_DATA_MODES),
@@ -55,14 +56,13 @@ export class ChampionDataMain implements IAkariShardInitDispose {
   static id = CHAMPION_DATA_MAIN_NAMESPACE
 
   public readonly settings = new ChampionDataSettings()
-  public readonly opgg = makeAutoObservable({ enabled: true })
-  public readonly qq101 = makeAutoObservable({ enabled: true })
-  private readonly _protocolController: ChampionDataProtocolController
+  public readonly state: ChampionDataState
 
   private readonly _logger: AkariLogger
   private readonly _settingService: SetterSettingService<ChampionDataSettings>
   private readonly _context: ChampionDataMainContext
   private readonly _ipcHandlers: ChampionDataIpcHandlers
+  private readonly _protocolController: ChampionDataProtocolController
 
   constructor(
     private readonly _network: NetworkMain,
@@ -71,8 +71,11 @@ export class ChampionDataMain implements IAkariShardInitDispose {
     private readonly _ipc: AkariIpcMain,
     loggerFactory: LoggerFactoryMain,
     private readonly _mobxUtils: MobxUtilsMain,
-    settingFactory: SettingFactoryMain
+    settingFactory: SettingFactoryMain,
+    windowManager: WindowManagerMain
   ) {
+    this.state = new ChampionDataState(this.settings, windowManager.secondaryWindow)
+
     this._logger = loggerFactory.create(ChampionDataMain.id)
     this._settingService = settingFactory.register(
       ChampionDataMain.id,
@@ -118,6 +121,7 @@ export class ChampionDataMain implements IAkariShardInitDispose {
 
   async onInit() {
     await this._settingService.applyToState()
+    this._watchFeatureGates()
 
     this._mobxUtils.propSync(ChampionDataMain.id, 'settings', this.settings, [
       'automation',
@@ -126,10 +130,14 @@ export class ChampionDataMain implements IAkariShardInitDispose {
       'opggPreferences',
       'qq101Preferences'
     ])
-    this._mobxUtils.propSync(CHAMPION_DATA_OPGG_NAMESPACE, 'state', this.opgg, ['enabled'])
-    this._mobxUtils.propSync(ChampionDataMain.id + '/qq101', 'state', this.qq101, ['enabled'])
-
-    this._watchFeatureGates()
+    this._mobxUtils.propSync(CHAMPION_DATA_OPGG_NAMESPACE, 'state', this.state.opgg, 'enabled')
+    this._mobxUtils.propSync(CHAMPION_DATA_QQ101_NAMESPACE, 'state', this.state.qq101, 'enabled')
+    this._mobxUtils.propSync(
+      ChampionDataMain.id,
+      'automationStatus',
+      this.state,
+      'canAutoApplyRunes'
+    )
 
     this._ipcHandlers.register()
     this._protocolController.register()
@@ -143,7 +151,7 @@ export class ChampionDataMain implements IAkariShardInitDispose {
     this._mobxUtils.reaction(
       () => this._featureGating.getEvaluation(CHAMPION_DATA_OPGG_FEATURE_GATE, true),
       (evaluation) => {
-        this.opgg.enabled = isChampionDataSourceAllowed(evaluation)
+        this.state.opgg.enabled = isChampionDataSourceAllowed(evaluation)
       },
       { fireImmediately: true }
     )
@@ -151,7 +159,7 @@ export class ChampionDataMain implements IAkariShardInitDispose {
     this._mobxUtils.reaction(
       () => this._featureGating.getEvaluation(CHAMPION_DATA_QQ101_FEATURE_GATE, true),
       (evaluation) => {
-        this.qq101.enabled = isChampionDataSourceAllowed(evaluation)
+        this.state.qq101.enabled = isChampionDataSourceAllowed(evaluation)
       },
       { fireImmediately: true }
     )
