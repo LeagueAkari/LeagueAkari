@@ -2,6 +2,7 @@
   <NPopover placement="right-end" :duration="250">
     <template #trigger>
       <div
+        ref="item"
         class="update-status-item"
         :class="[
           `update-status-item--${status.phase}`,
@@ -32,7 +33,9 @@
             </NIcon>
           </span>
 
-          <span class="update-status-item__label">{{ label }}</span>
+          <MarqueeText class="update-status-item__label" :playing="!isCollapsed && hovered">
+            {{ label }}
+          </MarqueeText>
         </span>
       </div>
     </template>
@@ -101,12 +104,14 @@
 </template>
 
 <script setup lang="ts">
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import type { SelfUpdateReleaseInfo, UpdateProgressInfo } from '@shared/shards/self-update'
 import { formatSeconds } from '@shared/utils/format'
 import { ArrowDownload20Filled, ArrowSync20Filled, ArrowUp20Filled } from '@vicons/fluent'
+import { useElementHover } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon, NPopover, NProgress } from 'naive-ui'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 import type { UpdateStatusDisplay } from './status'
 
@@ -129,6 +134,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useTranslation()
+const hovered = useElementHover(useTemplateRef<HTMLElement>('item'))
 
 const progress = computed(() => Math.min(100, Math.max(0, props.status.progress)))
 
@@ -264,11 +270,9 @@ const progressRailColor = 'color-mix(in oklch, var(--la-update-status-progress) 
 }
 
 .update-status-item__label {
-  overflow: hidden;
+  flex: 1;
   color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
   font-size: 14px;
-  text-overflow: ellipsis;
-  text-wrap-mode: nowrap;
   opacity: 1;
   transition:
     color 0.2s,

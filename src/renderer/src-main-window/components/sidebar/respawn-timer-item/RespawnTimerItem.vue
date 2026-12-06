@@ -2,6 +2,7 @@
   <NPopover placement="right-end" :duration="250" :disabled="!isCollapsed">
     <template #trigger>
       <div
+        ref="item"
         class="respawn-timer-item"
         :class="{ 'respawn-timer-item--collapsed': isCollapsed }"
         :aria-label="detailLabel"
@@ -21,7 +22,9 @@
             </NProgress>
           </span>
 
-          <span class="respawn-timer-item__label">{{ detailLabel }}</span>
+          <MarqueeText class="respawn-timer-item__label" :playing="!isCollapsed && hovered">
+            {{ detailLabel }}
+          </MarqueeText>
         </span>
       </div>
     </template>
@@ -31,9 +34,11 @@
 </template>
 
 <script setup lang="ts">
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
+import { useElementHover } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { NPopover, NProgress } from 'naive-ui'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -47,6 +52,7 @@ const props = withDefaults(
 )
 
 const { t } = useTranslation()
+const hovered = useElementHover(useTemplateRef<HTMLElement>('item'))
 
 const normalizedTimeLeft = computed(() => Math.max(0, props.timeLeft))
 const normalizedTotalTime = computed(() => Math.max(0, props.totalTime))
@@ -126,11 +132,9 @@ const progressRailColor = 'color-mix(in oklch, var(--la-respawn-timer-progress) 
 }
 
 .respawn-timer-item__label {
-  overflow: hidden;
+  flex: 1;
   color: color-mix(in srgb, var(--la-color-foreground) 80%, transparent);
   font-size: 14px;
-  text-overflow: ellipsis;
-  text-wrap-mode: nowrap;
   opacity: 1;
   transition:
     color 0.2s,

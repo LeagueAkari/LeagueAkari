@@ -23,7 +23,7 @@
     <!-- connection hub -->
     <NPopover placement="right-end" ref="popover-connection" :duration="250">
       <template #trigger>
-        <div class="menu-item menu-item-no-click">
+        <div ref="connection-item" class="menu-item menu-item-no-click">
           <div
             class="menu-item__inner"
             @click="lcs.summoner.me ? handleSummonerClick(lcs.summoner.me) : undefined"
@@ -53,30 +53,28 @@
             >
               <NIcon class="menu-item__icon"><PlugDisconnected20FilledIcon /></NIcon>
             </NBadge>
-            <template v-if="lcs.isConnected">
-              <StreamerModeMaskedText>
-                <template #masked>
-                  <div class="menu-item__label">{{ t('summoner', { ns: 'common' }) }}</div>
-                </template>
-                <div class="menu-item__label" v-if="lcs.summoner.me">
+            <MarqueeText
+              class="menu-item__label"
+              :class="{
+                'menu-item__label--not-connected': !lcs.isConnected && !lcs.isInConnectionLoop
+              }"
+              :playing="!isCollapsed && connectionHovered"
+            >
+              <StreamerModeMaskedText v-if="lcs.isConnected">
+                <template #masked>{{ t('summoner', { ns: 'common' }) }}</template>
+                <template v-if="lcs.summoner.me">
                   <span class="menu-item__label-game-name">{{ lcs.summoner.me.gameName }}</span>
                   <span class="menu-item__label-tag-line">#{{ lcs.summoner.me.tagLine }}</span>
-                </div>
-                <div class="menu-item__label" v-else>
-                  {{ t('navigation.sidebar.status.unknown') }}
-                </div>
+                </template>
+                <template v-else>{{ t('navigation.sidebar.status.unknown') }}</template>
               </StreamerModeMaskedText>
-            </template>
-            <template v-else-if="lcs.isInConnectionLoop">
-              <div class="menu-item__label">
+              <template v-else-if="lcs.isInConnectionLoop">
                 {{ t('navigation.sidebar.status.inConnectionLoop') }}
-              </div>
-            </template>
-            <template v-else>
-              <div class="menu-item__label menu-item__label--not-connected">
+              </template>
+              <template v-else>
                 {{ t('navigation.sidebar.status.notConnected') }}
-              </div>
-            </template>
+              </template>
+            </MarqueeText>
           </div>
         </div>
       </template>
@@ -86,10 +84,12 @@
     <!-- settings -->
     <NTooltip placement="right" :disabled="!isCollapsed">
       <template #trigger>
-        <div class="menu-item" @click="() => openSettingsModal()">
+        <div ref="settings-item" class="menu-item" @click="() => openSettingsModal()">
           <div class="menu-item__inner">
             <NIcon class="menu-item__icon"><Settings28FilledIcon /></NIcon>
-            <div class="menu-item__label">{{ t('navigation.sidebar.status.settings') }}</div>
+            <MarqueeText class="menu-item__label" :playing="!isCollapsed && settingsHovered">
+              {{ t('navigation.sidebar.status.settings') }}
+            </MarqueeText>
           </div>
         </div>
       </template>
@@ -102,6 +102,7 @@
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import StreamerModeMaskedText from '@renderer-shared/components/StreamerModeMaskedText.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useLeagueClientUxStore } from '@renderer-shared/shards/league-client-ux/store'
@@ -117,7 +118,7 @@ import {
   PlugDisconnected20Filled as PlugDisconnected20FilledIcon,
   Settings28Filled as Settings28FilledIcon
 } from '@vicons/fluent'
-import { useElementSize } from '@vueuse/core'
+import { useElementHover, useElementSize } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { NBadge, NIcon, NPopover, NProgress, NTooltip, useNotification } from 'naive-ui'
 import { computed, useTemplateRef, watch } from 'vue'
@@ -134,6 +135,9 @@ const { isCollapsed = false } = defineProps<{
 }>()
 
 const { t } = useTranslation()
+
+const connectionHovered = useElementHover(useTemplateRef<HTMLElement>('connection-item'))
+const settingsHovered = useElementHover(useTemplateRef<HTMLElement>('settings-item'))
 
 const lcs = useLeagueClientStore()
 const lcuxs = useLeagueClientUxStore()
@@ -279,10 +283,8 @@ watch(
   }
 
   .menu-item__label {
+    flex: 1;
     font-size: 14px;
-    text-wrap-mode: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
     transition:
       color 0.2s,
       opacity 0.2s;

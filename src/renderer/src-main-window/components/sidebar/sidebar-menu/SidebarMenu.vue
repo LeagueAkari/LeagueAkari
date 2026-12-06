@@ -9,6 +9,8 @@
         <div
           class="menu-item"
           :data-key="item.key"
+          @mouseenter="hoveredKey = item.key"
+          @mouseleave="hoveredKey = undefined"
           @click="item.isDisabled ? undefined : handleMenuChange(item.key)"
           :class="{ active: currentActiveItem === item.key, disabled: item.isDisabled }"
         >
@@ -16,7 +18,12 @@
             <NBadge :show="!!item.inProgress" dot :offset="[-6, 8]">
               <component :is="item.icon" class="menu-item__icon" />
             </NBadge>
-            <div class="menu-item__label">{{ item.name }}</div>
+            <MarqueeText
+              class="menu-item__label"
+              :playing="!isCollapsed && hoveredKey === item.key"
+            >
+              {{ item.name }}
+            </MarqueeText>
           </div>
         </div>
       </template>
@@ -29,12 +36,14 @@
 </template>
 
 <script setup lang="ts">
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { motion } from 'motion-v'
 import { NBadge, NTooltip } from 'naive-ui'
 import {
   Component as ComponentC,
   computed,
   onMounted,
+  ref,
   useTemplateRef,
   watch,
   watchEffect
@@ -61,6 +70,7 @@ const {
 
 const showItems = computed(() => items.filter((item) => item.show !== false))
 const currentActiveItem = defineModel<string>('current')
+const hoveredKey = ref<string>()
 
 watchEffect(() => {
   currentActiveItem.value = defaultValue
@@ -166,10 +176,8 @@ watch([() => currentActiveItem.value, showItems], () => updateIndicatorTarget(),
   }
 
   .menu-item__label {
+    flex: 1;
     font-size: 14px;
-    text-wrap-mode: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
     transition:
       color 0.2s,
       opacity 0.2s;
