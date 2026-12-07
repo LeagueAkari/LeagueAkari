@@ -22,6 +22,14 @@
 
         <div class="bg-la-tint/10 h-6 w-px"></div>
 
+        <SavedFilterPresetsToolbar
+          v-if="activeMode === 'advanced'"
+          :filter-state="advancedFilterState"
+          :can-save="rootHasCombinator"
+          :disabled="!!collectState"
+          @apply="handleApplySavedPreset"
+        />
+
         <NButton
           :disabled="!rootHasCombinator || !!collectState"
           tertiary
@@ -151,6 +159,7 @@ import { computed, ref, watch } from 'vue'
 import { useMatchHistory } from '../../data/match-history'
 import { usePlayerTab } from '../../context'
 import AdvancedMatchHistoryFilter from './AdvancedMatchHistoryFilter.vue'
+import SavedFilterPresetsToolbar from './presets/SavedFilterPresetsToolbar.vue'
 import SimpleMatchHistoryFilter from './SimpleMatchHistoryFilter.vue'
 import {
   MatchHistoryFilterMode,
@@ -223,6 +232,10 @@ watch(
 )
 
 const showCollectModeSettingsModal = ref(false)
+
+const handleApplySavedPreset = (nextState: MatchHistoryFilterState) => {
+  advancedFilterState.value = nextState
+}
 
 const clearFilters = () => {
   if (activeMode.value === 'simple') {
