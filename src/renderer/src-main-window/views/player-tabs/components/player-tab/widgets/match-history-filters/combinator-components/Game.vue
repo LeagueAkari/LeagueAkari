@@ -23,7 +23,8 @@
         }}</span>
       </div>
 
-      <div class="mt-12 w-full">
+      <div class="mt-10 flex w-full flex-col gap-6">
+        <SavedFilterPresetList />
         <FilterPresetExamples />
       </div>
     </div>
@@ -41,6 +42,7 @@ import CombinatorComp from '../CombinatorComp.vue'
 import { GameCombinator } from '../combinator-nodes'
 import { getScope } from '../combinator-runtime'
 import FilterPresetExamples from '../presets/FilterPresetExamples.vue'
+import SavedFilterPresetList from '../presets/SavedFilterPresetList.vue'
 import { createCombinatorDropdownOptions, createCombinatorNode } from '../registry'
 
 const { t } = useTranslation()
