@@ -15,6 +15,7 @@ const colors = {
   '--la-color-control-hover': 'rgb(255 255 255 / 15%)',
   '--la-color-control-pressed': 'rgb(255 255 255 / 10%)',
   '--la-color-bg-primary': '#141416',
+  '--la-draft-grid-line-color': 'rgb(0 0 0 / 52%)',
   '--la-color-text-primary': 'rgba(255, 255, 255, 0.86)',
   '--la-color-link': 'rgb(144, 198, 166)',
   '--la-scrollbar-thumb': '#4c4c4c',

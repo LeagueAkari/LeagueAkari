@@ -1,12 +1,15 @@
 <template>
   <div
-    class="ongoing-game-panel h-(--la-ongoing-game-height) w-(--la-ongoing-game-width)"
-    :class="{ 'ongoing-game-panel--draft': isDraftMode }"
+    class="ongoing-game-panel relative isolate h-(--la-ongoing-game-height) w-(--la-ongoing-game-width)"
     :style="{
       '--la-ongoing-game-height': contentHeight + 'px',
       '--la-ongoing-game-width': contentWidth + 'px'
     }"
   >
+    <Transition name="draft-grid">
+      <div v-if="isDraftMode" class="draft-grid" aria-hidden="true"></div>
+    </Transition>
+
     <NScrollbar v-if="!isInIdleState" x-scrollable>
       <div
         class="m relative mx-auto box-border flex flex-col gap-4 p-4"
@@ -268,35 +271,26 @@ provideOngoingGamePanel({
 </script>
 
 <style scoped>
-.ongoing-game-panel {
-  position: relative;
-  isolation: isolate;
-  --la-draft-grid-bg-color: rgb(var(--la-card-tint-rgb) / 4%);
-  --la-draft-grid-line-color: color-mix(in oklch, var(--la-color-text-primary) 20%, transparent);
-
-  [data-theme='dark'] & {
-    --la-draft-grid-bg-color: rgb(var(--la-card-tint-rgb) / 5%);
-    --la-draft-grid-line-color: color-mix(in oklch, var(--la-color-text-primary) 60%, transparent);
-  }
-}
-
-.ongoing-game-panel::before {
-  content: '';
+.draft-grid {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0;
   background-color: var(--la-draft-grid-bg-color);
   background-image:
     linear-gradient(var(--la-draft-grid-line-color) 1px, transparent 1px),
     linear-gradient(90deg, var(--la-draft-grid-line-color) 1px, transparent 1px);
   background-position: center top;
   background-size: 28px 28px;
+}
+
+.draft-grid-enter-active,
+.draft-grid-leave-active {
   transition: opacity 0.2s ease;
 }
 
-.ongoing-game-panel--draft::before {
-  opacity: 1;
+.draft-grid-enter-from,
+.draft-grid-leave-to {
+  opacity: 0;
 }
 </style>

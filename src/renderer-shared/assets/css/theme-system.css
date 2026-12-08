@@ -3,6 +3,11 @@
     --la-color-foreground: rgb(from var(--la-color-text-primary) r g b / 1);
     --la-color-tint: rgb(var(--la-card-tint-rgb));
     --la-color-line: rgb(var(--la-card-border-rgb));
+    --la-draft-grid-bg-color: light-dark(
+      rgb(from var(--la-color-tint) r g b / 4%),
+      rgb(from var(--la-color-tint) r g b / 5%)
+    );
+    --la-draft-grid-line-color: rgb(from var(--la-color-line) r g b / 17%);
     --la-color-surface: rgb(from var(--la-card-surface-95) r g b / 1);
     --la-color-control-hover: rgb(var(--la-card-tint-rgb) / 12%);
     --la-color-control-pressed: rgb(var(--la-card-tint-rgb) / 18%);
