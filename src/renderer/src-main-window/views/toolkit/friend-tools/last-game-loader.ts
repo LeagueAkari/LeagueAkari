@@ -195,6 +195,13 @@ export function createFriendLastGameLoader(options: FriendLastGameLoaderOptions)
         }
 
         const puuid = uniqueTargets[index]
+
+        if (callbacks.isAlreadyLoaded?.(puuid)) {
+          completed += 1
+          callbacks.onProgress?.(completed, total)
+          continue
+        }
+
         callbacks.onItemStart?.(puuid)
 
         try {

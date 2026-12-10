@@ -112,6 +112,33 @@ describe('last-game-loader', () => {
     expect(fetchLastGameDate.mock.calls.map((c) => c[0])).toEqual(['p1', 'p3'])
   })
 
+  it('skips targets that become loaded mid-batch without re-fetching or sleeping', async () => {
+    const loaded = new Set<string>()
+    const fetchLastGameDate = vi.fn(async (puuid: string) => {
+      loaded.add(puuid)
+      if (puuid === 'p1') {
+        loaded.add('p2')
+      }
+
+      return 100
+    })
+    const sleep = vi.fn(async (_ms: number, _signal: AbortSignal) => {})
+
+    const loader = createFriendLastGameLoader({
+      fetchLastGameDate,
+      delayMs: 250,
+      sleep
+    })
+
+    const outcome = await loader.loadBatch(['p1', 'p2', 'p3'], {
+      isAlreadyLoaded: (puuid) => loaded.has(puuid)
+    })
+
+    expect(outcome).toEqual({ status: 'completed', completed: 3, total: 3 })
+    expect(fetchLastGameDate.mock.calls.map((c) => c[0])).toEqual(['p1', 'p3'])
+    expect(sleep).toHaveBeenCalledTimes(1)
+  })
+
   it('handles single-friend loading and surfaces rate-limit status', async () => {
     const fetchLastGameDate = vi
       .fn()
