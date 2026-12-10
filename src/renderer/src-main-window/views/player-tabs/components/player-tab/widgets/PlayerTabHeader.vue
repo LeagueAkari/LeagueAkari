@@ -10,7 +10,7 @@
         />
         <div
           v-if="summoner"
-          class="absolute -right-1 -bottom-1 rounded px-1 py-0.5 text-[10px] dark:bg-black/40 dark:text-white"
+          class="absolute -right-1 -bottom-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] leading-none font-medium text-white [font-variant-numeric:tabular-nums] ring-1 ring-white/20 backdrop-blur-xs"
         >
           {{ summoner.level }}
         </div>
