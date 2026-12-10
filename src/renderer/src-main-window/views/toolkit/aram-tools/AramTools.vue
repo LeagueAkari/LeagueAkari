@@ -267,9 +267,16 @@
               :class="isPurchasing ? 'text-orange-500' : 'text-black/70 dark:text-white/80'"
             >
               {{
-                isPurchasing
-                  ? t('toolkit.aramTools.pluginStatus.purchasing')
-                  : t('toolkit.aramTools.pluginStatus.ready')
+                !isPurchasing
+                  ? t('toolkit.aramTools.pluginStatus.ready')
+                  : batchProgress
+                    ? t('toolkit.aramTools.pluginStatus.batching', {
+                        index: batchProgress.index,
+                        total: batchProgress.total,
+                        from: batchProgress.from,
+                        to: batchProgress.to
+                      })
+                    : t('toolkit.aramTools.pluginStatus.purchasing')
               }}
             </div>
           </div>
@@ -315,37 +322,42 @@
             <div v-else class="flex flex-col">
               <div
                 v-for="(log, index) in purchaseLogs"
-                :key="`${log.id}-${index}`"
+                :key="`${log.kind}-${log.id}-${index}`"
                 class="flex items-center gap-2.5 border-b border-black/5 py-1.5 last:border-b-0 dark:border-white/10"
               >
-                <ChampionIcon class="cart-item__icon" :champion-id="log.id" />
-                <div class="min-w-0 flex-1 truncate text-sm text-black/80 dark:text-white/90">
-                  {{ log.name }}
-                </div>
-                <span class="shrink-0 text-xs text-orange-500">
-                  {{
-                    log.price != null
-                      ? `${log.price} ${t('toolkit.aramTools.panel.essenceUnit')}`
-                      : t('toolkit.aramTools.panel.priceUnknown')
-                  }}
+                <span v-if="log.kind === 'info'" class="text-xs text-black/50 dark:text-white/50">
+                  {{ t(log.key, log.params) }}
                 </span>
-                <span
-                  class="flex shrink-0 items-center gap-1 text-xs"
-                  :class="log.ok ? 'text-black/70 dark:text-white/80' : 'text-red-500'"
-                >
-                  <span class="max-w-[260px] truncate" :title="log.ok ? undefined : log.detail">
+                <template v-else>
+                  <ChampionIcon class="cart-item__icon" :champion-id="log.id" />
+                  <div class="min-w-0 flex-1 truncate text-sm text-black/80 dark:text-white/90">
+                    {{ log.name }}
+                  </div>
+                  <span class="shrink-0 text-xs text-orange-500">
                     {{
-                      log.ok
-                        ? t('toolkit.aramTools.purchaseLog.success')
-                        : t('toolkit.aramTools.purchaseLog.failure', {
-                            reason: t(`toolkit.aramTools.purchaseLog.reason.${log.reason}`)
-                          })
-                    }}{{ !log.ok && log.detail ? `（${log.detail}）` : '' }}
+                      log.price != null
+                        ? `${log.price} ${t('toolkit.aramTools.panel.essenceUnit')}`
+                        : t('toolkit.aramTools.panel.priceUnknown')
+                    }}
                   </span>
-                  <span class="shrink-0">
-                    {{ t('toolkit.aramTools.purchaseLog.remaining', { n: log.remaining }) }}
+                  <span
+                    class="flex shrink-0 items-center gap-1 text-xs"
+                    :class="log.ok ? 'text-black/70 dark:text-white/80' : 'text-red-500'"
+                  >
+                    <span class="max-w-[260px] truncate" :title="log.ok ? undefined : log.detail">
+                      {{
+                        log.ok
+                          ? t('toolkit.aramTools.purchaseLog.success')
+                          : t('toolkit.aramTools.purchaseLog.failure', {
+                              reason: t(`toolkit.aramTools.purchaseLog.reason.${log.reason}`)
+                            })
+                      }}{{ !log.ok && log.detail ? `（${log.detail}）` : '' }}
+                    </span>
+                    <span class="shrink-0">
+                      {{ t('toolkit.aramTools.purchaseLog.remaining', { n: log.remaining }) }}
+                    </span>
                   </span>
-                </span>
+                </template>
               </div>
             </div>
           </NScrollbar>
@@ -564,25 +576,39 @@ interface PurchaseTarget {
 }
 
 const isPurchasing = ref(false)
-const purchaseLogs = ref<
-  {
-    id: number
-    name: string
-    price: number | null
-    ok: boolean
-    /** 失败原因对应的 i18n 键名后缀，成功时为空串 */
-    reason: string
-    /** 原始错误信息，仅用于悬浮提示排查 */
-    detail: string
-    remaining: number
-  }[]
->([])
+/** 购买日志：单个英雄的结果，或批量 / 停止提示 */
+type PurchaseLog =
+  | {
+      kind: 'champion'
+      id: number
+      name: string
+      price: number | null
+      ok: boolean
+      /** 失败原因对应的 i18n 键名后缀，成功时为空串 */
+      reason: string
+      /** 原始错误信息，仅用于悬浮提示排查 */
+      detail: string
+      remaining: number
+    }
+  | {
+      kind: 'info'
+      id: number
+      /** i18n 键名，渲染时翻译 */
+      key: string
+      params: Record<string, number>
+    }
+
+const purchaseLogs = ref<PurchaseLog[]>([])
 const purchaseTotal = ref(0)
 const purchaseProcessed = ref(0)
+/** 批量提交阶段的当前批次信息，用于展示「第几批、等待第几个英雄」 */
+const batchProgress = ref<{ index: number; total: number; from: number; to: number } | null>(null)
 /** 本轮购买失败的英雄，供「重试失败项」使用（跨轮次累积，成功后自动移除） */
 const failedTargets = ref<PurchaseTarget[]>([])
-/** 用户请求中止批量购买，当前英雄处理完后跳出循环 */
+/** 用户请求中止批量购买：立即中断进行中的请求并跳出循环 */
 const purchaseCancelled = ref(false)
+/** 进行中购买请求的取消句柄 */
+const purchaseAbortController = ref<AbortController | null>(null)
 const logScrollbarRef = ref<ScrollbarInst | null>(null)
 
 const ROLES = ['FIGHTER', 'TANK', 'MAGE', 'ASSASSIN', 'MARKSMAN', 'SUPPORT']
@@ -962,8 +988,8 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 
 /** 购买之间留一点间隔，避免连续请求触发商城限流 */
 const PURCHASE_INTERVAL_MS = 600
-/** 单次批量提交的最大件数：一次提交过多会把国服客户端拖到超时 */
-const PURCHASE_BATCH_SIZE = 10
+/** 单次批量提交的最大件数：先试 5 件看小批量会不会回包（5 件也超时则回到 10） */
+const PURCHASE_BATCH_SIZE = 5
 /** 临时错误重试次数与退避间隔 */
 const PURCHASE_RETRY_DELAYS_MS = [1000, 2000]
 
@@ -994,37 +1020,73 @@ interface PurchaseOutcome {
   ok: boolean
   reason: string
   detail: string
+  /** 请求被「停止」中断，调用方不应记录为失败 */
+  cancelled?: boolean
 }
+
+/** 请求被「停止」取消时的错误，与真实失败区分开 */
+const isAbortError = (error: any): boolean =>
+  error?.code === 'ERR_CANCELED' ||
+  error?.name === 'CanceledError' ||
+  error?.name === 'AbortError' ||
+  /canceled|cancelled|aborted/i.test(String(error?.message ?? ''))
 
 /** 结果不确定的失败：LCU 可能已经完成扣款与发放，需要以库存为准 */
 const isAmbiguousPurchaseReason = (reason: string): boolean =>
   reason === 'serverError' || reason === 'timeout' || reason === 'network'
 
-/** 库存核对失败时不打断购买流程，保留接口结果 */
-const safeRefresh = async () => {
-  if (!lcs.isConnected) {
-    return
-  }
+/** 单品核对的并发上限：并行查询但不要一次打太多，避免拖垮客户端 */
+const RECONCILE_CONCURRENCY = 5
+/** 停止核对后延迟复查的间隔：等在途批次在服务端落地 */
+const LATE_ARRIVAL_RECHECK_MS = 5000
 
-  try {
-    await refresh()
-  } catch {
-    // 忽略：核对失败时以购买接口的结果为准
-  }
+/**
+ * 用单品实时接口核对目标：确认到账的记为成功。
+ *
+ * 各英雄的查询相互独立，按并发上限 5 并行发出，避免客户端繁忙时逐个串行等 20 秒。
+ * 批量提交超时或被停止后都走这里，不再依赖 owned-champions-minimal（客户端繁忙时会连续超时）。
+ * 停止后的强制核对不传 signal，避免被已中止的控制器直接跳过。
+ */
+const reconcileOwned = async (
+  targets: PurchaseTarget[],
+  outcomes: Map<number, PurchaseOutcome>,
+  signal?: AbortSignal
+) => {
+  const pending = targets.filter((target) => !outcomes.get(target.id)?.ok)
+
+  // 简单工作池：并发上限 5，游标在同步代码里递增，不会出现重复取任务
+  let cursor = 0
+  const workers = Array.from(
+    { length: Math.min(RECONCILE_CONCURRENCY, pending.length) },
+    async () => {
+      while (cursor < pending.length) {
+        const target = pending[cursor++]
+
+        if (await checkOwned(target.id, signal)) {
+          outcomes.set(target.id, { ok: true, reason: '', detail: '' })
+        }
+      }
+    }
+  )
+
+  await Promise.all(workers)
 }
 
-/** 一次性批量提交全部目标；失败时由调用方按库存决定是否退回逐个购买 */
-const purchaseBatch = async (entries: PurchaseEntry[]) => {
+/** 一次性批量提交一批目标；失败时由调用方按库存决定是否退回逐个购买 */
+const purchaseBatch = async (entries: PurchaseEntry[], signal?: AbortSignal) => {
   try {
-    await lc.api.store.purchaseItems({
-      items: entries.map(({ target, price }) => ({
-        itemKey: { inventoryType: 'CHAMPION', itemId: target.id },
-        purchaseCurrencyInfo: { currencyType: BLUE_ESSENCE_CURRENCY, price },
-        quantity: 1
-      }))
-    })
+    await lc.api.store.purchaseItems(
+      {
+        items: entries.map(({ target, price }) => ({
+          itemKey: { inventoryType: 'CHAMPION', itemId: target.id },
+          purchaseCurrencyInfo: { currencyType: BLUE_ESSENCE_CURRENCY, price },
+          quantity: 1
+        }))
+      },
+      { signal }
+    )
   } catch {
-    // 忽略：批量失败可能只是返回体异常，实际结果以库存核对为准
+    // 忽略：批量失败或被停止都不影响后续按库存核对
   }
 }
 
@@ -1039,16 +1101,21 @@ const purchaseBatch = async (entries: PurchaseEntry[]) => {
 const purchaseOne = async (
   target: PurchaseTarget,
   price: number,
-  balance: number
+  balance: number,
+  signal?: AbortSignal
 ): Promise<PurchaseOutcome> => {
   let lastReason = ''
   let lastDetail = ''
 
   for (let attempt = 0; attempt <= PURCHASE_RETRY_DELAYS_MS.length; attempt++) {
     try {
-      await lc.api.store.purchaseChampion(target.id, price)
+      await lc.api.store.purchaseChampion(target.id, price, BLUE_ESSENCE_CURRENCY, { signal })
       return { ok: true, reason: '', detail: '' }
     } catch (error: any) {
+      if (isAbortError(error)) {
+        return { ok: false, reason: '', detail: '', cancelled: true }
+      }
+
       lastReason = purchaseReasonOf(error)
       lastDetail = purchaseErrorDetail(error)
 
@@ -1061,7 +1128,7 @@ const purchaseOne = async (
         lastReason = 'insufficient'
       }
 
-      if (isAmbiguousPurchaseReason(lastReason) && (await checkOwned(target.id))) {
+      if (isAmbiguousPurchaseReason(lastReason) && (await checkOwned(target.id, signal))) {
         return { ok: true, reason: '', detail: '' }
       }
 
@@ -1088,6 +1155,9 @@ const purchaseOne = async (
  *
  * `reset` 为 true 表示新一轮购买（清空日志）；为 false 用于重试，保留已有日志并追加本轮结果。
  */
+/** 提示类日志的递减 id，用于列表 key 与英雄日志区分 */
+let infoLogSeq = 0
+
 const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
   if (!targets.length) {
     return
@@ -1095,11 +1165,20 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
 
   isPurchasing.value = true
   purchaseCancelled.value = false
+  const controller = new AbortController()
+  purchaseAbortController.value = controller
+  const { signal } = controller
+
   if (reset) {
     purchaseLogs.value = []
   }
   purchaseProcessed.value = 0
   purchaseTotal.value = targets.length
+  batchProgress.value = null
+
+  const pushInfo = (key: string, params: Record<string, number> = {}) => {
+    purchaseLogs.value.push({ kind: 'info', id: --infoLogSeq, key, params })
+  }
 
   const outcomes = new Map<number, PurchaseOutcome>()
   const prices = new Map<number, number>()
@@ -1121,19 +1200,40 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
 
   // 按批切分后依次提交；单次提交过多会让国服客户端长时间无响应
   if (entries.length && !purchaseCancelled.value) {
+    const batchTotal = Math.ceil(entries.length / PURCHASE_BATCH_SIZE)
+
     for (let start = 0; start < entries.length; start += PURCHASE_BATCH_SIZE) {
       if (purchaseCancelled.value) {
         break
       }
 
-      await purchaseBatch(entries.slice(start, start + PURCHASE_BATCH_SIZE))
+      const chunk = entries.slice(start, start + PURCHASE_BATCH_SIZE)
+      const index = start / PURCHASE_BATCH_SIZE + 1
+      batchProgress.value = {
+        index,
+        total: batchTotal,
+        from: start + 1,
+        to: start + chunk.length
+      }
+
+      await purchaseBatch(chunk, signal)
+
+      if (purchaseCancelled.value) {
+        break
+      }
+
+      purchaseProcessed.value += chunk.length
+      pushInfo('toolkit.aramTools.purchaseLog.batchSubmitted', { n: index, count: chunk.length })
     }
 
-    await safeRefresh()
-    for (const { target } of entries) {
-      if (ownedIds.value.has(target.id)) {
-        outcomes.set(target.id, { ok: true, reason: '', detail: '' })
-      }
+    batchProgress.value = null
+    // 批量提交后逐个用单品实时接口核对：确认到账的记成功，未到账的交给下面的补买循环
+    if (!purchaseCancelled.value) {
+      await reconcileOwned(
+        entries.map((entry) => entry.target),
+        outcomes,
+        signal
+      )
     }
   }
 
@@ -1149,39 +1249,49 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
       const outcome = await purchaseOne(
         entry.target,
         entry.price,
-        blueEssence.value - spent
+        blueEssence.value - spent,
+        signal
       )
       outcomes.set(entry.target.id, outcome)
+
+      if (outcome.cancelled) {
+        break
+      }
+
       if (outcome.ok) {
         spent += entry.price
       }
-      if (!purchaseCancelled.value) {
-        await sleep(PURCHASE_INTERVAL_MS)
-      }
-    }
 
-    purchaseProcessed.value += 1
-  }
-
-  // 买完再核对一次库存，纠正「已扣款但接口报错」的误判
-  await safeRefresh()
-  for (const target of targets) {
-    if (ownedIds.value.has(target.id)) {
-      outcomes.set(target.id, { ok: true, reason: '', detail: '' })
+      await sleep(PURCHASE_INTERVAL_MS)
     }
   }
 
+  // 停止后强制核对：已发出的批次可能仍在服务端到账，用单品实时接口确认并补进日志
   const cancelled = purchaseCancelled.value
+  if (cancelled) {
+    await reconcileOwned(targets, outcomes)
+
+    // 停止核对完成时仍未到账的，等 5 秒再复查一轮：在途批次可能在服务端迟到落地，查到的补记进日志
+    const unresolved = targets.filter((target) => !outcomes.get(target.id)?.ok)
+    if (unresolved.length) {
+      await sleep(LATE_ARRIVAL_RECHECK_MS)
+      await reconcileOwned(unresolved, outcomes)
+    }
+  }
+
   let success = 0
   let failed = 0
 
   targets.forEach((target, index) => {
     const outcome = outcomes.get(target.id)
-    if (!outcome) {
+    if (!outcome || outcome.cancelled) {
       return
     }
 
     if (outcome.ok) {
+      if (!ownedIds.value.has(target.id)) {
+        ownedIds.value = new Set([...ownedIds.value, target.id])
+      }
       success += 1
       failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
     } else {
@@ -1190,6 +1300,7 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
     }
 
     purchaseLogs.value.push({
+      kind: 'champion',
       id: target.id,
       name: target.name,
       price: prices.get(target.id) ?? null,
@@ -1200,11 +1311,22 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
     })
   })
 
+  if (cancelled) {
+    pushInfo('toolkit.aramTools.purchaseLog.stopped')
+  }
+
+  purchaseAbortController.value = null
+  batchProgress.value = null
   isPurchasing.value = false
   purchaseCancelled.value = false
 
   if (cancelled) {
-    message.warning(() => t('toolkit.aramTools.cart.cancelled', { success }))
+    // 批次中止时无法确认在途请求的结果，成功数未知，不展示可能误导的「成功 0 个」
+    message.warning(() =>
+      success > 0
+        ? t('toolkit.aramTools.cart.cancelled', { success })
+        : t('toolkit.aramTools.purchaseLog.stopped')
+    )
   } else if (failed > 0) {
     message.warning(() => t('toolkit.aramTools.cart.finishedWithFailures', { success, failed }))
   } else {
@@ -1236,9 +1358,12 @@ const retryFailed = async () => {
 
 /** 请求中止批量购买，当前英雄处理完后停止 */
 const cancelPurchase = () => {
-  if (isPurchasing.value) {
-    purchaseCancelled.value = true
+  if (!isPurchasing.value) {
+    return
   }
+
+  purchaseCancelled.value = true
+  purchaseAbortController.value?.abort()
 }
 
 const shouldReload = computed(() => isActivated.value && lcs.isConnected)

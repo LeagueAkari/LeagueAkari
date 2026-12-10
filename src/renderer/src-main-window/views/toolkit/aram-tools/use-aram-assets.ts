@@ -102,10 +102,10 @@ export function useAramAssets() {
   const isRefreshing = ref(false)
   const isPriceLoading = ref(false)
 
-  const fetchWallet = async () => {
+  const fetchWallet = async (signal?: AbortSignal) => {
     // 优先使用整体钱包（一次拿到全部货币）
     try {
-      const { data } = await lc.api.championInventory.getWallet()
+      const { data } = await lc.api.championInventory.getWallet({ signal })
       const be = toNumber(data, BLUE_ESSENCE_KEYS)
       const rpValue = toNumber(data, RP_KEYS)
       if (be !== null || rpValue !== null) {
@@ -118,21 +118,23 @@ export function useAramAssets() {
     }
 
     try {
-      const { data } = await lc.api.championInventory.getWalletByCurrency('lol_blue_essence')
+      const { data } = await lc.api.championInventory.getWalletByCurrency('lol_blue_essence', {
+        signal
+      })
       blueEssence.value = toNumber(data, BLUE_ESSENCE_KEYS) ?? 0
     } catch {
       blueEssence.value = 0
     }
 
     try {
-      const { data } = await lc.api.championInventory.getWalletByCurrency('RP')
+      const { data } = await lc.api.championInventory.getWalletByCurrency('RP', { signal })
       rp.value = toNumber(data, RP_KEYS) ?? 0
     } catch {
       rp.value = 0
     }
   }
 
-  const refresh = async () => {
+  const refresh = async (signal?: AbortSignal) => {
     if (isRefreshing.value) {
       return
     }
@@ -141,7 +143,7 @@ export function useAramAssets() {
 
     try {
       if (!champions.value.length) {
-        const { data: summary } = await lc.api.gameData.getChampionSummary()
+        const { data: summary } = await lc.api.gameData.getChampionSummary({ signal })
         // 过滤掉无效与特殊模式英雄（如无尽狂潮、训练假人），只保留常规英雄
         champions.value = (summary ?? []).filter(
           (champion) => champion.id > 0 && champion.id < 1000
@@ -149,7 +151,7 @@ export function useAramAssets() {
       }
 
       // 统一使用 owned-champions-minimal，避免 /lol-champions/v1/inventories/:summonerId/champions-minimal 的 404
-      const { data } = await lc.api.championInventory.getOwnedChampionsMinimal()
+      const { data } = await lc.api.championInventory.getOwnedChampionsMinimal({ signal })
       const inventory = data ?? []
 
       ownedIds.value = new Set(inventory.filter(isPermanentlyOwned).map((champion) => champion.id))
@@ -157,7 +159,7 @@ export function useAramAssets() {
         inventory.filter((champion) => champion.freeToPlay === true).map((champion) => champion.id)
       )
 
-      await fetchWallet()
+      await fetchWallet(signal)
     } finally {
       isRefreshing.value = false
     }
@@ -221,36 +223,22 @@ export function useAramAssets() {
   /**
    * 确认单个英雄是否已永久拥有，并同步已拥有缓存。
    *
-   * 购买请求超时或返回 5xx 时，LCU 可能已经完成扣款与发放，此时需要以库存为准，
-   * 避免把实际成功的购买记为失败并再次重试。
-   *
-   * 库存接口在购买后会有延迟，因此库存未命中时再查一次单品状态（该接口实时）。
+   * 只用 purchasable-item 单品实时接口：owned-champions-minimal 在客户端繁忙时会连续超时
+   * （GET 重试 2 次，单次逻辑调用最坏 ~52.5s），只留给面板初始加载 / 手动刷新使用。
    */
-  const checkOwned = async (championId: number): Promise<boolean> => {
+  const checkOwned = async (championId: number, signal?: AbortSignal): Promise<boolean> => {
     if (!lcs.isConnected) {
       return ownedIds.value.has(championId)
     }
 
     try {
-      const { data } = await lc.api.championInventory.getOwnedChampionsMinimal()
-      const owned = new Set((data ?? []).filter(isPermanentlyOwned).map((champion) => champion.id))
-      ownedIds.value = owned
-
-      if (owned.has(championId)) {
-        return true
-      }
-    } catch {
-      // 忽略：库存接口可能超时，继续用单品接口确认
-    }
-
-    try {
-      const { data } = await lc.api.store.getPurchasableItem('CHAMPION', championId)
+      const { data } = await lc.api.store.getPurchasableItem('CHAMPION', championId, { signal })
       if (data?.item?.owned === true) {
         ownedIds.value = new Set([...ownedIds.value, championId])
         return true
       }
     } catch {
-      // 忽略：两次确认都失败时退回本地缓存
+      // 忽略：查询失败时退回本地缓存
     }
 
     return ownedIds.value.has(championId)

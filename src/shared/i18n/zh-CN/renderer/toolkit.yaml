@@ -193,6 +193,7 @@ toolkit:
       title: 插件状态
       ready: 就绪 / 等待购买
       purchasing: 正在批量购置...
+      batching: '第 {{index}}/{{total}} 批 · 等待第 {{from}}-{{to}} 个英雄'
       stop: 停止
     progress:
       label: '购买总进度 ({{n}}%)'
@@ -202,6 +203,8 @@ toolkit:
       success: 购买成功
       failure: '购买失败：{{reason}}'
       remaining: '剩余 {{n}} 个英雄'
+      batchSubmitted: '第 {{n}} 批 {{count}} 个已提交'
+      stopped: 已停止购买
       retry: '重试失败项 ({{n}})'
       reason:
         insufficient: 蓝色精粹不足

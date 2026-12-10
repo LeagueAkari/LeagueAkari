@@ -193,6 +193,7 @@ toolkit:
       title: Plugin Status
       ready: Ready / Waiting for purchase
       purchasing: Batch purchasing...
+      batching: 'Batch {{index}}/{{total}} · waiting for champions {{from}}-{{to}}'
       stop: Stop
     progress:
       label: 'Purchase progress ({{n}}%)'
@@ -202,6 +203,8 @@ toolkit:
       success: Purchased
       failure: 'Failed: {{reason}}'
       remaining: '{{n}} champions left'
+      batchSubmitted: 'Batch {{n}}: {{count}} submitted'
+      stopped: Purchase stopped
       retry: 'Retry failed ({{n}})'
       reason:
         insufficient: Not enough Blue Essence
