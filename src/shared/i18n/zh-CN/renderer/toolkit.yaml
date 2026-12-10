@@ -553,6 +553,11 @@ toolkit:
     deleteButton: 删除
     cancelButton: 取消
     refreshButton: 刷新
+    loadLastGame: 查询
+    loadAllLastGames: 查询最近对局
+    stopLoadLastGames: 停止查询 ({{completed}}/{{total}})
+    rateLimited: 请求过于频繁已触发限流，已暂停查询，请稍后再试
+    refreshFailed: 拉取失败 {{reason}}
     deleteSuccess: 删除了 {{count}} 个好友
     deletePopconfirm: 这将执行删除操作，且不可恢复
     refreshSuccess: 已刷新
