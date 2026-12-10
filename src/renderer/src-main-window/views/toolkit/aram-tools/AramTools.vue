@@ -988,7 +988,7 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 
 /** 购买之间留一点间隔，避免连续请求触发商城限流 */
 const PURCHASE_INTERVAL_MS = 600
-/** 单次批量提交的最大件数：先试 5 件看小批量会不会回包（5 件也超时则回到 10） */
+/** 单次批量提交的最大件数：实测 5 件一批最优（慢响应是服务端随机的，3 件批次更多总耗时反而长） */
 const PURCHASE_BATCH_SIZE = 5
 /** 临时错误重试次数与退避间隔 */
 const PURCHASE_RETRY_DELAYS_MS = [1000, 2000]
