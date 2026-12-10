@@ -38,6 +38,8 @@ export class LeagueClientConnectionController {
 
   // 处理仅关闭 UX 而 LeagueClient 未关闭的情况
   private _shouldHaveOneAttempt = false
+  private _isResumingLastConnectedClient = false
+  private _isConnectingLoopRunning = false
   private _manuallyDisconnected = false
   constructor(private readonly _context: LeagueClientMainContext) {}
 
@@ -80,7 +82,7 @@ export class LeagueClientConnectionController {
     const lastConnectedClient =
       await this._context.settingService._getFromStorage('lastConnectedClient')
 
-    if (lastConnectedClient !== null) {
+    if (lastConnectedClient) {
       const p1 = await getPidsByName(LeagueClientUxMain.UX_PROCESS_NAME)
       const p2 = await getPidsByName(LEAGUE_CLIENT_PROCESS_NAME)
 
@@ -89,6 +91,7 @@ export class LeagueClientConnectionController {
         this._context.logger.info('Trying to resume connection', rest)
 
         this._shouldHaveOneAttempt = true
+        this._isResumingLastConnectedClient = true
         this._context.state.setConnectingClient(lastConnectedClient)
       } else {
         await this._context.settingService._removeFromStorage('lastConnectedClient').catch(() => {})
@@ -117,20 +120,25 @@ export class LeagueClientConnectionController {
   }
 
   async connect(auth: UxCommandLine & { force?: boolean }) {
-    if (this._context.state.connectionState === 'connected') {
+    if (
+      this._context.state.connectionState === 'connected' ||
+      this._context.state.connectionState === 'connecting'
+    ) {
       this._disconnect()
     }
 
-    if (auth.force) {
-      this._shouldHaveOneAttempt = true
-    }
-
     await this._context.leagueClientUx.update()
+
+    this._shouldHaveOneAttempt = Boolean(auth.force)
+    this._isResumingLastConnectedClient = false
     this._context.state.setConnectingClient(auth)
   }
 
   disconnect() {
     this._manuallyDisconnected = true
+    this._shouldHaveOneAttempt = false
+    this._isResumingLastConnectedClient = false
+    this._context.state.setConnectingClient(null)
     this._disconnect()
   }
 
@@ -212,10 +220,16 @@ export class LeagueClientConnectionController {
         if (s) {
           if (c.length === 1) {
             if (!this._manuallyDisconnected) {
+              this._shouldHaveOneAttempt = false
+              this._isResumingLastConnectedClient = false
               this._context.state.setConnectingClient(c[0])
             }
-          } else {
-            this._context.state.setConnectingClient(null)
+          } else if (!this._shouldHaveOneAttempt) {
+            const currentTarget = this._context.state.connectingClient
+
+            if (!currentTarget || !c.some((client) => client.pid === currentTarget.pid)) {
+              this._context.state.setConnectingClient(null)
+            }
           }
         }
       },
@@ -257,46 +271,95 @@ export class LeagueClientConnectionController {
   }
 
   private async _doConnectingLoop() {
-    while (true) {
-      // 连接途中，目标丢失，停止连接
-      if (!this._context.state.connectingClient) {
-        break
-      }
+    if (this._isConnectingLoopRunning) {
+      return
+    }
 
-      // 目标连接对象已不在当前启动列表中，停止连接
-      if (
-        !this._shouldHaveOneAttempt &&
-        !this._context.leagueClientUx.state.launchedClients.find(
-          (c) => c.pid === this._context.state.connectingClient?.pid
-        )
-      ) {
-        this._context.state.setConnectingClient(null)
-        break
-      }
+    this._isConnectingLoopRunning = true
 
-      try {
-        await this._connectToLcu(this._context.state.connectingClient)
-        this._context.state.setConnectingClient(null) // finished connecting!
-        break
-      } catch (error) {
-        if ((error as any).code !== 'ECONNREFUSED') {
-          this._context.ipc.sendEvent(
-            this._context.namespace,
-            'error-connecting',
-            (error as any)?.message
-          )
-          this._context.logger.warn(`Error connecting to LC`, error)
+    try {
+      while (true) {
+        const target = this._context.state.connectingClient
+
+        // 连接途中，目标丢失，停止连接
+        if (!target) {
           break
         }
-      }
 
-      if (this._shouldHaveOneAttempt) {
-        this._shouldHaveOneAttempt = false
-        this._context.state.setConnectingClient(null)
-        break
-      }
+        const isOneAttempt = this._shouldHaveOneAttempt
+        const isResumeAttempt = this._isResumingLastConnectedClient
 
-      await sleep(LEAGUE_CLIENT_CONNECT_RETRY_INTERVAL)
+        // 目标连接对象已不在当前启动列表中，停止连接
+        if (
+          !isOneAttempt &&
+          !this._context.leagueClientUx.state.launchedClients.find((c) => c.pid === target.pid)
+        ) {
+          this._context.state.setConnectingClient(null)
+          break
+        }
+
+        try {
+          await this._connectToLcu(target)
+
+          if (this._context.state.connectingClient === target) {
+            this._shouldHaveOneAttempt = false
+            this._isResumingLastConnectedClient = false
+            this._context.state.setConnectingClient(null) // finished connecting!
+            break
+          }
+
+          if (this._context.state.connectionState === 'connected') {
+            this._disconnect()
+          }
+
+          continue
+        } catch (error) {
+          if ((error as any)?.code !== 'ECONNREFUSED') {
+            this._context.ipc.sendEvent(
+              this._context.namespace,
+              'error-connecting',
+              (error as any)?.message
+            )
+            this._context.logger.warn(`Error connecting to LC`, error)
+
+            if (isResumeAttempt) {
+              await this._context.settingService
+                ._removeFromStorage('lastConnectedClient')
+                .catch(() => {})
+            }
+
+            if (this._context.state.connectingClient === target) {
+              this._shouldHaveOneAttempt = false
+              this._isResumingLastConnectedClient = false
+              this._context.state.setConnectingClient(null)
+              break
+            }
+
+            continue
+          }
+        }
+
+        if (isOneAttempt) {
+          if (isResumeAttempt) {
+            await this._context.settingService
+              ._removeFromStorage('lastConnectedClient')
+              .catch(() => {})
+          }
+
+          if (this._context.state.connectingClient === target) {
+            this._shouldHaveOneAttempt = false
+            this._isResumingLastConnectedClient = false
+            this._context.state.setConnectingClient(null)
+            break
+          }
+
+          continue
+        }
+
+        await sleep(LEAGUE_CLIENT_CONNECT_RETRY_INTERVAL)
+      }
+    } finally {
+      this._isConnectingLoopRunning = false
     }
   }
 
