@@ -391,12 +391,12 @@ const fetchLastGameDate = async (puuid: string, signal: AbortSignal): Promise<nu
       signal
     })
 
-    return data.games.length ? data.games[0].json.gameCreation : null
+    return data.games?.[0]?.json?.gameCreation ?? null
   }
 
   const { data } = await lc.api.matchHistory.getMatchHistory(puuid, 0, 0, { signal })
 
-  return data.games.games.length ? data.games.games[0].gameCreation : null
+  return data.games?.games?.[0]?.gameCreation ?? null
 }
 
 const setLastGameDateResult = (puuid: string, lastGameDate: number | null) => {
@@ -554,7 +554,7 @@ const deleteSelectedFriends = async () => {
     message.success(() => t('toolkit.friends.deleteSuccess', { count: filtered.length }))
   } catch (error: any) {
     log.warn(componentName, 'Failed to delete friends', error)
-    message.warning(() => t('toolkit.friends.refreshFailed', { reason: error.message }))
+    message.warning(() => t('toolkit.friends.deleteFailed', { reason: error.message }))
   } finally {
     isLoading.value = false
     isDeleting.value = false
