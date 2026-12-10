@@ -3,7 +3,6 @@ import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import {
   ChampionMinimal,
-  PurchasableItem,
   Wallet
 } from '@shared/types/league-client/champion-inventory'
 import { ChampionSimple } from '@shared/types/league-client/game-data'
@@ -70,27 +69,6 @@ function blueEssencePriceOf(item: StoreCatalogItem): number | null {
   )
 
   return typeof price?.cost === 'number' ? price.cost : null
-}
-
-/** 蓝色精粹在可购买项价格中的货币标识（不同版本可能是 `IP` 或 `BE`） */
-const BLUE_ESSENCE_CURRENCIES = ['IP', 'BE']
-
-/** 从单个可购买项中提取蓝色精粹价格 */
-function blueEssencePriceOfPurchasable(item: PurchasableItem | undefined): number | null {
-  for (const option of item?.purchaseOptions ?? []) {
-    for (const detail of option?.priceDetails ?? []) {
-      const price = detail?.price
-      if (
-        price &&
-        typeof price.price === 'number' &&
-        BLUE_ESSENCE_CURRENCIES.includes(String(price.currencyType).toUpperCase())
-      ) {
-        return price.price
-      }
-    }
-  }
-
-  return null
 }
 
 /**
@@ -241,35 +219,41 @@ export function useAramAssets() {
   const getPrice = (championId: number) => priceMap.value.get(championId)
 
   /**
-   * 取单个英雄的蓝色精粹价格。
+   * 确认单个英雄是否已永久拥有，并同步已拥有缓存。
    *
-   * 商城目录里缺失该英雄价格时（目录未返回、条目过期等），按需查询可购买项补齐，
-   * 避免批量购买时因「价格未知」被静默跳过。
+   * 购买请求超时或返回 5xx 时，LCU 可能已经完成扣款与发放，此时需要以库存为准，
+   * 避免把实际成功的购买记为失败并再次重试。
+   *
+   * 库存接口在购买后会有延迟，因此库存未命中时再查一次单品状态（该接口实时）。
    */
-  const ensurePrice = async (championId: number): Promise<number | null> => {
-    const cached = priceMap.value.get(championId)
-    if (typeof cached === 'number') {
-      return cached
+  const checkOwned = async (championId: number): Promise<boolean> => {
+    if (!lcs.isConnected) {
+      return ownedIds.value.has(championId)
     }
 
-    if (!lcs.isConnected) {
-      return null
+    try {
+      const { data } = await lc.api.championInventory.getOwnedChampionsMinimal()
+      const owned = new Set((data ?? []).filter(isPermanentlyOwned).map((champion) => champion.id))
+      ownedIds.value = owned
+
+      if (owned.has(championId)) {
+        return true
+      }
+    } catch {
+      // 忽略：库存接口可能超时，继续用单品接口确认
     }
 
     try {
       const { data } = await lc.api.store.getPurchasableItem('CHAMPION', championId)
-      const price = blueEssencePriceOfPurchasable(data)
-      if (price !== null) {
-        const next = new Map(priceMap.value)
-        next.set(championId, price)
-        priceMap.value = next
-        return price
+      if (data?.item?.owned === true) {
+        ownedIds.value = new Set([...ownedIds.value, championId])
+        return true
       }
     } catch {
-      // 忽略，交由调用方提示价格获取失败
+      // 忽略：两次确认都失败时退回本地缓存
     }
 
-    return null
+    return ownedIds.value.has(championId)
   }
 
   return {
@@ -283,7 +267,7 @@ export function useAramAssets() {
     isPriceLoading,
     refresh,
     ensurePrices,
-    ensurePrice,
+    checkOwned,
     getPrice
   }
 }

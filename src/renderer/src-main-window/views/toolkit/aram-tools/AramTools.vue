@@ -490,6 +490,7 @@ import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { writeClipboardText } from '@renderer-shared/utils/clipboard'
+import { BLUE_ESSENCE_CURRENCY } from '@shared/http-api-axios-helper/league-client/store'
 import { Copy24Regular, Delete24Regular } from '@vicons/fluent'
 import { DoneSharp } from '@vicons/material'
 import { useTimeoutFn } from '@vueuse/core'
@@ -531,7 +532,7 @@ const {
   isRefreshing,
   refresh,
   ensurePrices,
-  ensurePrice,
+  checkOwned,
   getPrice
 } = useAramAssets()
 
@@ -961,6 +962,8 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 
 /** 购买之间留一点间隔，避免连续请求触发商城限流 */
 const PURCHASE_INTERVAL_MS = 600
+/** 单次批量提交的最大件数：一次提交过多会把国服客户端拖到超时 */
+const PURCHASE_BATCH_SIZE = 10
 /** 临时错误重试次数与退避间隔 */
 const PURCHASE_RETRY_DELAYS_MS = [1000, 2000]
 
@@ -981,8 +984,107 @@ const addFailedTarget = (target: PurchaseTarget) => {
   }
 }
 
+interface PurchaseEntry {
+  target: PurchaseTarget
+  price: number
+}
+
+/** 单个英雄的购买结果 */
+interface PurchaseOutcome {
+  ok: boolean
+  reason: string
+  detail: string
+}
+
+/** 结果不确定的失败：LCU 可能已经完成扣款与发放，需要以库存为准 */
+const isAmbiguousPurchaseReason = (reason: string): boolean =>
+  reason === 'serverError' || reason === 'timeout' || reason === 'network'
+
+/** 库存核对失败时不打断购买流程，保留接口结果 */
+const safeRefresh = async () => {
+  if (!lcs.isConnected) {
+    return
+  }
+
+  try {
+    await refresh()
+  } catch {
+    // 忽略：核对失败时以购买接口的结果为准
+  }
+}
+
+/** 一次性批量提交全部目标；失败时由调用方按库存决定是否退回逐个购买 */
+const purchaseBatch = async (entries: PurchaseEntry[]) => {
+  try {
+    await lc.api.store.purchaseItems({
+      items: entries.map(({ target, price }) => ({
+        itemKey: { inventoryType: 'CHAMPION', itemId: target.id },
+        purchaseCurrencyInfo: { currencyType: BLUE_ESSENCE_CURRENCY, price },
+        quantity: 1
+      }))
+    })
+  } catch {
+    // 忽略：批量失败可能只是返回体异常，实际结果以库存核对为准
+  }
+}
+
 /**
- * 顺序购买给定英雄。
+ * 单个英雄的购买。
+ *
+ * 失败后先确认是否已经到账：超时与 5xx 下 LCU 可能已经完成购买，
+ * 此时直接记为成功，既不重试也不进入失败列表。
+ *
+ * `balance` 为本次请求前可用的蓝色精粹，用于把「余额不足导致的 500」还原成正确原因。
+ */
+const purchaseOne = async (
+  target: PurchaseTarget,
+  price: number,
+  balance: number
+): Promise<PurchaseOutcome> => {
+  let lastReason = ''
+  let lastDetail = ''
+
+  for (let attempt = 0; attempt <= PURCHASE_RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      await lc.api.store.purchaseChampion(target.id, price)
+      return { ok: true, reason: '', detail: '' }
+    } catch (error: any) {
+      lastReason = purchaseReasonOf(error)
+      lastDetail = purchaseErrorDetail(error)
+
+      // LCU 余额不足时返回 500 而非 402，需结合余额判定，避免误报为商城服务异常
+      if (
+        lastReason === 'serverError' &&
+        error?.response?.status === 500 &&
+        price > balance
+      ) {
+        lastReason = 'insufficient'
+      }
+
+      if (isAmbiguousPurchaseReason(lastReason) && (await checkOwned(target.id))) {
+        return { ok: true, reason: '', detail: '' }
+      }
+
+      if (
+        !isTransientPurchaseReason(lastReason) ||
+        attempt === PURCHASE_RETRY_DELAYS_MS.length ||
+        purchaseCancelled.value
+      ) {
+        break
+      }
+
+      await sleep(PURCHASE_RETRY_DELAYS_MS[attempt])
+    }
+  }
+
+  return { ok: false, reason: lastReason || 'unknown', detail: lastDetail }
+}
+
+/**
+ * 批量购买给定英雄。
+ *
+ * 先一次性拉齐全部目标价格并整体提交；批量失败或未全部到账时退回逐个购买，
+ * 最后用已拥有列表统一核对每个英雄的真实结果。
  *
  * `reset` 为 true 表示新一轮购买（清空日志）；为 false 用于重试，保留已有日志并追加本轮结果。
  */
@@ -999,96 +1101,105 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
   purchaseProcessed.value = 0
   purchaseTotal.value = targets.length
 
-  let success = 0
-  let failed = 0
+  const outcomes = new Map<number, PurchaseOutcome>()
+  const prices = new Map<number, number>()
 
+  // 一次性拉齐全部目标价格，避免逐个请求商城接口
+  await ensurePrices(targets.map((target) => target.id))
+
+  const entries: PurchaseEntry[] = []
   for (const target of targets) {
+    const price = getPrice(target.id)
+    if (typeof price === 'number' && price > 0) {
+      prices.set(target.id, price)
+      entries.push({ target, price })
+    } else {
+      purchaseProcessed.value += 1
+      outcomes.set(target.id, { ok: false, reason: 'priceUnavailable', detail: '' })
+    }
+  }
+
+  // 按批切分后依次提交；单次提交过多会让国服客户端长时间无响应
+  if (entries.length && !purchaseCancelled.value) {
+    for (let start = 0; start < entries.length; start += PURCHASE_BATCH_SIZE) {
+      if (purchaseCancelled.value) {
+        break
+      }
+
+      await purchaseBatch(entries.slice(start, start + PURCHASE_BATCH_SIZE))
+    }
+
+    await safeRefresh()
+    for (const { target } of entries) {
+      if (ownedIds.value.has(target.id)) {
+        outcomes.set(target.id, { ok: true, reason: '', detail: '' })
+      }
+    }
+  }
+
+  // 批量未到账的，退回逐个购买
+  // 逐个购买期间不复用 blueEssence 快照，改用本地累计余额，保证 500 的原因判定准确
+  let spent = 0
+  for (const entry of entries) {
     if (purchaseCancelled.value) {
       break
     }
 
-    let price = getPrice(target.id)
-    if (typeof price !== 'number') {
-      // 目录价格缺失时按需补拉单个商品，避免因「价格未知」被静默跳过
-      price = await ensurePrice(target.id)
-    }
-
-    purchaseProcessed.value += 1
-    const remainingCount = targets.length - purchaseProcessed.value
-
-    if (typeof price !== 'number') {
-      failed += 1
-      addFailedTarget(target)
-      purchaseLogs.value.push({
-        id: target.id,
-        name: target.name,
-        price: null,
-        ok: false,
-        reason: 'priceUnavailable',
-        detail: '',
-        remaining: remainingCount
-      })
-      continue
-    }
-
-    // 临时错误（限流 / 超时 / 网络 / 服务端异常）按退避间隔重试，余额不足、已拥有等确定性错误不重试
-    let purchaseOk = false
-    let lastReason = ''
-    let lastDetail = ''
-    for (let attempt = 0; attempt <= PURCHASE_RETRY_DELAYS_MS.length; attempt++) {
-      try {
-        await lc.api.store.purchaseChampion(target.id, price)
-        purchaseOk = true
-        break
-      } catch (error: any) {
-        lastReason = purchaseReasonOf(error)
-        lastDetail = purchaseErrorDetail(error)
-        if (
-          !isTransientPurchaseReason(lastReason) ||
-          attempt === PURCHASE_RETRY_DELAYS_MS.length
-        ) {
-          break
-        }
-        await sleep(PURCHASE_RETRY_DELAYS_MS[attempt])
-        if (purchaseCancelled.value) {
-          break
-        }
+    if (!outcomes.has(entry.target.id)) {
+      const outcome = await purchaseOne(
+        entry.target,
+        entry.price,
+        blueEssence.value - spent
+      )
+      outcomes.set(entry.target.id, outcome)
+      if (outcome.ok) {
+        spent += entry.price
+      }
+      if (!purchaseCancelled.value) {
+        await sleep(PURCHASE_INTERVAL_MS)
       }
     }
 
-    if (purchaseOk) {
-      success += 1
-      failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
-      purchaseLogs.value.push({
-        id: target.id,
-        name: target.name,
-        price,
-        ok: true,
-        reason: '',
-        detail: '',
-        remaining: remainingCount
-      })
-    } else {
-      failed += 1
-      addFailedTarget(target)
-      purchaseLogs.value.push({
-        id: target.id,
-        name: target.name,
-        price,
-        ok: false,
-        reason: lastReason || 'unknown',
-        detail: lastDetail,
-        remaining: remainingCount
-      })
-    }
+    purchaseProcessed.value += 1
+  }
 
-    // 不是最后一个英雄时留一点间隔，避免连续请求触发商城限流
-    if (!purchaseCancelled.value && purchaseProcessed.value < targets.length) {
-      await sleep(PURCHASE_INTERVAL_MS)
+  // 买完再核对一次库存，纠正「已扣款但接口报错」的误判
+  await safeRefresh()
+  for (const target of targets) {
+    if (ownedIds.value.has(target.id)) {
+      outcomes.set(target.id, { ok: true, reason: '', detail: '' })
     }
   }
 
   const cancelled = purchaseCancelled.value
+  let success = 0
+  let failed = 0
+
+  targets.forEach((target, index) => {
+    const outcome = outcomes.get(target.id)
+    if (!outcome) {
+      return
+    }
+
+    if (outcome.ok) {
+      success += 1
+      failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
+    } else {
+      failed += 1
+      addFailedTarget(target)
+    }
+
+    purchaseLogs.value.push({
+      id: target.id,
+      name: target.name,
+      price: prices.get(target.id) ?? null,
+      ok: outcome.ok,
+      reason: outcome.reason,
+      detail: outcome.detail,
+      remaining: targets.length - index - 1
+    })
+  })
+
   isPurchasing.value = false
   purchaseCancelled.value = false
 
@@ -1099,8 +1210,6 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
   } else {
     message.success(() => t('toolkit.aramTools.cart.finished', { success, failed }))
   }
-
-  await refresh()
 }
 
 const purchaseAll = async () => {
