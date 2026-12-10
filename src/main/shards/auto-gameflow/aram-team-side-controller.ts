@@ -28,7 +28,7 @@ export class AutoGameflowAramTeamSideController {
       const localPlayerCellId = leagueClient.data.champSelect.session?.localPlayerCellId
       const myTeam = leagueClient.data.champSelect.session?.myTeam
 
-      if (!myTeam || !localPlayerCellId) {
+      if (!myTeam || localPlayerCellId === undefined) {
         return null
       }
 
