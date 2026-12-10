@@ -1,7 +1,11 @@
 import { useInstance } from '@renderer-shared/shards'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
-import { ChampionMinimal, Wallet } from '@shared/types/league-client/champion-inventory'
+import {
+  ChampionMinimal,
+  PurchasableItem,
+  Wallet
+} from '@shared/types/league-client/champion-inventory'
 import { ChampionSimple } from '@shared/types/league-client/game-data'
 import { StoreCatalogItem } from '@shared/types/league-client/store'
 import { ref, shallowRef } from 'vue'
@@ -66,6 +70,27 @@ function blueEssencePriceOf(item: StoreCatalogItem): number | null {
   )
 
   return typeof price?.cost === 'number' ? price.cost : null
+}
+
+/** 蓝色精粹在可购买项价格中的货币标识（不同版本可能是 `IP` 或 `BE`） */
+const BLUE_ESSENCE_CURRENCIES = ['IP', 'BE']
+
+/** 从单个可购买项中提取蓝色精粹价格 */
+function blueEssencePriceOfPurchasable(item: PurchasableItem | undefined): number | null {
+  for (const option of item?.purchaseOptions ?? []) {
+    for (const detail of option?.priceDetails ?? []) {
+      const price = detail?.price
+      if (
+        price &&
+        typeof price.price === 'number' &&
+        BLUE_ESSENCE_CURRENCIES.includes(String(price.currencyType).toUpperCase())
+      ) {
+        return price.price
+      }
+    }
+  }
+
+  return null
 }
 
 /**
@@ -149,9 +174,7 @@ export function useAramAssets() {
       const { data } = await lc.api.championInventory.getOwnedChampionsMinimal()
       const inventory = data ?? []
 
-      ownedIds.value = new Set(
-        inventory.filter(isPermanentlyOwned).map((champion) => champion.id)
-      )
+      ownedIds.value = new Set(inventory.filter(isPermanentlyOwned).map((champion) => champion.id))
       freeIds.value = new Set(
         inventory.filter((champion) => champion.freeToPlay === true).map((champion) => champion.id)
       )
@@ -217,6 +240,38 @@ export function useAramAssets() {
 
   const getPrice = (championId: number) => priceMap.value.get(championId)
 
+  /**
+   * 取单个英雄的蓝色精粹价格。
+   *
+   * 商城目录里缺失该英雄价格时（目录未返回、条目过期等），按需查询可购买项补齐，
+   * 避免批量购买时因「价格未知」被静默跳过。
+   */
+  const ensurePrice = async (championId: number): Promise<number | null> => {
+    const cached = priceMap.value.get(championId)
+    if (typeof cached === 'number') {
+      return cached
+    }
+
+    if (!lcs.isConnected) {
+      return null
+    }
+
+    try {
+      const { data } = await lc.api.store.getPurchasableItem('CHAMPION', championId)
+      const price = blueEssencePriceOfPurchasable(data)
+      if (price !== null) {
+        const next = new Map(priceMap.value)
+        next.set(championId, price)
+        priceMap.value = next
+        return price
+      }
+    } catch {
+      // 忽略，交由调用方提示价格获取失败
+    }
+
+    return null
+  }
+
   return {
     champions,
     ownedIds,
@@ -228,6 +283,7 @@ export function useAramAssets() {
     isPriceLoading,
     refresh,
     ensurePrices,
+    ensurePrice,
     getPrice
   }
 }

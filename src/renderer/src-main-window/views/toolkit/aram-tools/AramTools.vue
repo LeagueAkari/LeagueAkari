@@ -5,7 +5,7 @@
       两块卡片同处第 2 行自动等高拉伸，顶边与底边横向对齐。
     -->
     <div
-      class="box-border grid min-h-0 w-full flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-x-3 gap-y-2.5 overflow-hidden p-4"
+      class="box-border grid min-h-0 w-full flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_9rem] gap-x-3 gap-y-2.5 overflow-hidden p-4"
     >
       <!-- 左侧边栏：控制与资产（第一行） -->
       <aside class="col-start-1 row-start-1 flex min-h-0 w-66 flex-col gap-2 overflow-hidden">
@@ -55,10 +55,7 @@
           <NScrollbar class="h-full">
             <div class="flex h-full min-h-full flex-col gap-2 pb-1">
               <!-- 英雄排序筛选 -->
-              <SettingsSection
-                class="shrink-0"
-                :title="t('toolkit.aramTools.panel.sortDefault')"
-              >
+              <SettingsSection class="shrink-0" :title="t('toolkit.aramTools.panel.sortDefault')">
                 <div class="px-3 py-2.5">
                   <NSelect
                     v-model:value="sortMode"
@@ -160,7 +157,6 @@
             </div>
           </NScrollbar>
         </div>
-
       </aside>
 
       <!-- 左下：资产统计卡片（与右下结算卡片同处网格第 2 行，顶边对齐，紧凑高度；按钮在上、文字在下） -->
@@ -202,7 +198,8 @@
             {{
               t('toolkit.aramTools.panel.summary', {
                 total: champions.length,
-                selected: selectedIds.size
+                selected: selectedIds.size,
+                purchasable: selectedUnowned.length
               })
             }}
           </span>
@@ -251,8 +248,19 @@
           class="flex min-h-0 flex-[4] flex-col justify-between gap-2 rounded-lg border border-black/10 bg-black/5 px-3 py-3 dark:border-white/10 dark:bg-white/5"
         >
           <div class="flex flex-col gap-1.5">
-            <div class="text-xs font-bold text-black/80 dark:text-white/90">
-              {{ t('toolkit.aramTools.pluginStatus.title') }}
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-black/80 dark:text-white/90">
+                {{ t('toolkit.aramTools.pluginStatus.title') }}
+              </div>
+              <NButton
+                v-if="isPurchasing"
+                size="tiny"
+                type="warning"
+                secondary
+                @click="cancelPurchase"
+              >
+                {{ t('toolkit.aramTools.pluginStatus.stop') }}
+              </NButton>
             </div>
             <div
               class="text-xs"
@@ -280,19 +288,34 @@
 
         <!-- 右：购买进度文字日志（固定高度、内部滚动，新日志自动滚到底部） -->
         <div
-          class="flex min-h-0 flex-[5] flex-col rounded-lg border border-black/10 bg-black/5 px-3 py-3 dark:border-white/10 dark:bg-white/5"
+          class="flex min-h-0 flex-[5] flex-col overflow-hidden rounded-lg border border-black/10 bg-black/5 px-3 py-3 dark:border-white/10 dark:bg-white/5"
         >
-          <div class="shrink-0 text-xs font-bold text-black/80 dark:text-white/90">
-            {{ t('toolkit.aramTools.purchaseLog.title') }}
+          <div class="flex shrink-0 items-center justify-between gap-2">
+            <div class="text-xs font-bold text-black/80 dark:text-white/90">
+              {{ t('toolkit.aramTools.purchaseLog.title') }}
+            </div>
+            <NButton
+              v-if="failedTargets.length"
+              size="tiny"
+              type="warning"
+              secondary
+              :disabled="isPurchasing || !lcs.isConnected"
+              @click="retryFailed"
+            >
+              {{ t('toolkit.aramTools.purchaseLog.retry', { n: failedTargets.length }) }}
+            </NButton>
           </div>
-          <NScrollbar ref="logScrollbarRef" class="mt-1.5 min-h-0 flex-1">
-            <div v-if="!purchaseLogs.length" class="py-2 text-xs text-black/50 dark:text-white/50">
+          <NScrollbar ref="logScrollbarRef" class="aram-log-scroll mt-1.5 min-h-0 flex-1">
+            <div
+              v-if="!purchaseLogs.length"
+              class="flex h-full items-center justify-center text-xs text-black/50 dark:text-white/50"
+            >
               {{ t('toolkit.aramTools.purchaseLog.empty') }}
             </div>
             <div v-else class="flex flex-col">
               <div
-                v-for="log in purchaseLogs"
-                :key="log.id"
+                v-for="(log, index) in purchaseLogs"
+                :key="`${log.id}-${index}`"
                 class="flex items-center gap-2.5 border-b border-black/5 py-1.5 last:border-b-0 dark:border-white/10"
               >
                 <ChampionIcon class="cart-item__icon" :champion-id="log.id" />
@@ -310,12 +333,14 @@
                   class="flex shrink-0 items-center gap-1 text-xs"
                   :class="log.ok ? 'text-black/70 dark:text-white/80' : 'text-red-500'"
                 >
-                  <span class="max-w-[180px] truncate">
+                  <span class="max-w-[260px] truncate" :title="log.ok ? undefined : log.detail">
                     {{
                       log.ok
                         ? t('toolkit.aramTools.purchaseLog.success')
-                        : t('toolkit.aramTools.purchaseLog.failure', { reason: log.message })
-                    }}
+                        : t('toolkit.aramTools.purchaseLog.failure', {
+                            reason: t(`toolkit.aramTools.purchaseLog.reason.${log.reason}`)
+                          })
+                    }}{{ !log.ok && log.detail ? `（${log.detail}）` : '' }}
                   </span>
                   <span class="shrink-0">
                     {{ t('toolkit.aramTools.purchaseLog.remaining', { n: log.remaining }) }}
@@ -328,13 +353,23 @@
       </div>
 
       <!-- 右侧边栏：购物车（第一行） -->
-      <aside class="col-start-3 row-start-1 flex min-h-0 w-66 flex-col overflow-hidden">
+      <aside class="col-start-3 row-start-1 flex min-h-0 w-72 flex-col overflow-hidden">
         <div class="flex min-h-0 flex-1 flex-col">
           <!-- 固定 28px 行高与中间标题行共用中心线，mb-2 与主栏 gap-2 一致，购物车列表顶边仍对齐英雄网格顶边 -->
           <div
-            class="mb-2 flex h-7 shrink-0 items-center justify-center px-3 text-center text-sm font-bold text-black/80 dark:text-white/90"
+            class="relative mb-2 flex h-7 shrink-0 items-center justify-center px-3 text-center text-sm font-bold text-black/80 dark:text-white/90"
           >
             {{ t('toolkit.aramTools.cart.title') }}
+            <NButton
+              v-if="cartItems.length"
+              size="tiny"
+              quaternary
+              class="absolute top-1/2 right-0 -translate-y-1/2"
+              :disabled="isPurchasing || !lcs.isConnected"
+              @click="clearSelection"
+            >
+              {{ t('toolkit.aramTools.cart.clear') }}
+            </NButton>
           </div>
           <div
             class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-black/5 dark:bg-white/5"
@@ -351,50 +386,61 @@
                 :key="item.id"
                 class="flex items-center gap-2.5 border-b border-black/5 px-3 py-2.5 last:border-b-0 dark:border-white/10"
               >
-                <ChampionIcon class="cart-item__icon" :champion-id="item.id" />
-                <div class="min-w-0 flex-1 truncate text-sm text-black/80 dark:text-white/90">
+                <ChampionIcon class="cart-item__icon cart-item__icon-lg" :champion-id="item.id" />
+                <div class="min-w-0 flex-1 truncate text-base text-black/80 dark:text-white/90">
                   {{ item.name }}
                 </div>
-                <span class="shrink-0 text-xs text-orange-500">
+                <span class="shrink-0 text-sm text-orange-500">
                   {{
                     item.price != null
                       ? `${item.price} ${t('toolkit.aramTools.panel.essenceUnit')}`
                       : t('toolkit.aramTools.panel.priceUnknown')
                   }}
                 </span>
-                <NButton size="tiny" quaternary @click="toggleChampion(item.id)">
-                  {{ t('toolkit.aramTools.cart.remove') }}
+                <NButton
+                  size="tiny"
+                  quaternary
+                  circle
+                  :title="t('toolkit.aramTools.cart.remove')"
+                  :aria-label="t('toolkit.aramTools.cart.remove')"
+                  @click="toggleChampion(item.id)"
+                >
+                  <template #icon>
+                    <NIcon :size="16">
+                      <Delete24Regular />
+                    </NIcon>
+                  </template>
                 </NButton>
               </div>
             </NScrollbar>
           </div>
         </div>
-
       </aside>
 
       <!-- 右下：购物车结算卡片（与左下资产统计卡片同处网格第 2 行，顶边对齐，紧凑高度；文字在上、按钮在下） -->
       <div
-        class="col-start-3 row-start-2 flex flex-col justify-between rounded-lg border border-black/10 bg-black/5 px-3 py-3 dark:border-white/10 dark:bg-white/5"
+        class="col-start-3 row-start-2 flex flex-col justify-between rounded-lg border border-black/10 bg-black/5 px-3 py-2.5 dark:border-white/10 dark:bg-white/5"
       >
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-1">
           <div class="text-xs text-black/70 dark:text-white/80">
             {{ t('toolkit.aramTools.cart.selectedCount', { n: selectedUnowned.length }) }}
           </div>
           <div class="text-xs" :class="isInsufficient ? 'text-red-500' : 'text-orange-500'">
             {{ t('toolkit.aramTools.cart.totalCost', { n: totalCost.toLocaleString() }) }}
           </div>
+          <!-- 余额不足不再单独占行，避免把整条底栏撑高 -->
           <div
             class="text-xs"
             :class="isInsufficient ? 'text-red-500' : 'text-black/70 dark:text-white/80'"
           >
             {{ t('toolkit.aramTools.cart.balance', { n: remaining.toLocaleString() }) }}
-          </div>
-          <div v-if="isInsufficient" class="text-[11px] text-red-500">
-            {{ t('toolkit.aramTools.cart.insufficient') }}
+            <span v-if="isInsufficient" class="ml-1 text-red-500">
+              {{ t('toolkit.aramTools.cart.insufficient') }}
+            </span>
           </div>
         </div>
 
-        <div class="flex flex-col gap-2">
+        <div class="flex flex-col gap-1.5">
           <!-- 取消周免一分为二：左红取消峡谷周免、右蓝取消乱斗周免，各占一半宽度 -->
           <div class="flex gap-2">
             <NButton
@@ -444,7 +490,7 @@ import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { writeClipboardText } from '@renderer-shared/utils/clipboard'
-import { Copy24Regular } from '@vicons/fluent'
+import { Copy24Regular, Delete24Regular } from '@vicons/fluent'
 import { DoneSharp } from '@vicons/material'
 import { useTimeoutFn } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
@@ -485,6 +531,7 @@ const {
   isRefreshing,
   refresh,
   ensurePrices,
+  ensurePrice,
   getPrice
 } = useAramAssets()
 
@@ -510,6 +557,11 @@ const showAramFree = ref(false)
 const showOwned = ref(false)
 const sortMode = ref<'default' | 'priceAsc' | 'priceDesc' | null>(null)
 
+interface PurchaseTarget {
+  id: number
+  name: string
+}
+
 const isPurchasing = ref(false)
 const purchaseLogs = ref<
   {
@@ -517,11 +569,19 @@ const purchaseLogs = ref<
     name: string
     price: number | null
     ok: boolean
-    message: string
+    /** 失败原因对应的 i18n 键名后缀，成功时为空串 */
+    reason: string
+    /** 原始错误信息，仅用于悬浮提示排查 */
+    detail: string
     remaining: number
   }[]
 >([])
 const purchaseTotal = ref(0)
+const purchaseProcessed = ref(0)
+/** 本轮购买失败的英雄，供「重试失败项」使用（跨轮次累积，成功后自动移除） */
+const failedTargets = ref<PurchaseTarget[]>([])
+/** 用户请求中止批量购买，当前英雄处理完后跳出循环 */
+const purchaseCancelled = ref(false)
 const logScrollbarRef = ref<ScrollbarInst | null>(null)
 
 const ROLES = ['FIGHTER', 'TANK', 'MAGE', 'ASSASSIN', 'MARKSMAN', 'SUPPORT']
@@ -642,9 +702,7 @@ const sortedChampions = computed(() => {
 
   if (mode === 'default') {
     // 默认按英雄名称排序
-    return [...filteredChampions.value].sort((a, b) =>
-      a.name.localeCompare(b.name, 'zh-Hans-CN')
-    )
+    return [...filteredChampions.value].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'))
   }
 
   const fallback = mode === 'priceAsc' ? Number.MAX_SAFE_INTEGER : -1
@@ -693,8 +751,6 @@ const cartItems = computed(() =>
 )
 
 /** 本次批量购买的总数 / 已完成数 / 百分比，用于插件状态卡片的进度条展示 */
-const purchaseProcessed = computed(() => purchaseLogs.value.length)
-
 const purchasePercent = computed(() =>
   purchaseTotal.value > 0 ? Math.round((purchaseProcessed.value / purchaseTotal.value) * 100) : 0
 )
@@ -844,60 +900,236 @@ const onRefresh = async () => {
   }
 }
 
-const purchaseAll = async () => {
-  const targets = purchasable.value
+/** 把 LCU 返回的英文错误归一到可翻译的原因键名 */
+const purchaseReasonOf = (error: any): string => {
+  const status = error?.response?.status
+  const raw = String(
+    error?.response?.data?.message ??
+      error?.response?.data?.errorCode ??
+      error?.message ??
+      error ??
+      ''
+  ).toLowerCase()
+
+  if (status === 402 || /not.?enough|insufficient|currency|balance/.test(raw)) {
+    return 'insufficient'
+  }
+  if (/already|owned/.test(raw)) {
+    return 'owned'
+  }
+  if (status === 404 || /not.?found|no such/.test(raw)) {
+    return 'notFound'
+  }
+  if (status === 401 || status === 403 || /unauthorized|forbidden/.test(raw)) {
+    return 'unauthorized'
+  }
+  if (status === 429 || /rate.?limit|too many requests/.test(raw)) {
+    return 'rateLimited'
+  }
+  if (status === 400 || /bad request/.test(raw)) {
+    return 'badRequest'
+  }
+  if (
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    /internal.?error|server.?error|service.?unavailable|bad.?gateway/.test(raw)
+  ) {
+    return 'serverError'
+  }
+  if (/timeout|timed out/.test(raw)) {
+    return 'timeout'
+  }
+  if (/network|econn|socket|connect|offline/.test(raw)) {
+    return 'network'
+  }
+  return 'unknown'
+}
+
+/**
+ * 限流与服务端 5xx 响应很快，值得在这里重试。
+ *
+ * 超时和网络错误不在此重试：LCU 的请求超时为 17.5 秒，且主进程的 axios-retry 不会重试
+ * 超时（`ECONNABORTED` 被排除）与非幂等的 POST，叠加重试会让单个英雄卡住近一分钟。
+ * 这类失败直接留给用户手动「重试失败项」。
+ */
+const isTransientPurchaseReason = (reason: string): boolean =>
+  reason === 'rateLimited' || reason === 'serverError'
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** 购买之间留一点间隔，避免连续请求触发商城限流 */
+const PURCHASE_INTERVAL_MS = 600
+/** 临时错误重试次数与退避间隔 */
+const PURCHASE_RETRY_DELAYS_MS = [1000, 2000]
+
+/** 原始错误信息只保留给悬浮提示，界面统一展示翻译后的原因 */
+const purchaseErrorDetail = (error: any): string =>
+  String(
+    error?.response?.data?.message ??
+      error?.response?.data?.errorCode ??
+      error?.message ??
+      error ??
+      ''
+  )
+
+/** 失败英雄去重记录，跨轮次累积 */
+const addFailedTarget = (target: PurchaseTarget) => {
+  if (!failedTargets.value.some((item) => item.id === target.id)) {
+    failedTargets.value.push(target)
+  }
+}
+
+/**
+ * 顺序购买给定英雄。
+ *
+ * `reset` 为 true 表示新一轮购买（清空日志）；为 false 用于重试，保留已有日志并追加本轮结果。
+ */
+const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
   if (!targets.length) {
-    message.warning(() => t('toolkit.aramTools.cart.needSelect'))
     return
   }
 
   isPurchasing.value = true
-  purchaseLogs.value = []
+  purchaseCancelled.value = false
+  if (reset) {
+    purchaseLogs.value = []
+  }
+  purchaseProcessed.value = 0
   purchaseTotal.value = targets.length
 
   let success = 0
   let failed = 0
 
-  for (const champion of targets) {
-    const price = getPrice(champion.id)
+  for (const target of targets) {
+    if (purchaseCancelled.value) {
+      break
+    }
+
+    let price = getPrice(target.id)
     if (typeof price !== 'number') {
+      // 目录价格缺失时按需补拉单个商品，避免因「价格未知」被静默跳过
+      price = await ensurePrice(target.id)
+    }
+
+    purchaseProcessed.value += 1
+    const remainingCount = targets.length - purchaseProcessed.value
+
+    if (typeof price !== 'number') {
+      failed += 1
+      addFailedTarget(target)
+      purchaseLogs.value.push({
+        id: target.id,
+        name: target.name,
+        price: null,
+        ok: false,
+        reason: 'priceUnavailable',
+        detail: '',
+        remaining: remainingCount
+      })
       continue
     }
 
-    try {
-      await lc.api.store.purchaseChampion(champion.id, price)
+    // 临时错误（限流 / 超时 / 网络 / 服务端异常）按退避间隔重试，余额不足、已拥有等确定性错误不重试
+    let purchaseOk = false
+    let lastReason = ''
+    let lastDetail = ''
+    for (let attempt = 0; attempt <= PURCHASE_RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        await lc.api.store.purchaseChampion(target.id, price)
+        purchaseOk = true
+        break
+      } catch (error: any) {
+        lastReason = purchaseReasonOf(error)
+        lastDetail = purchaseErrorDetail(error)
+        if (
+          !isTransientPurchaseReason(lastReason) ||
+          attempt === PURCHASE_RETRY_DELAYS_MS.length
+        ) {
+          break
+        }
+        await sleep(PURCHASE_RETRY_DELAYS_MS[attempt])
+        if (purchaseCancelled.value) {
+          break
+        }
+      }
+    }
+
+    if (purchaseOk) {
       success += 1
+      failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
       purchaseLogs.value.push({
-        id: champion.id,
-        name: champion.name,
+        id: target.id,
+        name: target.name,
         price,
         ok: true,
-        message: '',
-        remaining: targets.length - purchaseLogs.value.length
+        reason: '',
+        detail: '',
+        remaining: remainingCount
       })
-    } catch (error: any) {
+    } else {
       failed += 1
-      const reason =
-        error?.response?.data?.message ??
-        error?.response?.data?.errorCode ??
-        error?.message ??
-        String(error)
+      addFailedTarget(target)
       purchaseLogs.value.push({
-        id: champion.id,
-        name: champion.name,
+        id: target.id,
+        name: target.name,
         price,
         ok: false,
-        message: reason,
-        remaining: targets.length - purchaseLogs.value.length
+        reason: lastReason || 'unknown',
+        detail: lastDetail,
+        remaining: remainingCount
       })
+    }
+
+    // 不是最后一个英雄时留一点间隔，避免连续请求触发商城限流
+    if (!purchaseCancelled.value && purchaseProcessed.value < targets.length) {
+      await sleep(PURCHASE_INTERVAL_MS)
     }
   }
 
+  const cancelled = purchaseCancelled.value
   isPurchasing.value = false
+  purchaseCancelled.value = false
 
-  message.success(() => t('toolkit.aramTools.cart.finished', { success, failed }))
+  if (cancelled) {
+    message.warning(() => t('toolkit.aramTools.cart.cancelled', { success }))
+  } else if (failed > 0) {
+    message.warning(() => t('toolkit.aramTools.cart.finishedWithFailures', { success, failed }))
+  } else {
+    message.success(() => t('toolkit.aramTools.cart.finished', { success, failed }))
+  }
 
   await refresh()
+}
+
+const purchaseAll = async () => {
+  if (!selectedUnowned.value.length) {
+    message.warning(() => t('toolkit.aramTools.cart.needSelect'))
+    return
+  }
+
+  await runPurchase(
+    selectedUnowned.value.map((champion) => ({ id: champion.id, name: champion.name })),
+    true
+  )
+}
+
+/** 只重试上一轮购买失败的英雄 */
+const retryFailed = async () => {
+  const targets = [...failedTargets.value]
+  if (!targets.length) {
+    return
+  }
+
+  await runPurchase(targets, false)
+}
+
+/** 请求中止批量购买，当前英雄处理完后停止 */
+const cancelPurchase = () => {
+  if (isPurchasing.value) {
+    purchaseCancelled.value = true
+  }
 }
 
 const shouldReload = computed(() => isActivated.value && lcs.isConnected)
@@ -944,6 +1176,11 @@ watch(
   height: 100%;
 }
 
+/* 日志区空态需要在可视区内垂直居中 */
+.aram-log-scroll :deep(.n-scrollbar-content) {
+  height: 100%;
+}
+
 /* 左侧分组标题与控件文字水平居中 */
 .aram-left-scroll :deep(.settings-section-header) {
   text-align: center;
@@ -970,5 +1207,12 @@ watch(
   height: 32px;
   border-radius: 6px;
   flex-shrink: 0;
+}
+
+/* 购物车列表使用更大的头像，与加大的名称文字匹配 */
+.cart-item__icon-lg {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
 }
 </style>

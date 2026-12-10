@@ -154,7 +154,7 @@ toolkit:
       refreshFailed: 'Refresh failed: {{reason}}'
     panel:
       title: Champions
-      summary: '{{total}} total · {{selected}} selected'
+      summary: '{{total}} total · {{selected}} selected ({{purchasable}} purchasable)'
       sort: Sort
       sortDefault: Hero Sort Filter
       sortByName: Sort by Name
@@ -177,19 +177,23 @@ toolkit:
       title: Cart
       empty: No champions selected
       remove: Remove
+      clear: Clear
       selectedCount: '{{n}} champions selected'
       totalCost: 'Cost {{n}} BE'
       balance: 'Balance {{n}} BE'
-      insufficient: Insufficient balance
+      insufficient: (insufficient)
       purchase: Purchase
       needSelect: Select the champions to purchase first
       finished: 'Bulk purchase finished: {{success}} succeeded, {{failed}} failed'
+      finishedWithFailures: 'Bulk purchase ended: {{success}} succeeded, {{failed}} failed. Click "Retry failed" to buy them again'
+      cancelled: 'Purchase stopped, {{success}} succeeded'
       success: Success
       failed: Failed
     pluginStatus:
       title: Plugin Status
       ready: Ready / Waiting for purchase
       purchasing: Batch purchasing...
+      stop: Stop
     progress:
       label: 'Purchase progress ({{n}}%)'
     purchaseLog:
@@ -198,6 +202,19 @@ toolkit:
       success: Purchased
       failure: 'Failed: {{reason}}'
       remaining: '{{n}} champions left'
+      retry: 'Retry failed ({{n}})'
+      reason:
+        insufficient: Not enough Blue Essence
+        owned: Champion already owned
+        notFound: Item not found or delisted
+        unauthorized: Unauthorized, please reconnect the client
+        network: Network or client connection error
+        timeout: Request timed out
+        rateLimited: Rate limited, please try again later
+        serverError: Store service error
+        badRequest: Request rejected by the store
+        priceUnavailable: Price unavailable
+        unknown: Unknown error
   championBench:
     title: Champion Bench
     reroll: Reroll

@@ -154,7 +154,7 @@ toolkit:
       refreshFailed: 刷新失败：{{reason}}
     panel:
       title: 英雄面板
-      summary: 共 {{total}} 位 · 已勾选 {{selected}}
+      summary: 共 {{total}} 位 · 已勾选 {{selected}}（可购 {{purchasable}}）
       sort: 排序
       sortDefault: 英雄排序筛选
       sortByName: 名称排序
@@ -177,19 +177,23 @@ toolkit:
       title: 购物车
       empty: 未选择英雄
       remove: 移除
+      clear: 清空
       selectedCount: '已勾选 {{n}} 位英雄'
       totalCost: '消耗 {{n}} BE'
       balance: '余额 {{n}} BE'
-      insufficient: 余额不足
+      insufficient: （余额不足）
       purchase: 购买
       needSelect: 请先勾选要购买的英雄
       finished: '批量购买完成：成功 {{success}}，失败 {{failed}}'
+      finishedWithFailures: '批量购买结束：成功 {{success}}，失败 {{failed}}，可点击「重试失败项」重新购买'
+      cancelled: '已停止购买，本次成功 {{success}} 个'
       success: 成功
       failed: 失败
     pluginStatus:
       title: 插件状态
       ready: 就绪 / 等待购买
       purchasing: 正在批量购置...
+      stop: 停止
     progress:
       label: '购买总进度 ({{n}}%)'
     purchaseLog:
@@ -198,6 +202,19 @@ toolkit:
       success: 购买成功
       failure: '购买失败：{{reason}}'
       remaining: '剩余 {{n}} 个英雄'
+      retry: '重试失败项 ({{n}})'
+      reason:
+        insufficient: 蓝色精粹不足
+        owned: 已拥有该英雄
+        notFound: 商品不存在或已下架
+        unauthorized: 未授权，请重新连接客户端
+        network: 网络或客户端连接异常
+        timeout: 请求超时
+        rateLimited: 请求太频繁，请稍后再试
+        serverError: 商城服务异常
+        badRequest: 请求被商城拒绝
+        priceUnavailable: 未获取到价格
+        unknown: 未知错误
   championBench:
     title: 英雄选择台
     reroll: 重随
