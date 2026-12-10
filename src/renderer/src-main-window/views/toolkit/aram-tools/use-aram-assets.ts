@@ -143,11 +143,19 @@ export function useAramAssets() {
 
     try {
       if (!champions.value.length) {
-        const { data: summary } = await lc.api.gameData.getChampionSummary({ signal })
+        // 英雄基础表优先复用客户端状态里已同步的表；状态里还没有时再单独请求一次
         // 过滤掉无效与特殊模式英雄（如无尽狂潮、训练假人），只保留常规英雄
-        champions.value = (summary ?? []).filter(
+        const fromStore = Object.values(lcs.gameData.champions).filter(
           (champion) => champion.id > 0 && champion.id < 1000
         )
+        if (fromStore.length) {
+          champions.value = fromStore
+        } else {
+          const { data: summary } = await lc.api.gameData.getChampionSummary({ signal })
+          champions.value = (summary ?? []).filter(
+            (champion) => champion.id > 0 && champion.id < 1000
+          )
+        }
       }
 
       // 统一使用 owned-champions-minimal，避免 /lol-champions/v1/inventories/:summonerId/champions-minimal 的 404
@@ -244,6 +252,20 @@ export function useAramAssets() {
     return ownedIds.value.has(championId)
   }
 
+  /**
+   * 客户端断开或切换账号/大区时重置资产状态，避免残留上一个账号的价格缓存与状态。
+   * 下次连接后由 refresh() 重新拉取。
+   */
+  const resetAssets = () => {
+    champions.value = []
+    ownedIds.value = new Set()
+    freeIds.value = new Set()
+    blueEssence.value = 0
+    rp.value = 0
+    priceMap.value = new Map()
+    catalogLoaded = false
+  }
+
   return {
     champions,
     ownedIds,
@@ -254,6 +276,7 @@ export function useAramAssets() {
     isRefreshing,
     isPriceLoading,
     refresh,
+    resetAssets,
     ensurePrices,
     checkOwned,
     getPrice

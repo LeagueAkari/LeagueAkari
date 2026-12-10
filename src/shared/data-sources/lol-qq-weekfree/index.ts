@@ -1,7 +1,5 @@
 import axios, { type AxiosInstance } from 'axios'
-import { AxiosRetry } from 'axios-retry'
-
-const axiosRetry = require('axios-retry').default as AxiosRetry
+import axiosRetry from 'axios-retry'
 
 /**
  * 官方「每周免费英雄」页面使用的内容数据。

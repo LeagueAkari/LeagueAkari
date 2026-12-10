@@ -543,6 +543,7 @@ const {
   priceMap,
   isRefreshing,
   refresh,
+  resetAssets,
   ensurePrices,
   checkOwned,
   getPrice
@@ -700,12 +701,12 @@ const filteredChampions = computed(() => {
     }
 
     // 未拥有的英雄只有在其所属周免池被勾选展示时才可见；两个池同时勾选时取并集
-    if (!owned && aramFree && !showAramFree.value) {
-      return false
-    }
-
-    if (!owned && riftFree && !showRiftFree.value) {
-      return false
+    if (!owned && (aramFree || riftFree)) {
+      const inCheckedPool =
+        (aramFree && showAramFree.value) || (riftFree && showRiftFree.value)
+      if (!inCheckedPool) {
+        return false
+      }
     }
 
     if (roles.length && !champion.roles.some((role) => roles.includes(role.toUpperCase()))) {
@@ -1400,6 +1401,17 @@ watch(
     }
   },
   { immediate: true }
+)
+
+// 客户端断开时清空资产状态，避免切号/换区后残留上一个账号的价格缓存与状态；
+// 重连后由上面的 shouldReload 监听重新拉取
+watch(
+  () => lcs.isConnected,
+  (connected) => {
+    if (!connected) {
+      resetAssets()
+    }
+  }
 )
 </script>
 
