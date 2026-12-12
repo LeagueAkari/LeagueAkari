@@ -60,7 +60,7 @@
                       class="size-3.5 rounded not-last:mr-0.5"
                     />
                   </div>
-                  <div class="text-sm text-black/80 dark:text-white/80">
+                  <div class="text-la-fg/80 text-sm">
                     {{ t('matchCard.eventsTab.kill') }}
                   </div>
                   <ChampionIcon
@@ -121,7 +121,7 @@
                         :champion-id="participantMap[e.killerId]?.championId"
                         class="size-5 rounded"
                       />
-                      <div class="text-black/60 dark:text-white/60">
+                      <div class="text-la-fg/60">
                         {{ t('matchCard.eventsTab.destroyed') }}
                       </div>
                       <template v-if="e.buildingType === 'TOWER_BUILDING'">
@@ -158,7 +158,7 @@
                     :champion-id="participantMap[e.killerId]?.championId"
                     class="size-5 rounded"
                   />
-                  <div class="text-black/60 dark:text-white/60">
+                  <div class="text-la-fg/60">
                     {{ t('matchCard.eventsTab.destroyed') }}
                   </div>
                   <div class="font-bold">
@@ -186,7 +186,7 @@
       <div class="flex flex-col gap-3">
         <!-- 筛选器 -->
         <div class="flex w-full flex-col gap-2">
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.eventsTab.filters') }}
           </div>
           <NCheckboxGroup v-model:value="selectedFilters">
@@ -201,11 +201,11 @@
           </NCheckboxGroup>
         </div>
 
-        <div class="h-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 h-px"></div>
 
         <!-- 按英雄筛选 -->
         <div class="flex w-full flex-col gap-2">
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.eventsTab.filterByChampion') }}
           </div>
           <NCheckboxGroup v-model:value="selectedChampionIds">
@@ -228,9 +228,9 @@
 
         <!-- 展示防御塔镀层每人数量 -->
         <template v-if="platesTakeParticipants">
-          <div class="h-px bg-black/10 dark:bg-white/10"></div>
+          <div class="bg-la-tint/10 h-px"></div>
 
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.eventsTab.plateStats') }}
           </div>
 
@@ -238,7 +238,7 @@
             <div v-for="k of platesTakeParticipants">
               <div class="flex items-center gap-2">
                 <ChampionIcon :champion-id="k.championId" class="size-5 rounded" />
-                <div class="text-sm text-black/80 dark:text-white/80">
+                <div class="text-la-fg/80 text-sm">
                   {{ resources.champions.name(k.championId) }}
                 </div>
                 <div :class="tagTheme">
@@ -251,10 +251,7 @@
       </div>
     </NScrollbar>
   </div>
-  <div
-    v-else
-    class="flex h-142 w-full items-center justify-center text-sm text-black/60 dark:text-white/60"
-  >
+  <div v-else class="text-la-fg/60 flex h-142 w-full items-center justify-center text-sm">
     <template v-if="loadingDetails">
       <div class="flex items-center gap-2">
         <NSpin :size="16" />
@@ -460,7 +457,3 @@ watch(
   { immediate: true }
 )
 </script>
-
-<style scoped>
-@import '../match-card.css';
-</style>

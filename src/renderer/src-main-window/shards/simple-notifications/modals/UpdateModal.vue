@@ -151,12 +151,12 @@ const show = defineModel<boolean>('show', { default: false })
 
 <style scoped>
 .update-status-text {
-  color: rgba(0, 0, 0, 0.55);
+  color: color-mix(in srgb, var(--la-color-foreground) 55%, transparent);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 
   [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.55);
+    color: color-mix(in srgb, var(--la-color-foreground) 55%, transparent);
   }
 }
 

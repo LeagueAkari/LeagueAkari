@@ -1,17 +1,15 @@
 <template>
   <div
-    class="w-140 max-w-[calc(100vw-2rem)] text-xs text-black/75 dark:text-white/75"
+    class="text-la-fg/75 w-140 max-w-[calc(100vw-2rem)] text-xs"
     data-testid="champion-analysis-content"
   >
     <div class="flex items-center gap-2.5">
       <ChampionIcon :champion-id="analysis.championId" class="size-8 shrink-0 rounded" />
       <div class="min-w-0 flex-1">
-        <div class="truncate text-sm font-bold text-black/90 dark:text-white/90">
+        <div class="text-la-fg/90 truncate text-sm font-bold">
           {{ resources.champions.name(analysis.championId) }}
         </div>
-        <div
-          class="mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] leading-4 text-black/45 dark:text-white/45"
-        >
+        <div class="text-la-fg/45 mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] leading-4">
           <span
             v-for="(item, index) in headerSummaryItems"
             :key="index"
@@ -28,14 +26,14 @@
             class="text-[13px] font-bold tabular-nums"
             :class="{
               'text-green-700 dark:text-green-300': analysis.winLoss.all.winRate >= 0.53,
-              'text-black/80 dark:text-white/80':
+              'text-la-fg/80':
                 analysis.winLoss.all.winRate > 0.47 && analysis.winLoss.all.winRate < 0.53,
               'text-red-700 dark:text-red-400': analysis.winLoss.all.winRate <= 0.47
             }"
           >
             {{ formatPercent(analysis.winLoss.all.winRate) }}
           </div>
-          <div class="mt-0.5 text-[9px] leading-3 text-black/45 dark:text-white/45">
+          <div class="text-la-fg/45 mt-0.5 text-[9px] leading-3">
             {{ t('championAnalysis.winRate') }}
           </div>
         </div>
@@ -76,24 +74,20 @@
                 v-if="analysis.winLoss.normal.count > 0 && analysis.winLoss.cherry.count > 0"
                 class="mb-2 grid grid-cols-2 gap-1.5"
               >
-                <div class="rounded bg-black/4 px-2 py-1 dark:bg-white/6">
-                  <div class="text-[10px] text-black/45 dark:text-white/45">
+                <div class="bg-la-tint/4 dark:bg-la-tint/6 rounded px-2 py-1">
+                  <div class="text-la-fg/45 text-[10px]">
                     {{ t('championAnalysis.standardModes') }}
                   </div>
-                  <div
-                    class="mt-0.5 truncate font-semibold text-black/80 tabular-nums dark:text-white/80"
-                  >
+                  <div class="text-la-fg/80 mt-0.5 truncate font-semibold tabular-nums">
                     {{ formatPercent(analysis.winLoss.normal.winRate) }} ·
                     {{ winLossText(analysis.winLoss.normal) }}
                   </div>
                 </div>
-                <div class="rounded bg-black/4 px-2 py-1 dark:bg-white/6">
-                  <div class="text-[10px] text-black/45 dark:text-white/45">
+                <div class="bg-la-tint/4 dark:bg-la-tint/6 rounded px-2 py-1">
+                  <div class="text-la-fg/45 text-[10px]">
                     {{ t('championAnalysis.arena') }}
                   </div>
-                  <div
-                    class="mt-0.5 truncate font-semibold text-black/80 tabular-nums dark:text-white/80"
-                  >
+                  <div class="text-la-fg/80 mt-0.5 truncate font-semibold tabular-nums">
                     {{ t('championAnalysis.arenaSummary', arenaSummaryValues) }}
                   </div>
                 </div>
@@ -155,7 +149,7 @@
           </span>
         </template>
         <StablePane>
-          <div class="mb-1.5 text-[10px] text-black/45 dark:text-white/45">
+          <div class="text-la-fg/45 mb-1.5 text-[10px]">
             {{ t('championAnalysis.gamesAnalyzed', { count: analysis.jungle.gamesAnalyzed }) }}
           </div>
           <JunglePathingContent :stats="analysis.jungle" />
@@ -227,13 +221,11 @@ const MetricCell = defineComponent({
   },
   setup(cellProps) {
     return () => (
-      <div class="min-w-0 rounded bg-black/4 px-2 py-1.5 dark:bg-white/6">
-        <div class="truncate text-[10px] text-black/45 dark:text-white/45">{cellProps.label}</div>
-        <div class="mt-0.5 font-semibold text-black/85 tabular-nums dark:text-white/85">
-          {cellProps.value}
-        </div>
+      <div class="bg-la-tint/4 dark:bg-la-tint/6 min-w-0 rounded px-2 py-1.5">
+        <div class="text-la-fg/45 truncate text-[10px]">{cellProps.label}</div>
+        <div class="text-la-fg/85 mt-0.5 font-semibold tabular-nums">{cellProps.value}</div>
         {cellProps.detail ? (
-          <div class="mt-0.5 truncate text-[9px] text-black/40 tabular-nums dark:text-white/40">
+          <div class="text-la-fg/40 mt-0.5 truncate text-[9px] tabular-nums">
             {cellProps.detail}
           </div>
         ) : null}
@@ -260,7 +252,7 @@ const CompactAnalysisSection = defineComponent({
   setup(sectionProps) {
     return () => (
       <div class="min-w-0">
-        <div class="mb-1 flex items-center gap-1.5 leading-4 font-bold text-black/85 dark:text-white/85">
+        <div class="text-la-fg/85 mb-1 flex items-center gap-1.5 leading-4 font-bold">
           <span class="h-3 w-0.5 rounded-full bg-current opacity-35" />
           <span>{sectionProps.title}</span>
         </div>
@@ -268,24 +260,20 @@ const CompactAnalysisSection = defineComponent({
           {sectionProps.metrics.map((metric) => (
             <div
               key={metric.label}
-              class="box-border flex h-5 items-baseline gap-2 border-b border-black/5 py-0.5 leading-4 last:border-b-0 dark:border-white/6"
+              class="border-la-line/5 dark:border-la-line/6 box-border flex h-5 items-baseline gap-2 border-b py-0.5 leading-4 last:border-b-0"
             >
-              <span class="min-w-0 flex-1 truncate text-[11px] text-black/55 dark:text-white/55">
-                {metric.label}
-              </span>
+              <span class="text-la-fg/55 min-w-0 flex-1 truncate text-[11px]">{metric.label}</span>
               {metric.detail ? (
-                <span class="shrink-0 text-[10px] text-black/40 tabular-nums dark:text-white/40">
-                  {metric.detail}
-                </span>
+                <span class="text-la-fg/40 shrink-0 text-[10px] tabular-nums">{metric.detail}</span>
               ) : null}
               {metric.akariScore ? (
                 <AkariScorePopover score={metric.akariScore}>
-                  <span class="shrink-0 cursor-default font-semibold text-black/85 tabular-nums dark:text-white/85">
+                  <span class="text-la-fg/85 shrink-0 cursor-default font-semibold tabular-nums">
                     {metric.value}
                   </span>
                 </AkariScorePopover>
               ) : (
-                <span class="shrink-0 font-semibold text-black/85 tabular-nums dark:text-white/85">
+                <span class="text-la-fg/85 shrink-0 font-semibold tabular-nums">
                   {metric.value}
                 </span>
               )}

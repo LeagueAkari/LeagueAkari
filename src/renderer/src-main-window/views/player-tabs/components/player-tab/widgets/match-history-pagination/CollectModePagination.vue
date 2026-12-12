@@ -6,10 +6,10 @@
     }"
   >
     <div
-      class="min-w-0 flex-1 text-sm leading-relaxed text-gray-700 @[480px]:truncate @[480px]:leading-5 dark:text-gray-400"
+      class="text-la-fg/80 dark:text-la-fg/60 min-w-0 flex-1 text-sm leading-relaxed @[480px]:truncate @[480px]:leading-5"
     >
       <div
-        class="mb-3 text-base font-bold text-gray-900 @[480px]:mb-0 @[480px]:inline @[480px]:text-sm dark:text-white"
+        class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold @[480px]:mb-0 @[480px]:inline @[480px]:text-sm"
       >
         {{ t('playerTabs.matchHistory.collectMode.collectedPageTitle') }}
       </div>

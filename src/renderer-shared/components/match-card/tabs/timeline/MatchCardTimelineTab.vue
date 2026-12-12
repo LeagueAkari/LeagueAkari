@@ -11,10 +11,7 @@
     <MatchCardDiffLineChart v-if="currentSection === 'diff-line-chart'" class="min-h-0 flex-1" />
     <MatchCardStatsLine v-if="currentSection === 'stats-line'" class="min-h-0 flex-1" />
   </div>
-  <div
-    v-else
-    class="flex h-142 w-full items-center justify-center text-sm text-black/60 dark:text-white/60"
-  >
+  <div v-else class="text-la-fg/60 flex h-142 w-full items-center justify-center text-sm">
     <template v-if="loadingDetails">
       <div class="flex items-center gap-2">
         <NSpin :size="16" />

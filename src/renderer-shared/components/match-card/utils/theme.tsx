@@ -88,12 +88,12 @@ export function useWinResultTagClass(result: MaybeRefOrGetter<string | undefined
     const commonPart = 'text-xs px-1 py-0.5 rounded'
 
     if (r === 'win') {
-      return `dark:bg-white/20 bg-blue-700/80 dark:text-white text-white ${commonPart}`
+      return `bg-la-match-card-win-selected text-white ${commonPart}`
     } else if (r === 'loss') {
-      return `dark:bg-white/20 bg-red-700/80 dark:text-white text-white ${commonPart}`
+      return `bg-la-match-card-loss-selected text-white ${commonPart}`
     }
 
-    return `dark:bg-white/20 bg-black/60 dark:text-white text-white ${commonPart}`
+    return `dark:bg-la-tint/20 bg-la-tint/60 dark:text-white text-white ${commonPart}`
   })
 }
 
@@ -103,19 +103,19 @@ export function useWinResultTabSwitchClass(result: MaybeRefOrGetter<string | und
 
     if (r === 'win') {
       return {
-        selected: 'dark:bg-white/20 bg-blue-700/80 dark:text-white text-white',
-        unselected: 'dark:text-white/60 text-black/80 hover:dark:bg-white/10 hover:bg-blue-600/20'
+        selected: 'bg-la-match-card-win-selected text-white',
+        unselected: 'dark:text-la-fg/60 text-la-fg/80 hover:bg-la-match-card-win-hover'
       }
     } else if (r === 'loss' || r === 'surrender') {
       return {
-        selected: 'dark:bg-white/20 bg-red-700/80 dark:text-white text-white',
-        unselected: 'dark:text-white/60 text-black/80 hover:dark:bg-white/10 hover:bg-red-700/20'
+        selected: 'bg-la-match-card-loss-selected text-white',
+        unselected: 'dark:text-la-fg/60 text-la-fg/80 hover:bg-la-match-card-loss-hover'
       }
     }
 
     return {
-      selected: 'dark:bg-white/20 bg-black/60 dark:text-white text-white',
-      unselected: 'dark:text-white/60 text-black/80 hover:dark:bg-white/10 hover:bg-black/10'
+      selected: 'dark:bg-la-tint/20 bg-la-tint/60 dark:text-white text-white',
+      unselected: 'dark:text-la-fg/60 text-la-fg/80 hover:bg-la-tint/10'
     }
   })
 }
@@ -173,7 +173,7 @@ export function useCardBorderClass() {
 
   return computed(() => {
     if (!team.value) {
-      return 'border-black/20 dark:border-white/20'
+      return 'border-la-line/20'
     }
 
     if (
@@ -181,13 +181,13 @@ export function useCardBorderClass() {
       team.value.winResult === 'remake' ||
       team.value.winResult === 'abort'
     ) {
-      return 'border-black/20 dark:border-white/20'
+      return 'border-la-line/20'
     }
 
     if (team.value.winResult === 'win') {
-      return 'border-blue-600/20 dark:border-blue-300/20'
+      return 'border-la-match-card-win-border/20'
     }
 
-    return 'border-red-600/20 dark:border-red-300/20'
+    return 'border-la-match-card-loss-border/20'
   })
 }

@@ -52,9 +52,6 @@ const LC_CUSTOM_TAGS = new Set([
 export default defineConfig({
   main: {
     plugins: [swcPlugin(), yaml()],
-    // Vite 8 uses Oxc for its default transform. Keep SWC as the sole transform for
-    // legacy decorators and emitDecoratorMetadata until swcPlugin disables Oxc itself.
-    oxc: false,
     build: {
       minify,
       rollupOptions: {
@@ -71,7 +68,6 @@ export default defineConfig({
   },
   preload: {
     plugins: [swcPlugin()],
-    oxc: false,
     build: {
       minify,
       rollupOptions: {
@@ -89,8 +85,7 @@ export default defineConfig({
     resolve: {
       alias: {
         '@main-window': resolve('src/renderer/src-main-window'),
-        '@aux-window': resolve('src/renderer/src-aux-window'),
-        '@opgg-window': resolve('src/renderer/src-opgg-window'),
+        '@secondary-window': resolve('src/renderer/src-secondary-window'),
         '@ongoing-game-window': resolve('src/renderer/src-ongoing-game-window'),
         '@cd-timer-window': resolve('src/renderer/src-cd-timer-window'),
         '@shared': resolve('src/shared'),
@@ -114,8 +109,7 @@ export default defineConfig({
       rollupOptions: {
         input: {
           mainWindow: resolve(__dirname, 'src/renderer/main-window.html'),
-          auxWindow: resolve(__dirname, 'src/renderer/aux-window.html'),
-          opggWindow: resolve(__dirname, 'src/renderer/opgg-window.html'),
+          secondaryWindow: resolve(__dirname, 'src/renderer/secondary-window.html'),
           ongoingGameWindow: resolve(__dirname, 'src/renderer/ongoing-game-window.html'),
           cdTimerWindow: resolve(__dirname, 'src/renderer/cd-timer-window.html')
         }

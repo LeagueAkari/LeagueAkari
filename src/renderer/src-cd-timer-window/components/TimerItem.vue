@@ -9,7 +9,7 @@
       class="champion-icon"
       ring
       :ring-width="2"
-      ring-color="#fc82eaa0"
+      ring-color="var(--la-cd-timer-accent)"
     />
     <NIcon class="arrow-icon">
       <ChevronRight16FilledIcon />
@@ -188,9 +188,9 @@ const { pressed: spell2Pressed } = useMousePressed({
   }
 
   .timer-icon.placeholder {
-    border: 1px solid rgba(112, 208, 217, 0.4);
+    border: 1px solid var(--la-cd-timer-placeholder);
     border-radius: 4px;
-    color: rgba(112, 208, 217, 0.4);
+    color: var(--la-cd-timer-placeholder);
   }
 
   .timer-icon.timer {
@@ -246,7 +246,7 @@ const { pressed: spell2Pressed } = useMousePressed({
       left: 0;
       width: 100%;
       height: 100%;
-      background-color: #000000a0;
+      background-color: var(--la-cd-timer-mask);
       border-radius: 4px;
       display: flex;
       align-items: center;
@@ -259,7 +259,7 @@ const { pressed: spell2Pressed } = useMousePressed({
     }
 
     .mask.timeout {
-      background-color: #560053a0;
+      background-color: var(--la-cd-timer-expired);
     }
   }
 }

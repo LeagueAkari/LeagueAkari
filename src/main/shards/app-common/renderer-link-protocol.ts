@@ -1,6 +1,7 @@
 import { is } from '@electron-toolkit/utils'
 import { type WebContents, app } from 'electron'
 
+import { WINDOW_MANAGER_MAIN_NAMESPACE } from '../window-manager/context'
 import type { AppCommonMainContext } from './context'
 
 export class RendererLinkProtocol {
@@ -40,7 +41,7 @@ export class RendererLinkProtocol {
       return
     }
 
-    const windowManager = this.context.shared.manager.getInstance('window-manager-main')
+    const windowManager = this.context.shared.manager.getInstance(WINDOW_MANAGER_MAIN_NAMESPACE)
 
     if (!windowManager) {
       return
@@ -49,10 +50,6 @@ export class RendererLinkProtocol {
     switch (target) {
       case 'main-window':
         this._evaluateRendererProcess(target, windowManager.mainWindow.window?.webContents, code)
-        break
-
-      case 'aux-window':
-        this._evaluateRendererProcess(target, windowManager.auxWindow.window?.webContents, code)
         break
 
       case 'cd-timer-window':
@@ -67,8 +64,12 @@ export class RendererLinkProtocol {
         )
         break
 
-      case 'opgg-window':
-        this._evaluateRendererProcess(target, windowManager.opggWindow.window?.webContents, code)
+      case 'secondary-window':
+        this._evaluateRendererProcess(
+          target,
+          windowManager.secondaryWindow.window?.webContents,
+          code
+        )
         break
     }
   }

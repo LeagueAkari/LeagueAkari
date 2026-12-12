@@ -1,9 +1,9 @@
 <template>
   <div
     v-if="collectState && page"
-    class="border-akari-500/60 absolute top-8 right-8 z-15 flex items-center gap-3 rounded border bg-neutral-100 p-3 opacity-90 shadow-lg shadow-black/10 dark:bg-neutral-800 dark:shadow-black/30"
+    class="border-akari-500/60 bg-la-surface absolute top-8 right-8 z-15 flex items-center gap-3 rounded border p-3 opacity-90 shadow-lg shadow-black/10 dark:shadow-black/30"
   >
-    <div class="flex min-w-0 items-center gap-2 text-xs text-gray-800 dark:text-gray-100">
+    <div class="text-la-fg/90 flex min-w-0 items-center gap-2 text-xs">
       <NSpin :size="16" />
       <div class="flex min-w-0 flex-col gap-0.5">
         <span class="whitespace-nowrap">
@@ -19,7 +19,7 @@
             )
           }}
         </span>
-        <span class="text-[11px] whitespace-nowrap text-gray-600 dark:text-gray-400">
+        <span class="text-la-fg/70 dark:text-la-fg/60 text-[11px] whitespace-nowrap">
           {{
             t('playerTabs.matchHistory.collectMode.roundProgress', {
               current: currentRound,

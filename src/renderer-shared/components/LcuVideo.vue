@@ -47,7 +47,7 @@ const handleError = () => {
   }
 
   .lcu-video-placeholder {
-    @apply box-border rounded bg-gray-500/40 dark:bg-black/20;
+    @apply bg-la-tint/15 box-border rounded;
   }
 }
 </style>

@@ -11,7 +11,7 @@
           "
         />
       </template>
-      <div class="grid grid-cols-4 gap-2 p-2 text-xs text-black dark:text-white">
+      <div class="text-la-fg grid grid-cols-4 gap-2 p-2 text-xs">
         <SummonerSpellDisplay
           class="cursor-pointer rounded"
           :keep-alive-on-hover="false"
@@ -34,7 +34,7 @@
           "
         />
       </template>
-      <div class="grid grid-cols-4 gap-2 p-2 text-xs text-black dark:text-white">
+      <div class="text-la-fg grid grid-cols-4 gap-2 p-2 text-xs">
         <SummonerSpellDisplay
           class="cursor-pointer rounded"
           :keep-alive-on-hover="false"

@@ -162,6 +162,14 @@ const waitUntilEntered = (signal: AbortSignal) => {
 useAkariNavigationStep<SettingsTabName>({
   key: SETTINGS_MODAL_NAVIGATION_STEP_KEY,
   activate: async (payload, { signal }) => {
+    show.value = true
+    await nextTick()
+    await waitUntilEntered(signal)
+
+    if (signal.aborted) {
+      return
+    }
+
     if (tabName.value === payload) {
       await nextTick()
       return undefined
@@ -181,8 +189,6 @@ useAkariNavigationStep<SettingsTabName>({
     return undefined
   }
 })
-
-defineExpose({ waitUntilEntered })
 
 const as = useAppCommonStore()
 
@@ -230,12 +236,12 @@ onBeforeUnmount(() => {
 .copyright {
   margin-top: 8px;
   font-size: 12px;
-  color: rgb(87, 87, 87);
+  color: color-mix(in srgb, var(--la-color-foreground) 60%, transparent);
 }
 
 .divider {
   height: 1px;
-  background-color: rgb(54, 54, 54);
+  background-color: rgb(var(--la-card-border-rgb) / 16%);
   margin: 12px 24px;
 }
 

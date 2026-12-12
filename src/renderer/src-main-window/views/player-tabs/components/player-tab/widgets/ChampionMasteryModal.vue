@@ -1,17 +1,14 @@
 <template>
   <NModal v-model:show="show">
     <div
-      class="flex h-[82vh] max-h-190 min-h-130 w-175 flex-col rounded-lg bg-neutral-100/95 p-4 shadow-xl dark:bg-neutral-900/95"
+      class="bg-la-card flex h-[82vh] max-h-190 min-h-130 w-175 flex-col rounded-lg p-4 shadow-xl"
     >
       <div class="mb-4 flex items-center justify-between gap-3">
         <div>
-          <div class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="text-la-fg/95 dark:text-la-fg text-lg font-bold">
             {{ t('playerTabs.championMastery.modalTitle') }}
           </div>
-          <div
-            class="text-xs text-gray-500 dark:text-gray-400"
-            v-if="score !== undefined || masteries.length"
-          >
+          <div class="text-la-fg/60 text-xs" v-if="score !== undefined || masteries.length">
             <template v-if="score !== undefined">
               {{ t('playerTabs.championMastery.score', { score }) }}
             </template>
@@ -75,7 +72,7 @@
 
       <div
         v-else-if="!filteredMasteries.length"
-        class="flex h-80 items-center justify-center text-sm text-gray-500 dark:text-gray-400"
+        class="text-la-fg/60 flex h-80 items-center justify-center text-sm"
       >
         {{
           masteries.length
@@ -98,29 +95,24 @@
 
               <div class="min-w-0 flex-1">
                 <div class="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                  <div class="truncate font-bold text-gray-900 dark:text-white">
+                  <div class="text-la-fg/95 dark:text-la-fg truncate font-bold">
                     {{ championName(mastery.championId) }}
                   </div>
-                  <div
-                    class="truncate text-[11px] text-gray-500 dark:text-gray-400"
-                    v-if="masteryMetaText(mastery)"
-                  >
+                  <div class="text-la-fg/60 truncate text-[11px]" v-if="masteryMetaText(mastery)">
                     {{ masteryMetaText(mastery) }}
                   </div>
                 </div>
 
-                <div class="mt-0.5 truncate text-[11px] text-gray-500 dark:text-gray-400">
+                <div class="text-la-fg/60 mt-0.5 truncate text-[11px]">
                   {{ secondaryText(mastery) }}
                 </div>
               </div>
 
               <div class="w-34 shrink-0 text-right">
-                <div
-                  class="text-[11px] font-semibold text-gray-800 tabular-nums dark:text-gray-100"
-                >
+                <div class="text-la-fg/90 text-[11px] font-semibold tabular-nums">
                   {{ t('playerTabs.championMastery.level', { level: mastery.championLevel }) }}
                 </div>
-                <div class="text-[11px] text-gray-500 tabular-nums dark:text-gray-400">
+                <div class="text-la-fg/60 text-[11px] tabular-nums">
                   {{
                     t('playerTabs.championMastery.points', {
                       points: formatExtremeNumber(mastery.championPoints)

@@ -1,14 +1,11 @@
 <template>
-  <div
-    v-if="childNode"
-    class="rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10"
-  >
+  <div v-if="childNode" class="border-la-line/10 rounded border border-solid px-4 py-2">
     <CombinatorComp :node="childNode" />
   </div>
 
   <div
     v-else
-    class="flex items-center justify-center rounded border border-dashed border-black/20 px-4 py-12 dark:border-white/20"
+    class="border-la-line/20 flex items-center justify-center rounded border border-dashed px-4 py-12"
   >
     <div class="flex w-full max-w-180 flex-col items-center">
       <div class="flex flex-col items-center gap-5">
@@ -21,12 +18,13 @@
           </NButton>
         </NDropdown>
 
-        <span class="text-sm text-black/50 dark:text-white/50">{{
+        <span class="text-la-fg/50 text-sm">{{
           t('playerTabs.matchHistory.filters.addFirstConditionHint')
         }}</span>
       </div>
 
-      <div class="mt-12 w-full">
+      <div class="mt-10 flex w-full flex-col gap-6">
+        <SavedFilterPresetList />
         <FilterPresetExamples />
       </div>
     </div>
@@ -44,6 +42,7 @@ import CombinatorComp from '../CombinatorComp.vue'
 import { GameCombinator } from '../combinator-nodes'
 import { getScope } from '../combinator-runtime'
 import FilterPresetExamples from '../presets/FilterPresetExamples.vue'
+import SavedFilterPresetList from '../presets/SavedFilterPresetList.vue'
 import { createCombinatorDropdownOptions, createCombinatorNode } from '../registry'
 
 const { t } = useTranslation()

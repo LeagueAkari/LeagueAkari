@@ -1,15 +1,15 @@
 <template>
-  <div class="rounded bg-black/5 px-4 py-2 dark:bg-white/5" v-if="analysis">
-    <div class="mb-3 text-base font-bold text-gray-900 dark:text-white">
+  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="analysis">
+    <div class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold">
       {{ t('playerTabs.summary.title') }}
     </div>
     <div class="flex flex-col gap-1">
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.akariScore')
         }}</span>
         <span
-          class="ml-auto text-right text-[13px] text-gray-900 dark:text-white"
+          class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]"
           :class="{ 'opacity-60': analysis.akariScore === null }"
         >
           <template v-if="analysis.akariScore !== null">
@@ -24,13 +24,13 @@
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgKda')
         }}</span>
         <NPopover>
           <template #trigger>
             <span
-              class="ml-auto cursor-default text-right text-[13px] text-gray-900 dark:text-white"
+              class="text-la-fg/95 dark:text-la-fg ml-auto cursor-default text-right text-[13px]"
             >
               {{ analysis.summary.avgKda.toFixed(2) }}
             </span>
@@ -41,46 +41,46 @@
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgKp')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ (analysis.summary.avgKillParticipation * 100).toFixed() }}%
         </span>
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgDmg')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ (analysis.summary.avgChampionDamagePercentageOfTeam * 100).toFixed() }}%
         </span>
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgDmgTaken')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ (analysis.summary.avgDamageTakenPercentageOfTeam * 100).toFixed() }}%
         </span>
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgGold')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ (analysis.summary.avgGoldPercentageOfTeam * 100).toFixed() }}%
         </span>
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.avgCsPerMinute')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{
             t('playerTabs.summary.perMinuteValue', {
               value: analysis.summary.avgCsPerMinute.toFixed(1)
@@ -98,10 +98,10 @@
           (page.queryParams.startIndex === 0 || page.queryParams.startIndex === undefined)
         "
       >
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.activeSession', 'active')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ analysis.winLoss.all.activeSessionWins }} {{ t('playerTabs.summary.winShort') }}
           {{ analysis.winLoss.all.activeSessionLosses }}
           {{ t('playerTabs.summary.lossShort') }} ({{
@@ -116,10 +116,10 @@
       </div>
 
       <div class="flex w-full items-center gap-2">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.winLose')
         }}</span>
-        <span class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <span class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           {{ analysis.winLoss.all.wins }} {{ t('playerTabs.summary.winShort') }}
           {{ analysis.winLoss.all.losses }} {{ t('playerTabs.summary.lossShort') }} ({{
             (analysis.winLoss.all.winRate * 100).toFixed()
@@ -149,14 +149,14 @@
         class="flex w-full items-center gap-2"
         v-if="analysis.teamSide.blueSideCount > 0 || analysis.teamSide.redSideCount > 0"
       >
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.teamSides')
         }}</span>
-        <div class="ml-auto text-right text-[13px] text-gray-900 dark:text-white">
+        <div class="text-la-fg/95 dark:text-la-fg ml-auto text-right text-[13px]">
           <div class="flex items-center">
             <div class="mr-1 size-3 rounded-full bg-blue-500"></div>
             <span>{{ analysis.teamSide.blueSideCount }}</span>
-            <span class="mx-2 text-xs text-gray-700 dark:text-gray-400">/</span>
+            <span class="text-la-fg/80 dark:text-la-fg/60 mx-2 text-xs">/</span>
             <div class="mr-1 size-3 rounded-full bg-red-400"></div>
             <span>{{ analysis.teamSide.redSideCount }}</span>
           </div>
@@ -164,7 +164,7 @@
       </div>
 
       <div class="flex w-full items-center gap-2" v-if="frequentlyUsedChampions.length">
-        <span class="text-xs text-gray-700 dark:text-gray-400">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.champions')
         }}</span>
         <div class="ml-auto flex max-w-27.5 flex-wrap justify-end gap-0.5">

@@ -1,6 +1,6 @@
 <template>
-  <div class="rounded bg-black/5 px-4 py-2 dark:bg-white/5" v-if="players.length">
-    <div class="mb-3 text-base font-bold text-gray-900 dark:text-white">
+  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="players.length">
+    <div class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold">
       {{
         side === 'ally'
           ? t('playerTabs.recentPlayers.teammatesTitle')
@@ -19,24 +19,24 @@
           <StreamerModeMaskedText>
             <template #masked>
               <span
-                class="ml-1 max-w-30 truncate text-xs text-gray-900 transition-all group-hover:brightness-125 dark:text-white"
+                class="text-la-fg/95 dark:text-la-fg ml-1 max-w-30 truncate text-xs transition-all group-hover:brightness-125"
               >
                 {{ maskedSummonerName(p.targetPuuid, index) }}
               </span>
             </template>
             <span
-              class="ml-1 max-w-30 truncate text-xs text-gray-900 transition-all group-hover:brightness-125 dark:text-white"
+              class="text-la-fg/95 dark:text-la-fg ml-1 max-w-30 truncate text-xs transition-all group-hover:brightness-125"
             >
               {{ p.targetGameName }}
             </span>
             <span
-              class="ml-0.5 text-[11px] text-gray-500 transition-all group-hover:brightness-125 dark:text-gray-400"
+              class="text-la-fg/60 ml-0.5 text-[11px] transition-all group-hover:brightness-125"
             >
               #{{ p.targetTagLine }}
             </span>
           </StreamerModeMaskedText>
         </div>
-        <span class="ml-auto text-xs text-gray-500 dark:text-gray-400">
+        <span class="text-la-fg/60 ml-auto text-xs">
           {{ p.win }} {{ t('playerTabs.recentPlayers.win') }} {{ p.lose }}
           {{ t('playerTabs.recentPlayers.lose') }}
         </span>

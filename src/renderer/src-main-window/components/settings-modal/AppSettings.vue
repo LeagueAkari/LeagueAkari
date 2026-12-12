@@ -59,13 +59,13 @@
                     }}</span>
                   </div>
                   <div class="text-[11px] leading-relaxed">
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature1') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature2') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.sgp.feature3') }}
                     </div>
                   </div>
@@ -80,10 +80,10 @@
                     }}</span>
                   </div>
                   <div class="text-[11px] leading-relaxed">
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.lcu.feature1') }}
                     </div>
-                    <div class="text-neutral-600 dark:text-gray-200">
+                    <div class="text-la-fg/70 dark:text-la-fg/85">
                       · {{ t('settings.app.basic.preferredLolSource.tip.lcu.feature2') }}
                     </div>
                   </div>
@@ -109,21 +109,12 @@
             </div>
           </div>
         </SettingsRow>
-        <SettingsRow
-          setting-id="app.basic.theme"
-          :label="t('settings.app.basic.theme.label')"
-          :label-description="t('settings.app.basic.theme.description')"
-          :label-width="400"
-        >
-          <NSelect
-            class="w-40!"
-            size="small"
-            :value="as.settings.theme"
-            @update:value="(val) => app.setTheme(val)"
-            :options="themes"
-          />
-        </SettingsRow>
       </SettingsSection>
+
+      <SettingsSection setting-id="app.basic.theme" :title="t('settings.app.basic.theme.label')">
+        <ThemePicker large class="p-3" />
+      </SettingsSection>
+
       <SettingsSection
         setting-id="app.self-update"
         :title="t('settings.app.selfUpdate.title')"
@@ -328,7 +319,7 @@
           >
             <div class="flex w-full flex-col gap-3">
               <div>
-                <div class="mb-1 text-xs text-black/60 dark:text-white/60">
+                <div class="text-la-fg/60 mb-1 text-xs">
                   {{ t('settings.app.mainWindowUi.customBackground.filePath') }}
                 </div>
                 <div class="flex gap-2">
@@ -345,7 +336,7 @@
                 </div>
               </div>
               <div>
-                <div class="mb-1 text-xs text-black/60 dark:text-white/60">
+                <div class="text-la-fg/60 mb-1 text-xs">
                   {{ t('settings.app.mainWindowUi.customBackground.overlayStrength') }}
                 </div>
                 <NSlider
@@ -494,8 +485,8 @@
 </template>
 
 <script setup lang="ts">
-import SettingsRow from '@main-window/settings-navigation/NavigableSettingsRow.vue'
-import SettingsSection from '@main-window/settings-navigation/NavigableSettingsSection.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useAkariNavigationStep } from '@renderer-shared/shards/akari-navigation'
 import { AppCommonRenderer } from '@renderer-shared/shards/app-common'
@@ -517,12 +508,7 @@ import {
   useMainWindowStore,
   useWindowManagerStore
 } from '@renderer-shared/shards/window-manager/store'
-import {
-  AppThemeId,
-  BUILTIN_DARK_THEME_IDS,
-  BUILTIN_LIGHT_THEME_IDS,
-  getThemeColorTheme
-} from '@shared/types/app-theme'
+import ThemePicker from '@main-window/components/theme-picker/ThemePicker.vue'
 import { formatSeconds } from '@shared/utils/format'
 import { useMediaQuery } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
@@ -614,38 +600,6 @@ const lolSourceOptions = [
   { label: 'LCU', value: 'lcu' }
 ]
 
-const themeToneLabel = (id: AppThemeId) => {
-  const colorTheme = getThemeColorTheme(id)
-  return t(`settings.app.basic.theme.tone.${colorTheme}`)
-}
-
-const themeLabel = (id: AppThemeId) => {
-  return `${t(`settings.app.basic.theme.options.${id}`, { defaultValue: id })} · ${themeToneLabel(id)}`
-}
-
-const themes = computed(() => {
-  return [
-    {
-      type: 'group',
-      key: 'system',
-      label: t('settings.app.basic.theme.groups.system'),
-      children: [{ label: t('settings.app.basic.theme.options.default'), value: 'default' }]
-    },
-    {
-      type: 'group',
-      key: 'bright-core',
-      label: t('settings.app.basic.theme.groups.brightBuiltin'),
-      children: BUILTIN_LIGHT_THEME_IDS.map((id) => ({ label: themeLabel(id), value: id }))
-    },
-    {
-      type: 'group',
-      key: 'dark-core',
-      label: t('settings.app.basic.theme.groups.darkBuiltin'),
-      children: BUILTIN_DARK_THEME_IDS.map((id) => ({ label: themeLabel(id), value: id }))
-    }
-  ]
-})
-
 const logLevels = [
   { label: 'Info', value: 'info' },
   { label: 'Warn', value: 'warn' },
@@ -688,12 +642,14 @@ const handleMainWindowBackgroundModeUpdate = (value: string | number | boolean) 
 const dialog = useDialog()
 const handleDisableHardwareAcceleration = (val: boolean) => {
   dialog.warning({
-    title: val
-      ? t('settings.app.misc.disableHardwareAccelerationDialog.disableText')
-      : t('settings.app.misc.disableHardwareAccelerationDialog.enableText'),
-    content: val
-      ? t('settings.app.misc.disableHardwareAccelerationDialog.disableConfirmation')
-      : t('settings.app.misc.disableHardwareAccelerationDialog.enableConfirmation'),
+    title: () =>
+      val
+        ? t('settings.app.misc.disableHardwareAccelerationDialog.disableText')
+        : t('settings.app.misc.disableHardwareAccelerationDialog.enableText'),
+    content: () =>
+      val
+        ? t('settings.app.misc.disableHardwareAccelerationDialog.disableConfirmation')
+        : t('settings.app.misc.disableHardwareAccelerationDialog.enableConfirmation'),
     positiveText: t('settings.app.misc.disableHardwareAccelerationDialog.positiveText'),
     negativeText: t('settings.app.misc.disableHardwareAccelerationDialog.negativeText'),
     onPositiveClick: async () => {
@@ -704,8 +660,8 @@ const handleDisableHardwareAcceleration = (val: boolean) => {
 
 const handleUninstallApp = () => {
   dialog.warning({
-    title: t('settings.app.misc.uninstallApp.title'),
-    content: t('settings.app.misc.uninstallApp.content'),
+    title: () => t('settings.app.misc.uninstallApp.title'),
+    content: () => t('settings.app.misc.uninstallApp.content'),
     positiveText: t('settings.app.misc.uninstallApp.positiveText'),
     negativeText: t('settings.app.misc.uninstallApp.negativeText'),
     onPositiveClick: async () => {
@@ -798,7 +754,7 @@ const lessThan1024px = useMediaQuery('(max-width: 1024px)')
 
 @layer components {
   .hover-text {
-    @apply cursor-pointer text-xs text-black/60 transition-[color] duration-300 hover:text-black dark:text-white/60 dark:hover:text-white;
+    @apply text-la-fg/60 hover:text-la-fg cursor-pointer text-xs transition-[color] duration-300;
   }
 
   .step-title {

@@ -47,7 +47,7 @@ automation:
       description: Automatically starts matchmaking when available.
     autoMatchmakingMinimumMembers:
       label: Minimum Members
-      description: Requires at least {{members}} members to start matchmaking automatically.
+      description: Automatic matchmaking requires a party size of at least {{members}}.
     autoMatchmakingDelaySeconds:
       label: Matchmaking Wait Time (s)
       description: Delay in seconds before starting matchmaking when available.

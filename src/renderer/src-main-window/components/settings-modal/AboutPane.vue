@@ -10,7 +10,7 @@
               alt="Logo of League Akari"
             />
           </div>
-          <div class="mt-3 max-w-xl text-[13px] leading-6 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mt-3 max-w-xl text-[13px] leading-6">
             <LeagueAkariSpan bold @click="handleClickEasterEgg" />{{
               t('settings.about.descriptionBefore', { version: as.version })
             }}
@@ -38,7 +38,7 @@
                 show-separator
                 locale="en-US"
               />
-              <span v-else class="text-black/45 dark:text-white/45">{{ githubStarsText }}</span>
+              <span v-else class="text-la-fg/45">{{ githubStarsText }}</span>
             </NStatistic>
           </div>
           <div class="min-h-16 p-2 text-center">
@@ -78,7 +78,7 @@
         </div>
       </div>
     </NScrollbar>
-    <div class="mt-2 text-xs text-black/55 dark:text-white/55">
+    <div class="text-la-fg/55 mt-2 text-xs">
       {{ t('settings.about.copyright') }}
     </div>
   </div>

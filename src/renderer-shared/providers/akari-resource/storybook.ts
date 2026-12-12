@@ -1,5 +1,7 @@
-import braveryIcon from '@renderer-shared/assets/champions/bravery-circle.png'
+import braveryIcon from '@renderer-shared/assets/champions/bravery-circle.png?inline'
 import { i18next } from '@renderer-shared/i18n'
+import { championBaseSplashUri } from '@renderer-shared/shards/league-client/game-data-assets'
+import { isGtimgUrl } from '@shared/shards/extra-assets'
 import type {
   Augment,
   ChampionSimple,
@@ -11,7 +13,7 @@ import type {
   Style,
   SummonerSpell
 } from '@shared/types/league-client/game-data'
-import { type MaybeRefOrGetter, shallowRef, toValue, watchEffect } from 'vue'
+import { type MaybeRefOrGetter, computed, shallowRef, toValue, watchEffect } from 'vue'
 
 import type {
   AkariResourceProviderValue,
@@ -161,7 +163,7 @@ function extractAkariLeagueClientPath(source: string) {
 function resolveCommunityDragonAssetUrl(source: string) {
   const normalizedSource = source.trim()
 
-  if (!normalizedSource) {
+  if (!normalizedSource || isGtimgUrl(normalizedSource)) {
     return null
   }
 
@@ -192,6 +194,10 @@ export function createStorybookAkariResourceProvider(
   options: StorybookAkariResourceProviderOptions
 ): AkariResourceProviderValue {
   const state = shallowRef(createEmptyState())
+  const augmentRarities = computed(
+    () => new Map(Array.from(state.value.augments, ([id, augment]) => [id, augment.rarity]))
+  )
+
   let loadingId = 0
 
   watchEffect(() => {
@@ -228,6 +234,7 @@ export function createStorybookAkariResourceProvider(
       get locale() {
         return toValue(options.locale)
       },
+
       get colorMode() {
         return toValue(options.colorMode)
       }
@@ -240,6 +247,14 @@ export function createStorybookAkariResourceProvider(
     },
 
     champions: {
+      get ids() {
+        return [...state.value.champions.keys()].filter((id) => id > 0 && id < 60000)
+      },
+
+      roles(id) {
+        return state.value.champions.get(id)?.roles ?? []
+      },
+
       name(id) {
         if (id === -3) {
           return i18next.t('champions.bravery', { ns: 'common' })
@@ -253,26 +268,39 @@ export function createStorybookAkariResourceProvider(
 
         return state.value.champions.get(id)?.name || id.toString()
       },
+
       icon(id) {
+        if (id >= 60000) {
+          return null
+        }
+
         if (id === -3) {
           return {
             id,
-            iconPath: braveryIcon,
-            source: 'url',
-            variant: 'bravery'
+            iconPath: braveryIcon
           }
         }
 
         return {
           id,
-          iconPath: `/lol-game-data/assets/v1/champion-icons/${id}.png`,
-          source: 'lcu',
-          variant: id === -1 ? 'unknown' : 'default'
+          iconPath: `/lol-game-data/assets/v1/champion-icons/${id}.png`
         }
       },
+
+      baseSplash(id) {
+        const champion = state.value.champions.get(id)
+
+        if (!champion) {
+          return null
+        }
+
+        return championBaseSplashUri(champion.alias)
+      },
+
       searchKeywords() {
         return []
       },
+
       aramBalance() {
         return null
       }
@@ -327,6 +355,7 @@ export function createStorybookAkariResourceProvider(
       name(id) {
         return state.value.perks.get(id)?.name || id.toString()
       },
+
       display(id) {
         const perk = state.value.perks.get(id)
 
@@ -365,6 +394,7 @@ export function createStorybookAkariResourceProvider(
       name(id) {
         return state.value.summonerSpells.get(id)?.name || id.toString()
       },
+
       display(id) {
         const spell = state.value.summonerSpells.get(id)
 
@@ -384,9 +414,14 @@ export function createStorybookAkariResourceProvider(
     },
 
     augments: {
+      get rarities() {
+        return augmentRarities.value
+      },
+
       name(id) {
         return state.value.augments.get(id)?.nameTRA || id.toString()
       },
+
       display(id): AugmentDisplayResource | null {
         const augment = state.value.augments.get(id)
 

@@ -11,7 +11,7 @@
           }"
           round
         />
-        <div class="min-w-0 truncate text-sm font-medium text-black dark:text-white">
+        <div class="text-la-fg min-w-0 truncate text-sm font-medium">
           <template v-if="hidePrivacy">
             {{ resources.champions.name(selectedParticipant.championId) }}
           </template>
@@ -37,7 +37,7 @@
       />
 
       <!-- hint -->
-      <div class="my-4 text-xs text-black/60 italic dark:text-white/60">
+      <div class="text-la-fg/60 my-4 text-xs italic">
         {{ t('matchCard.statsLine.hint') }}
       </div>
 
@@ -45,8 +45,8 @@
       <NScrollbar class="min-h-0 flex-1">
         <div class="grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-x-2 gap-y-4">
           <div class="flex flex-col" v-for="item of displayedItems">
-            <div class="text-xs text-black/60 dark:text-white/60">{{ item.name }}</div>
-            <div class="text-base font-bold text-black dark:text-white">
+            <div class="text-la-fg/60 text-xs">{{ item.name }}</div>
+            <div class="text-la-fg text-base font-bold">
               {{ item.formattedValue }}
             </div>
           </div>
@@ -63,7 +63,7 @@
           :points="[selectedFrameParticipant.position]"
         />
 
-        <div class="my-3 h-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 my-3 h-px"></div>
       </template>
 
       <!-- 右侧控制面板 -->
@@ -71,7 +71,7 @@
         <div class="flex flex-col gap-3">
           <!-- 玩家选择 -->
           <div class="flex w-full flex-col gap-2">
-            <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+            <div class="text-la-fg/60 text-xs font-semibold">
               {{ t('matchCard.statsLine.participant') }}
             </div>
 

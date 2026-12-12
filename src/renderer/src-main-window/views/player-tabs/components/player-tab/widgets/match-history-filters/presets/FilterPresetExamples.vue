@@ -1,11 +1,11 @@
 <template>
   <div class="flex w-full flex-col">
-    <div class="mb-2 text-center text-xs font-bold text-black/70 dark:text-white/70">
+    <div class="text-la-fg/70 mb-2 text-center text-xs font-bold">
       {{ t('playerTabs.matchHistory.filters.examples.title') }}
     </div>
 
     <div
-      class="example-preset mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 text-black/70 transition-colors hover:bg-black/4 hover:text-black/80 dark:text-white/60 dark:hover:bg-white/4 hover:dark:text-white/80"
+      class="example-preset text-la-fg/70 hover:bg-la-tint/4 hover:text-la-fg/80 dark:text-la-fg/60 mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 transition-colors"
       role="button"
       tabindex="0"
       @click="handleApplyCleanMatchSamplesPreset"
@@ -79,7 +79,7 @@
     </div>
 
     <div
-      class="example-preset mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 text-black/70 transition-colors hover:bg-black/4 hover:text-black/80 dark:text-white/60 dark:hover:bg-white/4 hover:dark:text-white/80"
+      class="example-preset text-la-fg/70 hover:bg-la-tint/4 hover:text-la-fg/80 dark:text-la-fg/60 mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 transition-colors"
       role="button"
       tabindex="0"
       @click="handleApplyKiwiJayceSlowAndSteadyPreset"
@@ -138,7 +138,7 @@
     </div>
 
     <div
-      class="example-preset mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 text-black/70 transition-colors hover:bg-black/4 hover:text-black/80 dark:text-white/60 dark:hover:bg-white/4 hover:dark:text-white/80"
+      class="example-preset text-la-fg/70 hover:bg-la-tint/4 hover:text-la-fg/80 dark:text-la-fg/60 mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 transition-colors"
       role="button"
       tabindex="0"
       @click="handleApplyStrongSelfPerformancePreset"
@@ -283,12 +283,7 @@ const handleApplyKiwiJayceSlowAndSteadyPreset = () => {
 }
 
 .example-preset:focus-visible {
-  background-color: rgb(0 0 0 / 0.04);
-  color: rgb(0 0 0 / 0.8);
-}
-
-[data-theme='dark'] .example-preset:focus-visible {
-  background-color: rgb(255 255 255 / 0.04);
-  color: rgb(255 255 255 / 0.8);
+  background-color: var(--la-color-control-hover);
+  color: var(--la-color-text-primary);
 }
 </style>

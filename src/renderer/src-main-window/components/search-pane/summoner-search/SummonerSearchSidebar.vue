@@ -1,12 +1,8 @@
 <template>
   <!-- left sidebar -->
-  <div
-    class="flex w-60 flex-col border-0 border-r border-solid border-white/10 bg-neutral-200 dark:bg-zinc-900"
-  >
+  <div class="bg-la-muted flex w-60 flex-col border-0 border-r border-solid border-white/10">
     <!-- group: recent searches -->
-    <div
-      class="flex items-center gap-2 border-b border-black/10 px-2 py-1 text-xs text-black/50 dark:border-white/10 dark:text-white/50"
-    >
+    <div class="border-la-line/10 text-la-fg/50 flex items-center gap-2 border-b px-2 py-1 text-xs">
       <NIcon><RecentlyViewed /></NIcon>
       <span class="whitespace-nowrap">{{ t('playerSearch.recentVisits') }}</span>
       <NInput
@@ -20,21 +16,19 @@
       />
     </div>
 
-    <div class="grow-3 basis-0 overflow-hidden border-b border-black/10 dark:border-white/10">
+    <div class="border-la-line/10 grow-3 basis-0 overflow-hidden border-b">
       <NScrollbar
         v-if="filteredPinnedSearchHistory.length > 0 || filteredUnpinnedSearchHistory.length > 0"
       >
         <!-- 置顶项目列表 -->
         <div v-if="filteredPinnedSearchHistory.length > 0">
-          <div
-            class="sticky top-0 bg-neutral-200 p-2 text-xs font-bold text-black/60 dark:bg-zinc-900 dark:text-white/60"
-          >
+          <div class="bg-la-muted text-la-fg/60 sticky top-0 p-2 text-xs font-bold">
             {{ t('playerSearch.pinned', { count: filteredPinnedSearchHistory.length }) }}
           </div>
 
           <div class="space-y-1 pb-1">
             <div
-              class="group mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+              class="group hover:bg-la-tint/10 mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors"
               v-for="player of filteredPinnedSearchHistory"
               @click="emits('navigateToSummoner', player.puuid, player.sgpServerId, true)"
               @mousedown="handleMouseDown"
@@ -63,9 +57,7 @@
                     {{ player.summoner.gameName }}
                   </div>
                 </div>
-                <div class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  #{{ player.summoner.tagLine }}
-                </div>
+                <div class="text-la-fg/60 text-[11px]">#{{ player.summoner.tagLine }}</div>
               </div>
 
               <!-- buttons -->
@@ -100,14 +92,14 @@
         <!-- 非置顶项目列表（样式完全同上） -->
         <div v-if="filteredUnpinnedSearchHistory.length > 0">
           <div
-            class="group sticky top-0 border-black/10 bg-neutral-200 p-2 text-xs font-bold text-black/60 dark:border-b dark:bg-zinc-900 dark:text-white/60"
+            class="group bg-la-muted text-la-fg/60 border-la-line/10 sticky top-0 p-2 text-xs font-bold dark:border-b"
           >
             {{ t('playerSearch.recent', { count: filteredUnpinnedSearchHistory.length }) }}
           </div>
 
           <div class="space-y-1 pb-1">
             <div
-              class="group mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+              class="group hover:bg-la-tint/10 mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors"
               v-for="player of filteredUnpinnedSearchHistory"
               @click="emits('navigateToSummoner', player.puuid, player.sgpServerId, true)"
               @mousedown="handleMouseDown"
@@ -136,9 +128,7 @@
                     {{ player.summoner.gameName }}
                   </div>
                 </div>
-                <div class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  #{{ player.summoner.tagLine }}
-                </div>
+                <div class="text-la-fg/60 text-[11px]">#{{ player.summoner.tagLine }}</div>
               </div>
 
               <!-- buttons -->
@@ -171,15 +161,13 @@
         </div>
       </NScrollbar>
 
-      <div class="flex h-full items-center justify-center text-black/50 dark:text-white/50" v-else>
+      <div class="text-la-fg/50 flex h-full items-center justify-center" v-else>
         {{ t('playerSearch.noRecentVisits') }}
       </div>
     </div>
 
     <!-- group: friends -->
-    <div
-      class="flex items-center gap-2 border-b border-black/10 px-2 py-1 text-xs text-black/50 dark:border-white/10 dark:text-white/50"
-    >
+    <div class="border-la-line/10 text-la-fg/50 flex items-center gap-2 border-b px-2 py-1 text-xs">
       <NIcon><GroupFilled /></NIcon>
       <span class="whitespace-nowrap">{{
         t('playerSearch.friends', { count: filteredSortedFriends.length })
@@ -200,7 +188,7 @@
       <NScrollbar v-if="filteredSortedFriends.length > 0">
         <div class="space-y-1 py-1">
           <div
-            class="mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+            class="hover:bg-la-tint/10 mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors"
             v-for="friend of filteredSortedFriends"
             :key="friend.puuid"
             @click="emits('navigateToSummoner', friend.puuid, null, true)"
@@ -210,7 +198,7 @@
             <div class="relative size-7">
               <LcuImage class="size-full rounded-full" :src="profileIconUri(friend.icon || 29)" />
               <div
-                class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full border-neutral-200 dark:border-neutral-800"
+                class="border-la-line/20 absolute -right-0.5 -bottom-0.5 size-2 rounded-full"
                 :class="{
                   'border bg-green-600 dark:bg-green-500': friend.availability === 'chat',
                   'border bg-cyan-500 dark:bg-cyan-400': friend.availability === 'dnd',
@@ -220,9 +208,7 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="mb-0.5 truncate text-xs font-bold">{{ friend.gameName }}</div>
-              <div class="text-[11px] text-neutral-500 dark:text-neutral-400">
-                #{{ friend.gameTag }}
-              </div>
+              <div class="text-la-fg/60 text-[11px]">#{{ friend.gameTag }}</div>
             </div>
 
             <div v-if="isFriendSpectatable(friend)" class="flex shrink-0 gap-1">
@@ -243,7 +229,7 @@
         </div>
       </NScrollbar>
 
-      <div class="flex h-full items-center justify-center text-black/50 dark:text-white/50" v-else>
+      <div class="text-la-fg/50 flex h-full items-center justify-center" v-else>
         {{ t('playerSearch.noFriends') }}
       </div>
     </div>

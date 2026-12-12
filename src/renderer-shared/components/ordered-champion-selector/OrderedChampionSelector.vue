@@ -4,9 +4,7 @@
       class="flex h-[min(56vh,26rem)] min-h-72 min-w-0 flex-col overflow-hidden"
       :aria-disabled="disabled"
     >
-      <div
-        class="flex h-10 shrink-0 items-center gap-1 border-b border-black/10 px-3 dark:border-white/10"
-      >
+      <div class="border-la-line/10 flex h-10 shrink-0 items-center gap-1 border-b px-3">
         <NInput
           :value="filterInput"
           class="max-w-60 min-w-36 flex-1"
@@ -26,19 +24,19 @@
       </div>
 
       <div
-        class="grid min-h-0 flex-1 grid-cols-[minmax(0,5fr)_minmax(0,4fr)] divide-x divide-black/10 dark:divide-white/10"
+        class="divide-la-line/10 grid min-h-0 flex-1 grid-cols-[minmax(0,5fr)_minmax(0,4fr)] divide-x"
       >
         <section class="flex min-w-0 flex-col overflow-hidden">
           <div
-            class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-black/10 px-3 dark:border-white/10"
+            class="border-la-line/10 flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3"
           >
             <span
-              class="shrink-0 text-xs font-semibold whitespace-nowrap text-black/82 dark:text-white/88"
+              class="text-la-fg/82 dark:text-la-fg/88 shrink-0 text-xs font-semibold whitespace-nowrap"
             >
               {{ t('automation.orderedChampionList.candidateTitle') }}
             </span>
             <span
-              class="shrink-0 text-right text-[10px] text-black/42 [font-variant-numeric:tabular-nums] dark:text-white/42"
+              class="text-la-fg/42 shrink-0 text-right text-[10px] [font-variant-numeric:tabular-nums]"
             >
               {{ selectedChampionIds.length }} / {{ champions.length }}
             </span>
@@ -50,7 +48,7 @@
 
           <div
             v-else-if="!filteredChampions.length"
-            class="flex min-h-0 flex-1 items-center justify-center px-4 text-center text-xs text-black/40 dark:text-white/40"
+            class="text-la-fg/40 flex min-h-0 flex-1 items-center justify-center px-4 text-center text-xs"
           >
             {{ t('automation.orderedChampionList.emptyCandidates') }}
           </div>
@@ -69,9 +67,9 @@
                 class="mb-0.5 box-border h-8 shrink-0 px-2"
               >
                 <NCheckbox
-                  class="box-border h-full w-full rounded px-1.5 py-1 transition-colors hover:bg-black/4 dark:hover:bg-white/5"
+                  class="hover:bg-la-tint/4 dark:hover:bg-la-tint/5 box-border h-full w-full rounded px-1.5 py-1 transition-colors"
                   :class="{
-                    'bg-black/4 dark:bg-white/6': selectedPositionById.has(champion.id)
+                    'bg-la-tint/4 dark:bg-la-tint/6': selectedPositionById.has(champion.id)
                   }"
                   :checked="selectedPositionById.has(champion.id)"
                   :disabled="disabled"
@@ -99,9 +97,9 @@
 
         <section class="flex min-w-0 flex-col overflow-hidden">
           <div
-            class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-black/10 px-3 dark:border-white/10"
+            class="border-la-line/10 flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3"
           >
-            <span class="text-xs font-semibold text-black/82 dark:text-white/88">
+            <span class="text-la-fg/82 dark:text-la-fg/88 text-xs font-semibold">
               {{ t('automation.orderedChampionList.selectedTitle') }}
             </span>
             <div class="flex items-center gap-1.5">
@@ -131,7 +129,7 @@
                 {{ t('automation.orderedChampionList.clearConfirm') }}
               </NPopconfirm>
               <span
-                class="shrink-0 text-right text-[10px] text-black/42 [font-variant-numeric:tabular-nums] dark:text-white/42"
+                class="text-la-fg/42 shrink-0 text-right text-[10px] [font-variant-numeric:tabular-nums]"
               >
                 {{ selectedChampionIds.length }}
               </span>
@@ -140,7 +138,7 @@
 
           <div
             v-if="!selectedChampions.length"
-            class="flex min-h-0 flex-1 items-center justify-center px-4 text-center text-xs leading-5 text-black/40 dark:text-white/40"
+            class="text-la-fg/40 flex min-h-0 flex-1 items-center justify-center px-4 text-center text-xs leading-5"
           >
             {{ t('automation.orderedChampionList.emptySelected') }}
           </div>
@@ -166,6 +164,7 @@
 <script setup lang="ts">
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
+import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { useScrollFollow } from '@renderer-shared/composables/useScrollFollow'
 import { isChampionNameMatch } from '@shared/utils/string-match'
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
@@ -175,7 +174,7 @@ import { Search as SearchIcon } from '@vicons/carbon'
 import { useVirtualList } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { NButton, NCheckbox, NIcon, NInput, NPopconfirm, NScrollbar, NSpin } from 'naive-ui'
-import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 
 import ChampionPositionFilter from './ChampionPositionFilter.vue'
 import SortableChampionRow from './SortableChampionRow.vue'
@@ -203,8 +202,8 @@ const props = withDefaults(
 const selectedChampionIds = defineModel<number[]>({ default: () => [] })
 const { t } = useTranslation()
 const dragModifiers = [RestrictToVerticalAxis]
-const candidateScrollbar = useTemplateRef('candidateScrollbar')
-const selectedScrollbar = useTemplateRef('selectedScrollbar')
+const candidateViewport = useScrollbarViewport('candidateScrollbar')
+const selectedViewport = useScrollbarViewport('selectedScrollbar')
 const selectedPosition = ref<OrderedChampionPosition | null>(null)
 const {
   inputValue: filterInput,
@@ -214,7 +213,7 @@ const {
   handleCompositionEnd: handleFilterCompositionEnd
 } = useCompositionAwareInput()
 
-useScrollFollow(() => selectedScrollbar.value?.scrollbarInstRef?.containerRef, {
+useScrollFollow(selectedViewport, {
   threshold: 4,
   behavior: 'smooth'
 })
@@ -258,8 +257,7 @@ const {
 })
 
 watchEffect(() => {
-  candidateVirtualContainerProps.ref.value =
-    candidateScrollbar.value?.scrollbarInstRef?.containerRef ?? null
+  candidateVirtualContainerProps.ref.value = candidateViewport.value
 })
 
 watch([filterQuery, selectedPosition], () => {

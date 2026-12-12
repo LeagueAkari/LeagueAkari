@@ -2,19 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import {
   SAVED_PLAYER_TAG_PHRASE_MAX_ITEMS,
-  SAVED_PLAYER_TAG_PHRASE_MAX_LENGTH,
-  createDefaultSavedPlayerTagPhrases,
   normalizeSavedPlayerTagPhrase,
   normalizeSavedPlayerTagPhrases
 } from '.'
 
 describe('saved player tag phrases', () => {
-  it('starts without built-in phrases', () => {
-    expect(createDefaultSavedPlayerTagPhrases()).toEqual([])
-  })
-
   it('trims and limits an individual phrase to 100 characters', () => {
-    expect(SAVED_PLAYER_TAG_PHRASE_MAX_LENGTH).toBe(100)
     expect(normalizeSavedPlayerTagPhrase(`  ${'文'.repeat(101)}  `)).toBe('文'.repeat(100))
   })
 

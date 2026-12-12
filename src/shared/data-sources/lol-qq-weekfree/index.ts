@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance } from 'axios'
-import axiosRetry from 'axios-retry'
+import * as rax from 'retry-axios'
 
 /**
  * 官方「每周免费英雄」页面使用的内容数据。
@@ -90,9 +90,10 @@ export class LolQqWeekFreeApi {
         }
       })
 
-    axiosRetry(this._http, {
-      retries: 2
-    })
+    this._http.defaults.raxConfig = {
+      retry: 2
+    }
+    rax.attach(this._http)
   }
 
   /** 解析逗号分隔的英雄 id 串，过滤非法项 */

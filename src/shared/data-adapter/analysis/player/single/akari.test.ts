@@ -55,18 +55,9 @@ describe('computeSingleAkariScore', () => {
     expect(
       computeSingleAkariScore({
         ...baseSummary,
-        visionScoreRatioToExpectedContribution: 2
+        visionScoreRatioToExpectedContribution: 3
       }).visionScore
     ).toBe(2)
-  })
-
-  it('does not award extra vision score above 200 percent expected contribution', () => {
-    const score = computeSingleAkariScore({
-      ...baseSummary,
-      visionScoreRatioToExpectedContribution: 3
-    })
-
-    expect(score.visionScore).toBe(2)
   })
 
   it('uses the 17 point scale at every component cap', () => {

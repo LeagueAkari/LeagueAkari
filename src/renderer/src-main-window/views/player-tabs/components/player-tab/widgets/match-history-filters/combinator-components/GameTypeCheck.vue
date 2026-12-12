@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10">
+  <div class="border-la-line/10 rounded border border-solid px-4 py-2">
     <div class="flex items-center gap-2">
       <div v-if="node.type === 'isMatchedGame'" class="flex items-center gap-1.5 text-sm font-bold">
         <NIcon size="16"><Games20Regular /></NIcon>
@@ -21,7 +21,7 @@
       </NButton>
     </div>
 
-    <div class="mt-2 text-xs text-black/50 dark:text-white/50">
+    <div class="text-la-fg/50 mt-2 text-xs">
       {{ t(`playerTabs.matchHistory.filters.descriptions.${node.type}`) }}
     </div>
   </div>

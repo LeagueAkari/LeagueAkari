@@ -10,7 +10,7 @@
     >
       <div class="flex w-115 max-w-full flex-wrap items-end justify-end gap-2">
         <div class="min-w-0 flex-[1_1_170px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.queue') }}
           </div>
           <NSelect
@@ -22,7 +22,7 @@
           ></NSelect>
         </div>
         <div class="min-w-0 flex-[1_1_112px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.tier') }}
           </div>
           <NSelect
@@ -34,7 +34,7 @@
           ></NSelect>
         </div>
         <div class="min-w-0 flex-[0_1_88px]">
-          <div class="mb-1 text-xs leading-4 text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 mb-1 text-xs leading-4">
             {{ t('toolkit.fakeRanked.division') }}
           </div>
           <NSelect
@@ -81,8 +81,8 @@
 </template>
 
 <script setup lang="ts">
-import SettingsRow from '@main-window/settings-navigation/NavigableSettingsRow.vue'
-import SettingsSection from '@main-window/settings-navigation/NavigableSettingsSection.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { AutoMiscRenderer } from '@renderer-shared/shards/auto-misc'
 import { useAutoMiscStore } from '@renderer-shared/shards/auto-misc/store'
@@ -130,12 +130,12 @@ const handleSet = async () => {
     await am.setRankedStatus(rankedStatus)
 
     if (!lcs.isConnected) {
-      message.success(t('toolkit.fakeRanked.saved'), { duration: 1000 })
+      message.success(() => t('toolkit.fakeRanked.saved'), { duration: 1000 })
       return
     }
 
     await am.applyRankedStatus(rankedStatus)
-    message.success(t('toolkit.fakeRanked.commonSuccess'), { duration: 1000 })
+    message.success(() => t('toolkit.fakeRanked.commonSuccess'), { duration: 1000 })
   } catch (error) {
     notification.warning({
       title: () => t('toolkit.fakeRanked.set.failedNotification.title'),

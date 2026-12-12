@@ -383,13 +383,15 @@ const sendInGameText = async (
       const code = error?.code as string | undefined
 
       if (code === 'AlreadySending') {
-        message.warning(t('cdTimer.window.alreadySending'))
+        message.warning(() => t('cdTimer.window.alreadySending'))
       } else if (code === 'GameClientNotForeground') {
-        message.warning(t('cdTimer.window.gameNotForeground'))
+        message.warning(() => t('cdTimer.window.gameNotForeground'))
       } else if (typeof error?.message === 'string' && error.message.includes('No function')) {
-        message.warning(t('cdTimer.window.nativeInjectionUnsupported'))
+        message.warning(() => t('cdTimer.window.nativeInjectionUnsupported'))
       } else {
-        message.warning(t('cdTimer.window.sendFailed', { reason: error?.message || String(error) }))
+        message.warning(() =>
+          t('cdTimer.window.sendFailed', { reason: error?.message || String(error) })
+        )
       }
     }
   }
@@ -416,7 +418,8 @@ const sendInGameText = async (
   transform: translate(-50%, -50%);
   width: 80px;
   height: 40px;
-  background-color: rgba(0, 0, 0, 0.65);
+  background-color: var(--la-cd-timer-backdrop);
+  color: white;
   pointer-events: none;
   display: flex;
   justify-content: center;

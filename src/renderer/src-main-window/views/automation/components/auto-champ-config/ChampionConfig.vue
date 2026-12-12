@@ -11,19 +11,19 @@
         <div class="flex items-center gap-2">
           <template v-if="selectedId">
             <LcuImage class="h-5 w-5" :src="championIconUri(selectedId)" />
-            <span class="text-sm font-medium text-black dark:text-white">
+            <span class="text-la-fg text-sm font-medium">
               {{ lcs.gameData.champions[selectedId]?.name }}
             </span>
           </template>
           <template v-else>
-            <span class="text-sm font-medium text-black dark:text-white">
+            <span class="text-la-fg text-sm font-medium">
               {{ t('automation.champConfig.championConfig.configure') }}
             </span>
           </template>
         </div>
       </template>
 
-      <div class="flex max-h-[520px] gap-4 text-xs text-black/80 dark:text-white/80">
+      <div class="text-la-fg/80 flex max-h-[520px] gap-4 text-xs">
         <div class="flex max-h-[520px] w-52 flex-col gap-2">
           <!-- filter -->
           <NInput
@@ -51,15 +51,13 @@
             <template #default="{ item }">
               <div
                 :class="[
-                  'mb-0.5 flex h-7 cursor-pointer items-center gap-2 rounded px-2 text-xs transition-colors last:mb-0 hover:bg-black/10 hover:text-black dark:hover:bg-white/10 dark:hover:text-white',
-                  item.value === selectedId
-                    ? 'bg-black/10 text-black dark:bg-white/10 dark:text-white'
-                    : 'text-black/60 dark:text-white/60'
+                  'hover:bg-la-tint/10 hover:text-la-fg mb-0.5 flex h-7 cursor-pointer items-center gap-2 rounded px-2 text-xs transition-colors last:mb-0',
+                  item.value === selectedId ? 'bg-la-tint/10 text-la-fg' : 'text-la-fg/60'
                 ]"
                 @click="handleChangeChampion(item.value)"
               >
                 <LcuImage
-                  class="mr-2 h-5 w-5 shrink-0 rounded-sm bg-black/10 dark:bg-white/10"
+                  class="bg-la-tint/10 mr-2 h-5 w-5 shrink-0 rounded-sm"
                   :src="championIconUri(item.value)"
                 />
                 <div class="mr-2 flex-1 truncate text-xs">
@@ -75,7 +73,7 @@
                       </NIcon>
                     </template>
                     <template v-else>
-                      <NIcon class="text-lg text-gray-500 dark:text-gray-400">
+                      <NIcon class="text-la-fg/60 text-lg">
                         <SubtractCircle16RegularIcon />
                       </NIcon>
                     </template>
@@ -97,7 +95,7 @@
                       </NIcon>
                     </template>
                     <template v-else>
-                      <NIcon class="ml-1 text-lg text-gray-500 dark:text-gray-400">
+                      <NIcon class="text-la-fg/60 ml-1 text-lg">
                         <SubtractCircle16RegularIcon />
                       </NIcon>
                     </template>
@@ -114,13 +112,13 @@
           </NVirtualList>
         </div>
 
-        <div class="h-full w-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 h-full w-px"></div>
 
         <!-- right content -->
         <div class="flex min-w-[540px] flex-1 flex-col" v-if="selectedId">
           <!-- modes -->
           <div class="mb-2">
-            <div class="mb-1 text-xs font-medium text-black/60 dark:text-white/60">
+            <div class="text-la-fg/60 mb-1 text-xs font-medium">
               {{ t('automation.champConfig.championConfig.targetMode') }}
             </div>
 
@@ -228,7 +226,7 @@
           <div class="flex gap-2">
             <!-- group: configure -->
             <div class="mb-2">
-              <div class="mb-1 text-xs font-medium text-black/60 dark:text-white/60">
+              <div class="text-la-fg/60 mb-1 text-xs font-medium">
                 {{ t('automation.champConfig.championConfig.configure') }}
               </div>
 
@@ -266,7 +264,7 @@
 
             <!-- group: position -->
             <div class="mb-2" v-if="currentType === 'ranked'">
-              <div class="mb-1 text-xs font-medium text-black/60 dark:text-white/60">
+              <div class="text-la-fg/60 mb-1 text-xs font-medium">
                 {{ t('automation.champConfig.championConfig.position') }}
               </div>
 
@@ -380,12 +378,12 @@
 
           <!-- runes editor -->
           <div
-            class="mb-2 flex flex-1 items-center justify-center rounded-sm bg-black/5 p-4 dark:bg-white/5"
+            class="bg-la-tint/5 mb-2 flex flex-1 items-center justify-center rounded-sm p-4"
             v-if="currentConfig === 'runes'"
           >
             <RuneV2Edit v-model:page="tempEditingRunes" v-if="tempEditingRunes" />
             <div
-              class="flex h-full flex-col items-center justify-center gap-2 text-sm text-black/60 dark:text-white/60"
+              class="text-la-fg/60 flex h-full flex-col items-center justify-center gap-2 text-sm"
               v-else
             >
               <span>
@@ -399,7 +397,7 @@
 
           <!-- spells editor -->
           <div
-            class="mb-2 flex flex-1 items-center justify-center rounded-sm bg-black/5 p-4 dark:bg-white/5"
+            class="bg-la-tint/5 mb-2 flex flex-1 items-center justify-center rounded-sm p-4"
             v-else-if="currentConfig === 'spells'"
           >
             <SummonerSpellEdit
@@ -408,7 +406,7 @@
               v-model:spell-ids="tempEditingSpells"
             />
             <div
-              class="flex h-full flex-col items-center justify-center gap-2 text-sm text-black/60 dark:text-white/60"
+              class="text-la-fg/60 flex h-full flex-col items-center justify-center gap-2 text-sm"
               v-else
             >
               <span>
@@ -459,7 +457,7 @@
         <!-- no champion placeholder -->
         <div
           v-else
-          class="flex h-full min-w-[540px] items-center justify-center text-sm text-black/60 dark:text-white/60"
+          class="text-la-fg/60 flex h-full min-w-[540px] items-center justify-center text-sm"
         >
           <span>{{ t('automation.champConfig.championConfig.noChampionPlaceholder') }}</span>
         </div>

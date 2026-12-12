@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-2 rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10">
+  <div class="border-la-line/10 space-y-2 rounded border border-solid px-4 py-2">
     <div class="flex items-center gap-2">
       <div class="flex items-center gap-1.5 text-sm font-bold">
         <NIcon size="16"><Person20Regular /></NIcon>
@@ -39,7 +39,7 @@
         class="w-60! max-w-full"
       />
 
-      <div class="text-xs text-black/50 italic dark:text-white/50">
+      <div class="text-la-fg/50 text-xs italic">
         {{ t('playerTabs.matchHistory.filters.searchHint') }}
       </div>
     </div>
@@ -47,7 +47,7 @@
     <CombinatorComp v-if="childNode" :node="childNode" />
     <div
       v-else
-      class="flex h-16 items-center justify-center rounded border border-dashed border-black/20 dark:border-white/20"
+      class="border-la-line/20 flex h-16 items-center justify-center rounded border border-dashed"
     >
       <NDropdown trigger="click" :options="combinators" size="small" @select="handleAddNode">
         <NButton tertiary size="tiny" type="primary">

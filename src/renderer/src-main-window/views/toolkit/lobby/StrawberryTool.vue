@@ -82,8 +82,8 @@
 
 <script setup lang="tsx">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
-import SettingsRow from '@renderer-shared/components/SettingsRow.vue'
-import SettingsSection from '@renderer-shared/components/SettingsSection.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useComponentName } from '@renderer-shared/composables/useComponentName'
 import { useInstance } from '@renderer-shared/shards'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
@@ -232,10 +232,10 @@ const setChampion = async () => {
       mapId || 1,
       difficulty || 1
     )
-    message.success(t('toolkit.strawberry.requestSent'))
+    message.success(() => t('toolkit.strawberry.requestSent'))
   } catch (error) {
     logger.warn(componentName, 'Failed to set Strawberry champion', error)
-    message.warning(
+    message.warning(() =>
       t('toolkit.strawberry.champion.failedMessage', { reason: (error as any).message })
     )
   } finally {
@@ -257,10 +257,12 @@ const setMap = async () => {
   try {
     const [contentId, itemIdRaw] = currentMapUnionId.value.split(',')
     await lc.api.lobby.setStrawberryMapId({ contentId, itemId: Number(itemIdRaw) })
-    message.success(t('toolkit.strawberry.requestSent'))
+    message.success(() => t('toolkit.strawberry.requestSent'))
   } catch (error) {
     logger.warn(componentName, 'Failed to set Strawberry map', error)
-    message.warning(t('toolkit.strawberry.map.failedMessage', { reason: (error as any).message }))
+    message.warning(() =>
+      t('toolkit.strawberry.map.failedMessage', { reason: (error as any).message })
+    )
   } finally {
     isSettingMap.value = false
   }
@@ -302,10 +304,10 @@ const setDifficulty = async () => {
   try {
     const loadoutsContentId = accountScopeLoadouts.value[0].id
     await lc.api.loadouts.setStrawberryDifficulty(loadoutsContentId, currentDifficulty.value)
-    message.success(t('toolkit.strawberry.requestSent'))
+    message.success(() => t('toolkit.strawberry.requestSent'))
   } catch (error) {
     logger.warn(componentName, 'Failed to set Strawberry difficulty', error)
-    message.warning(
+    message.warning(() =>
       t('toolkit.strawberry.difficulty.failedMessage', { reason: (error as any).message })
     )
   } finally {

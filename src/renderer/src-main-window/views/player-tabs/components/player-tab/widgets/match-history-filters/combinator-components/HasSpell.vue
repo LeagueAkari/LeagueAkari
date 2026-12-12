@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-2 rounded border border-solid border-black/10 px-4 py-2 dark:border-white/10">
+  <div class="border-la-line/10 space-y-2 rounded border border-solid px-4 py-2">
     <div class="flex items-center gap-2">
       <div class="flex items-center gap-1.5 text-sm font-bold">
         <NIcon size="16"><Flash20Regular /></NIcon>
@@ -15,7 +15,7 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <div class="w-20 shrink-0 text-sm text-black/80 dark:text-white/80">
+      <div class="text-la-fg/80 w-20 shrink-0 text-sm">
         {{ t('playerTabs.matchHistory.filters.select') }}
       </div>
 
@@ -31,7 +31,7 @@
     </div>
 
     <div class="flex items-center gap-2">
-      <div class="w-20 shrink-0 text-sm text-black/80 dark:text-white/80">
+      <div class="text-la-fg/80 w-20 shrink-0 text-sm">
         {{ t('playerTabs.matchHistory.filters.atPosition') }}
       </div>
 

@@ -270,8 +270,8 @@ watch(
   }
 
   .app-sidebar__logo-icon {
-    color: rgba(248, 63, 111);
-    filter: drop-shadow(0 0 8px rgba(248, 63, 111, 0.3));
+    color: var(--la-color-brand);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--la-color-brand) 30%, transparent));
     transition:
       filter 0.2s,
       opacity 0.2s;
@@ -291,7 +291,7 @@ watch(
 
   .app-sidebar__logo-toggle {
     position: absolute;
-    color: rgba(0, 0, 0, 1);
+    color: var(--la-color-foreground);
     transition:
       opacity 0.2s ease,
       color 0.2s ease,
@@ -300,14 +300,6 @@ watch(
 
     &:active {
       transform: scale(0.9);
-    }
-
-    [data-theme='dark'] & {
-      color: rgba(255, 255, 255, 1);
-    }
-
-    [data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) & {
-      color: color-mix(in oklch, var(--la-color-text-themed) 92%, transparent);
     }
   }
 
@@ -329,7 +321,7 @@ watch(
     cursor: ew-resize;
 
     &:hover .app-sidebar__expand-line-inner {
-      background-color: #f83f6f;
+      background-color: var(--la-color-brand);
     }
 
     .app-sidebar__expand-line-inner {

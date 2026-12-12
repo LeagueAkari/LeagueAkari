@@ -38,7 +38,7 @@
     <CombinatorComp v-if="childNode" :node="childNode" />
     <div
       v-else
-      class="flex h-16 items-center justify-center rounded border border-dashed border-black/20 dark:border-white/20"
+      class="border-la-line/20 flex h-16 items-center justify-center rounded border border-dashed"
     >
       <NDropdown trigger="click" :options="combinators" size="small" @select="handleAddNode">
         <NButton tertiary size="tiny" type="primary">

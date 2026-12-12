@@ -1,9 +1,7 @@
 import { USER_AGENT } from '@shared/constants/common'
 import axios from 'axios'
-import { AxiosRetry } from 'axios-retry'
 import luaparse from 'luaparse'
-
-const axiosRetry = require('axios-retry').default as AxiosRetry
+import * as rax from 'retry-axios'
 
 export interface BalanceType {
   id: number
@@ -43,9 +41,7 @@ export class LolFandomWikiApi {
   }
 
   constructor() {
-    axiosRetry(this._http, {
-      retries: 2
-    })
+    rax.attach(this._http)
   }
 
   async getBalance() {

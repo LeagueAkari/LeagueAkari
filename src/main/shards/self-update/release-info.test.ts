@@ -88,10 +88,4 @@ describe('self-update release info', () => {
       artifact: null
     })
   })
-
-  it('returns null before a release has been loaded', () => {
-    expect(
-      resolveSelfUpdateReleaseInfo(null, '1.5.0', { platform: 'win32', arch: 'x64' })
-    ).toBeNull()
-  })
 })

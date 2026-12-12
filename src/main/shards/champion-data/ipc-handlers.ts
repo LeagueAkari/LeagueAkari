@@ -1,68 +1,47 @@
-import {
-  CHAMPION_DATA_CAPABILITIES,
-  type ChampionDataPreferences,
-  type ChampionDataQuery,
-  type ChampionDataSourceId
-} from '@shared/data-adapter/champion-data'
+import type { ChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
+import type {
+  ChampionDataSourcePreferences,
+  FlashPosition,
+  OpggChampionDataPreferences,
+  Qq101ChampionDataPreferences
+} from '@shared/types/champion-data'
 
 import type { AkariIpcMain } from '../ipc'
-import type { ChampionDataMainContext, ChampionDataService } from './context'
-import { ChampionDataRequestController } from './request-controller'
+import type { ChampionDataMainContext } from './context'
 
 export class ChampionDataIpcHandlers {
-  private readonly _requests = new ChampionDataRequestController()
-
   constructor(
     private readonly _context: ChampionDataMainContext,
-    private readonly _ipc: AkariIpcMain,
-    private readonly _service: ChampionDataService
+    private readonly _ipc: AkariIpcMain
   ) {}
 
   register() {
-    const { namespace, settingService, settings, state } = this._context
-
-    this._ipc.onCall(namespace, 'getAvailability', () => state.availability)
-    this._ipc.onCall(namespace, 'getCapabilities', () => CHAMPION_DATA_CAPABILITIES)
     this._ipc.onCall(
-      namespace,
-      'loadPatches',
-      (event, requestId: string, query: ChampionDataQuery) =>
-        this._requests.run(event.sender.id, requestId, (signal) =>
-          this._service.loadPatches(query, { signal })
-        )
+      this._context.namespace,
+      'setAutomation',
+      (_, value: ChampionDataAutomationSettings) =>
+        this._context.settingService.set('automation', value)
     )
     this._ipc.onCall(
-      namespace,
-      'loadOverview',
-      (event, requestId: string, query: ChampionDataQuery) =>
-        this._requests.run(event.sender.id, requestId, (signal) =>
-          this._service.loadOverview(query, { signal })
-        )
+      this._context.namespace,
+      'setSourcePreferences',
+      (_, value: ChampionDataSourcePreferences) =>
+        this._context.settingService.set('sourcePreferences', value)
     )
     this._ipc.onCall(
-      namespace,
-      'loadDetails',
-      (event, requestId: string, query: ChampionDataQuery, championId: number) =>
-        this._requests.run(event.sender.id, requestId, (signal) =>
-          this._service.loadDetails(query, championId, { signal })
-        )
+      this._context.namespace,
+      'setOpggPreferences',
+      (_, value: OpggChampionDataPreferences) =>
+        this._context.settingService.set('opggPreferences', value)
     )
-    this._ipc.onCall(namespace, 'cancelRequest', (event, requestId: string) =>
-      this._requests.cancel(event.sender.id, requestId)
+    this._ipc.onCall(this._context.namespace, 'setFlashPosition', (_, value: FlashPosition) =>
+      this._context.settingService.set('flashPosition', value)
     )
-    this._ipc.onCall(namespace, 'setPreferredSource', async (_, source: ChampionDataSourceId) => {
-      await settingService.set('preferredSource', source)
-    })
     this._ipc.onCall(
-      namespace,
-      'setPreferences',
-      async (_, preferences: Partial<ChampionDataPreferences>) => {
-        await settingService.set('preferences', { ...settings.preferences, ...preferences })
-      }
+      this._context.namespace,
+      'setQq101Preferences',
+      (_, value: Qq101ChampionDataPreferences) =>
+        this._context.settingService.set('qq101Preferences', value)
     )
-  }
-
-  dispose() {
-    this._requests.cancelAll()
   }
 }

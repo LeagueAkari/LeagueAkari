@@ -128,20 +128,9 @@ export const usePlayerTabsStore = defineStore('shard:player-tabs-renderer', () =
     return tabs.value.find((t) => t.puuid === puuid)
   }
 
-  const moveTabToIndex = (tabId: string, toIndex: number) => {
-    const fromIndex = tabs.value.findIndex((tab) => tab.id === tabId)
-
-    if (fromIndex === -1) {
-      return
-    }
-
-    const updatedTabs = [...tabs.value]
-    const [tab] = updatedTabs.splice(fromIndex, 1)
-    const targetIndex = Math.min(Math.max(toIndex, 0), updatedTabs.length)
-
-    updatedTabs.splice(targetIndex, 0, tab)
-
-    tabs.value = updatedTabs
+  const setTabOrder = (order: string[]) => {
+    const byId = new Map(tabs.value.map((tab) => [tab.id, tab]))
+    tabs.value = order.map((id) => byId.get(id)!)
   }
 
   const closeAllTabs = () => {
@@ -208,7 +197,7 @@ export const usePlayerTabsStore = defineStore('shard:player-tabs-renderer', () =
     closeToTheRight: closeTabsToTheRight,
     canCloseOtherTabs,
     canCloseTabsToTheRight,
-    moveTabToIndex,
+    setTabOrder,
 
     updateTabData
   }

@@ -1,4 +1,4 @@
-import { Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
+import { Config, Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
 import type { GtimgHeroListJs } from '@shared/data-sources/gtimg'
 
 import { AkariIpcRenderer } from '../ipc'
@@ -6,6 +6,7 @@ import { PiniaMobxUtilsRenderer } from '../pinia-mobx-utils'
 import {
   EXTRA_ASSETS_MAIN_NAMESPACE,
   EXTRA_ASSETS_RENDERER_NAMESPACE,
+  type ExtraAssetsRendererConfig,
   type ExtraAssetsRendererContext
 } from './context'
 import { syncExtraAssetsState } from './state-sync'
@@ -18,7 +19,8 @@ export class ExtraAssetsRenderer implements IAkariShardInitDispose {
 
   constructor(
     @Dep(PiniaMobxUtilsRenderer) piniaMobxUtils: PiniaMobxUtilsRenderer,
-    @Dep(AkariIpcRenderer) private readonly _ipc: AkariIpcRenderer
+    @Dep(AkariIpcRenderer) private readonly _ipc: AkariIpcRenderer,
+    @Config() private readonly _config?: ExtraAssetsRendererConfig
   ) {
     this._context = {
       piniaMobxUtils
@@ -26,7 +28,7 @@ export class ExtraAssetsRenderer implements IAkariShardInitDispose {
   }
 
   async onInit() {
-    await syncExtraAssetsState(this._context)
+    await syncExtraAssetsState(this._context, this._config)
   }
 
   /**

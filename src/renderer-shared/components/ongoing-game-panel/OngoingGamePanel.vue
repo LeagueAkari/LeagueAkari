@@ -1,12 +1,15 @@
 <template>
   <div
-    class="ongoing-game-panel h-(--la-ongoing-game-height) w-(--la-ongoing-game-width)"
-    :class="{ 'ongoing-game-panel--draft': isDraftMode }"
+    class="ongoing-game-panel relative isolate h-(--la-ongoing-game-height) w-(--la-ongoing-game-width)"
     :style="{
       '--la-ongoing-game-height': contentHeight + 'px',
       '--la-ongoing-game-width': contentWidth + 'px'
     }"
   >
+    <Transition name="draft-grid">
+      <div v-if="isDraftMode" class="draft-grid" aria-hidden="true"></div>
+    </Transition>
+
     <NScrollbar v-if="!isInIdleState" x-scrollable>
       <div
         class="m relative mx-auto box-border flex flex-col gap-4 p-4"
@@ -34,30 +37,30 @@
       >
         <template v-if="ongoingGame.settings.enabled">
           <template v-if="!ongoingGame.isConnected">
-            <NIcon class="text-6xl text-black/30 dark:text-white/30" :component="PlugConnected" />
-            <div class="text-base font-normal text-black/60 dark:text-white/80">
+            <NIcon class="text-la-fg/30 text-6xl" :component="PlugConnected" />
+            <div class="text-la-fg/60 dark:text-la-fg/80 text-base font-normal">
               {{ t('ongoingGame.panel.disconnected') }}
             </div>
           </template>
 
           <template v-else-if="ongoingGame.isSpectating">
-            <NIcon class="text-6xl text-black/30 dark:text-white/30" :component="TimeOutline" />
-            <div class="text-base font-normal text-black/60 dark:text-white/80">
+            <NIcon class="text-la-fg/30 text-6xl" :component="TimeOutline" />
+            <div class="text-la-fg/60 dark:text-la-fg/80 text-base font-normal">
               {{ t('ongoingGame.panel.waitingForSpectate') }}
             </div>
           </template>
 
           <template v-else>
-            <NIcon class="text-6xl text-black/30 dark:text-white/30" :component="GameController" />
-            <div class="text-base font-normal text-black/60 dark:text-white/80">
+            <NIcon class="text-la-fg/30 text-6xl" :component="GameController" />
+            <div class="text-la-fg/60 dark:text-la-fg/80 text-base font-normal">
               {{ t('ongoingGame.panel.noOngoingGame') }}
             </div>
           </template>
         </template>
 
         <template v-else>
-          <NIcon class="text-6xl text-black/30 dark:text-white/30" :component="Forbid" />
-          <div class="text-base font-normal text-black/60 dark:text-white/80">
+          <NIcon class="text-la-fg/30 text-6xl" :component="Forbid" />
+          <div class="text-la-fg/60 dark:text-la-fg/80 text-base font-normal">
             {{ t('ongoingGame.panel.disabled') }}
           </div>
         </template>
@@ -268,35 +271,26 @@ provideOngoingGamePanel({
 </script>
 
 <style scoped>
-.ongoing-game-panel {
-  position: relative;
-  isolation: isolate;
-  --draft-grid-bg-color: color-mix(in oklch, black 4%, transparent);
-  --draft-grid-line-color: color-mix(in oklch, var(--la-color-text-themed) 20%, transparent);
-
-  [data-theme='dark'] & {
-    --draft-grid-bg-color: color-mix(in oklch, white 5%, transparent);
-    --draft-grid-line-color: color-mix(in oklch, var(--la-color-text-themed) 60%, transparent);
-  }
-}
-
-.ongoing-game-panel::before {
-  content: '';
+.draft-grid {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0;
-  background-color: var(--draft-grid-bg-color);
+  background-color: var(--la-draft-grid-bg-color);
   background-image:
-    linear-gradient(var(--draft-grid-line-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--draft-grid-line-color) 1px, transparent 1px);
+    linear-gradient(var(--la-draft-grid-line-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--la-draft-grid-line-color) 1px, transparent 1px);
   background-position: center top;
   background-size: 28px 28px;
+}
+
+.draft-grid-enter-active,
+.draft-grid-leave-active {
   transition: opacity 0.2s ease;
 }
 
-.ongoing-game-panel--draft::before {
-  opacity: 1;
+.draft-grid-enter-from,
+.draft-grid-leave-to {
+  opacity: 0;
 }
 </style>

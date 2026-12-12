@@ -59,7 +59,7 @@
 
     <div
       v-if="matchHistoryLoadingState === 'loading'"
-      class="pointer-events-none absolute inset-0 flex h-full w-full items-center justify-center gap-1 rounded text-xs text-black/60 dark:bg-white/5 dark:text-white/60"
+      class="text-la-fg/60 dark:bg-la-tint/5 pointer-events-none absolute inset-0 flex h-full w-full items-center justify-center gap-1 rounded text-xs"
     >
       <div class="flex items-center gap-1">
         <NSpin :size="16" />
@@ -69,7 +69,7 @@
 
     <div
       v-else-if="matchHistoryLoadingState === 'error'"
-      class="absolute inset-0 flex h-full w-full items-center justify-center gap-1 rounded text-xs text-orange-600 dark:bg-white/5 dark:text-orange-300"
+      class="dark:bg-la-tint/5 absolute inset-0 flex h-full w-full items-center justify-center gap-1 rounded text-xs text-orange-600 dark:text-orange-300"
     >
       <div class="flex flex-col items-center gap-2">
         <div>{{ t('ongoingGame.playerCard.errorLoadingMatchHistory') }}</div>
@@ -82,7 +82,7 @@
 
     <div
       v-else-if="matches.length === 0"
-      class="pointer-events-none absolute inset-0 flex h-full w-full items-center justify-center rounded text-xs text-black/60 dark:bg-white/5 dark:text-white/60"
+      class="text-la-fg/60 dark:bg-la-tint/5 pointer-events-none absolute inset-0 flex h-full w-full items-center justify-center rounded text-xs"
     >
       <div class="flex flex-col items-center gap-2">
         {{ t('ongoingGame.playerCard.empty') }}
@@ -153,26 +153,26 @@ const getMatchItemThemeClass = (match: {
 
   if (isNeutral) {
     return {
-      bg: 'bg-[rgba(200,200,200,0.45)] dark:bg-[rgba(255,255,255,0.15)]',
-      border: 'border-[rgba(200,200,200,1)] dark:border-[rgba(255,255,255,0.6)]',
-      text: 'text-black dark:text-white',
-      resultText: 'text-black dark:text-white/80'
+      bg: 'bg-la-player-history-neutral',
+      border: 'border-la-player-history-neutral-line dark:border-la-player-history-neutral-line/60',
+      text: 'text-la-fg',
+      resultText: 'text-la-fg dark:text-la-fg/80'
     }
   }
 
   if (match.participant.winResult === 'win') {
     return {
-      bg: 'bg-[rgba(96,165,250,0.35)] dark:bg-[rgba(59,130,246,0.25)]',
-      border: 'border-[rgba(96,165,250,1)] dark:border-[rgba(59,130,246,0.6)]',
-      text: 'text-black/80 dark:text-white/80',
+      bg: 'bg-la-player-history-win',
+      border: 'border-la-player-history-win-line dark:border-la-player-history-win-line/60',
+      text: 'text-la-fg/80',
       resultText: 'text-blue-600 dark:text-blue-300'
     }
   }
 
   return {
-    bg: 'bg-[rgba(243,73,72,0.3)] dark:bg-[rgba(243,73,72,0.25)]',
-    border: 'border-[rgba(243,73,72,1)] dark:border-[rgba(243,73,72,0.6)]',
-    text: 'text-black/80 dark:text-white/80',
+    bg: 'bg-la-player-history-loss',
+    border: 'border-la-player-history-loss-line dark:border-la-player-history-loss-line/60',
+    text: 'text-la-fg/80',
     resultText: 'text-red-700 dark:text-red-300'
   }
 }

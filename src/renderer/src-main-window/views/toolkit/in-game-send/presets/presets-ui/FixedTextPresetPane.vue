@@ -25,7 +25,7 @@
       >
         <div class="box-border flex h-7 items-center justify-between gap-2 pl-2">
           <div
-            class="flex min-w-0 items-baseline gap-1.5 text-xs leading-7 font-medium text-black/78 dark:text-white/84"
+            class="text-la-fg/78 dark:text-la-fg/84 flex min-w-0 items-baseline gap-1.5 text-xs leading-7 font-medium"
           >
             {{ t('listTitle') }}
           </div>
@@ -114,8 +114,8 @@
               class="min-w-0 overflow-hidden text-[15px] leading-7 text-ellipsis whitespace-nowrap"
               :class="
                 getTrimmedTitle(draftTitle)
-                  ? 'font-[650] text-black/82 dark:text-white/86'
-                  : 'font-medium text-black/38 dark:text-white/38'
+                  ? 'text-la-fg/82 dark:text-la-fg/86 font-[650]'
+                  : 'text-la-fg/38 font-medium'
               "
             >
               {{ getDisplayTitle(draftTitle) }}
@@ -179,7 +179,6 @@
           class="flex-1"
           :model-key="selectedItem.id"
           :initial-value="draftContent"
-          :model-uri="`inmemory://league-akari/in-game-send-fixed-text/${selectedItem.id}.txt`"
           variant="plain-text"
           :max-length="contentMaxLength"
           :expanded-title="t('expandedTitle', { title: getDisplayTitle(draftTitle) })"
@@ -200,7 +199,7 @@
             :class="
               draftContentLength >= contentMaxLength
                 ? 'text-orange-700/85 dark:text-orange-400/90'
-                : 'text-black/45 dark:text-white/45'
+                : 'text-la-fg/45'
             "
           >
             {{ draftContentLength }} / {{ contentMaxLength }}
@@ -255,7 +254,7 @@
 
 <script setup lang="ts">
 import ShortcutSelector from '@main-window/components/ShortcutSelector.vue'
-import SettingsRow from '@renderer-shared/components/SettingsRow.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import { useComponentName } from '@renderer-shared/composables/useComponentName'
 import { useInstance } from '@renderer-shared/shards'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
@@ -440,12 +439,12 @@ const saveCurrent = async () => {
     draftContent.value = content
     draftContentLength.value = content.length
     isDirty.value = false
-    message.success(t('saved'))
+    message.success(() => t('saved'))
 
     return true
   } catch (error) {
     logger.warn(componentName, 'Failed to update fixed text preset', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
     return false
   } finally {
     isSaving.value = false
@@ -525,7 +524,7 @@ const handleCreate = async () => {
     titleInputRef.value?.focus()
   } catch (error) {
     logger.warn(componentName, 'Failed to create fixed text preset', error)
-    message.error(t('createFailed'))
+    message.error(() => t('createFailed'))
   } finally {
     isCreating.value = false
   }
@@ -551,10 +550,10 @@ const handleDelete = async (id: string) => {
       isEditingTitle.value = false
     }
 
-    message.success(t('deleted'))
+    message.success(() => t('deleted'))
   } catch (error) {
     logger.warn(componentName, 'Failed to delete fixed text preset', error)
-    message.error(t('deleteFailed'))
+    message.error(() => t('deleteFailed'))
   }
 }
 
@@ -587,10 +586,10 @@ const handleShortcutUpdate = async (shortcutId: string | null) => {
 
   try {
     await fixedTextPreset.setShortcut(selectedItem.value.id, shortcutId)
-    message.success(t('saved'))
+    message.success(() => t('saved'))
   } catch (error) {
     logger.warn(componentName, 'Failed to update fixed text preset shortcut', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   }
 }
 
@@ -603,7 +602,7 @@ const handleSend = async () => {
 
   if (sent) {
     const title = getTrimmedTitle(selectedItem.value.title)
-    message.success(title ? t('sendSucceededWithTitle', { title }) : t('sendSucceeded'))
+    message.success(() => (title ? t('sendSucceededWithTitle', { title }) : t('sendSucceeded')))
   }
 }
 </script>

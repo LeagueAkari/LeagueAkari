@@ -4,5 +4,5 @@
 }
 
 .card-header-title.disabled {
-  color: rgba(255, 255, 255, 0.35);
+  color: color-mix(in srgb, var(--la-color-foreground) 35%, transparent);
 }

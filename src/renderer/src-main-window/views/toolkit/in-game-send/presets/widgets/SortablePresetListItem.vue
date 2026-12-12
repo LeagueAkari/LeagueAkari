@@ -4,8 +4,8 @@
     class="group box-border flex min-h-8 w-full flex-none items-center justify-between gap-1 rounded-[5px] py-1 pr-0.5 pl-0.5 text-inherit transition-[background-color,box-shadow,opacity] duration-150 select-none"
     :class="[
       active
-        ? 'active bg-black/15 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/10'
-        : 'bg-transparent hover:bg-black/10 dark:hover:bg-white/10',
+        ? 'active bg-la-tint/15 hover:bg-la-tint/15 dark:bg-la-tint/10 dark:hover:bg-la-tint/10'
+        : 'hover:bg-la-tint/10 bg-transparent',
       {
         'ring-akari-500/35 bg-akari-500/8 dark:bg-akari-400/10 ring-1':
           isDropTarget && !isDragSource,
@@ -17,7 +17,7 @@
     <button
       ref="handle"
       type="button"
-      class="inline-flex size-5.5 flex-none cursor-grab items-center justify-center rounded border-0 bg-transparent p-0 text-black/32 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600/50 active:cursor-grabbing dark:text-white/35"
+      class="text-la-fg/32 dark:text-la-fg/35 inline-flex size-5.5 flex-none cursor-grab items-center justify-center rounded border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600/50 active:cursor-grabbing"
       :aria-label="dragLabel"
       :title="dragLabel"
     >
@@ -42,11 +42,11 @@
         :class="
           active
             ? trimmedTitle
-              ? 'font-medium text-black dark:text-white'
-              : 'font-medium text-black/52 dark:text-white/55'
+              ? 'text-la-fg font-medium'
+              : 'text-la-fg/52 dark:text-la-fg/55 font-medium'
             : trimmedTitle
-              ? 'text-black/82 dark:text-white/86'
-              : 'text-black/38 dark:text-white/38'
+              ? 'text-la-fg/82 dark:text-la-fg/86'
+              : 'text-la-fg/38'
         "
       >
         {{ trimmedTitle || unnamedLabel }}
@@ -66,7 +66,7 @@
         <NButton
           size="tiny"
           quaternary
-          class="flex-none text-inherit opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-500! focus-visible:opacity-100 dark:text-white/80 dark:hover:text-red-400!"
+          class="dark:text-la-fg/80 flex-none text-inherit opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-500! focus-visible:opacity-100 dark:hover:text-red-400!"
           :class="{ 'opacity-100': deleteConfirmShown }"
           :aria-label="deleteLabel"
           @click.stop

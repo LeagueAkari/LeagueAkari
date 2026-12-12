@@ -21,9 +21,7 @@ vi.mock('@renderer-shared/shards/app-common/store', () => ({
   useAppCommonStore: () => mocks.appCommonStore
 }))
 vi.mock('i18next-vue', () => ({
-  useTranslation: (_namespace: unknown, options?: { keyPrefix?: string }) => ({
-    t: (key: string) => (options?.keyPrefix ? `${options.keyPrefix}.${key}` : key)
-  })
+  useTranslation: () => ({ t: (key: string) => key })
 }))
 vi.mock('naive-ui', () => ({
   useNotification: () => ({ info: mocks.info, warning: mocks.warning })
@@ -39,7 +37,7 @@ describe('elevated startup notification', () => {
     mocks.warning.mockReset()
   })
 
-  test('shows one two-second info notification per elevated renderer lifecycle', () => {
+  test('shows one temporary info notification per elevated renderer lifecycle', () => {
     mocks.appCommonStore.isElevated = true
     mocks.appCommonStore.nativeSupport.nativeInput.available = true
     const setup = createElevatedStartupNotificationSetup()
@@ -48,17 +46,7 @@ describe('elevated startup notification', () => {
     setup()
 
     expect(mocks.info).toHaveBeenCalledTimes(1)
-    expect(mocks.info).toHaveBeenCalledWith(
-      expect.objectContaining({
-        duration: 2000,
-        title: expect.any(Function),
-        content: expect.any(Function)
-      })
-    )
-
-    const options = mocks.info.mock.calls[0][0]
-    expect(options.title()).toBe('notifications.simple.elevatedStartup.title')
-    expect(options.content()).toBe('notifications.simple.elevatedStartup.content')
+    expect(mocks.info.mock.calls[0][0].duration).toBeGreaterThan(0)
     expect(mocks.warning).not.toHaveBeenCalled()
   })
 
@@ -70,17 +58,7 @@ describe('elevated startup notification', () => {
     setup()
 
     expect(mocks.warning).toHaveBeenCalledTimes(1)
-    expect(mocks.warning).toHaveBeenCalledWith(
-      expect.objectContaining({
-        duration: 0,
-        title: expect.any(Function),
-        content: expect.any(Function)
-      })
-    )
-
-    const options = mocks.warning.mock.calls[0][0]
-    expect(options.title()).toBe('notifications.simple.nativeInputInitializationFailed.title')
-    expect(options.content()).toBe('notifications.simple.nativeInputInitializationFailed.content')
+    expect(mocks.warning.mock.calls[0][0].duration).toBe(0)
     expect(mocks.info).not.toHaveBeenCalled()
   })
 

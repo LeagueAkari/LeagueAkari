@@ -140,28 +140,8 @@ titlebar:
     noticeOk: Got it
     noticeSeeMore: See More
     github: Project GitHub
-    auxWindow: Auxiliary Window
-    opggWindow: Champion Data
+    secondaryWindow: $t(settings.multiWindow.secondaryWindow.title)
     backgroundTasks: Background Tasks
-    themeSelector:
-      title: Theme Palette
-      groups:
-        system: System
-        brightBuiltin: Light
-        darkBuiltin: Dark
-      tone:
-        light: Light
-        dark: Dark
-      presets:
-        followSystem: Follow System
-        light: Light
-        dark: Dark
-        graphite: Graphite Blue
-        cyber: Cyber Neon
-        sakura: Sakura Pink
-        mint: Mint Green
-        aurora: Aurora Violet
-        butter: Butter Yellow
     toggleTheme:
       toLight: Switch to Light
       toDark: Switch to Dark
@@ -218,3 +198,24 @@ startup:
 backgroundTasks:
   taskTitle: Ongoing Tasks ({{count}})
   emptyPlaceholder: No background tasks
+
+secondaryWindow:
+  backToActivity: Back to $t(activity.title)
+  itemSet:
+    import: Import
+    description: Import the full item set
+    connect: Connect to the League client to import the full item set
+    success: Item set imported
+    failed: 'Could not import the item set: {{reason}}'
+    writtenToChat: '[$t(common:appName)] Imported item set: {{name}}'
+  sectionNavigation: On this page
+  itemProgression:
+    kind: Build statistics type
+    single: Items
+    singleStage: Item {{order}}
+    combinedStage: '{{order}} items'
+  settings: Settings
+  close: Close
+  minimize: Minimize
+  pin: Pin
+  unpin: Unpin

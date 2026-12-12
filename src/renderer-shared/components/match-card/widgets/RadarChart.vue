@@ -21,6 +21,7 @@ import {
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { useTranslation } from 'i18next-vue'
+import { useThemeVars } from 'naive-ui'
 import { computed } from 'vue'
 import { Radar } from 'vue-chartjs'
 
@@ -45,54 +46,23 @@ const { t } = useTranslation()
 
 const resources = useAkariResourceProvider()
 
-// 可被替换
-const isDark = computed(() => resources.runtime.colorMode === 'dark')
+const theme = useThemeVars()
 
-const chartColors = computed(() => {
-  if (isDark.value) {
-    return {
-      player: {
-        background: 'rgba(248,113,113,0.18)',
-        border: 'rgba(252,165,165,0.95)',
-        point: '#f87171'
-      },
-      team: {
-        background: 'rgba(148,163,184,0.18)',
-        border: 'rgba(203,213,225,0.9)',
-        point: '#cbd5f1'
-      },
-      legend: '#e2e8f0',
-      label: '#e2e8f0',
-      grid: 'rgba(226,232,240,0.16)',
-      angle: 'rgba(226,232,240,0.18)',
-      tooltipBg: 'rgba(15,23,42,0.92)',
-      tooltipBorder: 'rgba(148,163,184,0.4)',
-      tooltipTitle: '#f8fafc',
-      tooltipBody: '#e2e8f0'
-    }
-  }
-
-  return {
-    player: {
-      background: 'rgba(255,99,132,0.16)',
-      border: 'rgba(220,38,38,0.9)',
-      point: '#ef4444'
-    },
-    team: {
-      background: 'rgba(148,163,184,0.18)',
-      border: 'rgba(71,85,105,0.9)',
-      point: '#475569'
-    },
-    legend: '#1f2937',
-    label: '#111827',
-    grid: 'rgba(15,23,42,0.08)',
-    angle: 'rgba(15,23,42,0.12)',
-    tooltipBg: 'rgba(255,255,255,0.94)',
-    tooltipBorder: 'rgba(148,163,184,0.5)',
-    tooltipTitle: '#111827',
-    tooltipBody: '#1f2937'
-  }
-})
+const seriesColors = computed(() =>
+  resources.runtime.colorMode === 'dark'
+    ? {
+        player: {
+          fill: 'rgba(248,113,113,0.18)',
+          stroke: 'rgba(252,165,165,0.95)',
+          point: '#f87171'
+        },
+        team: { fill: 'rgba(148,163,184,0.18)', stroke: 'rgba(203,213,225,0.9)', point: '#cbd5f1' }
+      }
+    : {
+        player: { fill: 'rgba(255,99,132,0.16)', stroke: 'rgba(220,38,38,0.9)', point: '#ef4444' },
+        team: { fill: 'rgba(148,163,184,0.18)', stroke: 'rgba(71,85,105,0.9)', point: '#475569' }
+      }
+)
 
 const participant = computed(() => {
   return participants.value.find((p) => p.puuid === puuid)
@@ -227,13 +197,13 @@ const data = computed<ChartData<'radar'>>(() => {
     datasets: [
       {
         label: selfName.value ?? puuid,
-        backgroundColor: chartColors.value.player.background,
-        borderColor: chartColors.value.player.border,
+        backgroundColor: seriesColors.value.player.fill,
+        borderColor: seriesColors.value.player.stroke,
         borderWidth: 2,
-        pointBackgroundColor: chartColors.value.player.point,
-        pointBorderColor: '#fff',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: chartColors.value.player.border,
+        pointBackgroundColor: seriesColors.value.player.point,
+        pointBorderColor: theme.value.cardColor,
+        pointHoverBackgroundColor: theme.value.cardColor,
+        pointHoverBorderColor: seriesColors.value.player.stroke,
         data: [
           percentage.value.damageDealtToChampionsRatioToMax,
           percentage.value.damageTakenRatioToMax,
@@ -246,13 +216,13 @@ const data = computed<ChartData<'radar'>>(() => {
       },
       {
         label: t('matchCard.radar.teamAvg'),
-        backgroundColor: chartColors.value.team.background,
-        borderColor: chartColors.value.team.border,
+        backgroundColor: seriesColors.value.team.fill,
+        borderColor: seriesColors.value.team.stroke,
         borderWidth: 2,
-        pointBackgroundColor: chartColors.value.team.point,
-        pointBorderColor: '#fff',
-        pointHoverBackgroundColor: '#fff',
-        pointHoverBorderColor: chartColors.value.team.border,
+        pointBackgroundColor: seriesColors.value.team.point,
+        pointBorderColor: theme.value.cardColor,
+        pointHoverBackgroundColor: theme.value.cardColor,
+        pointHoverBorderColor: seriesColors.value.team.stroke,
         data: [
           percentage.value.teamAvgDamageDealtToChampionsRatioToMax,
           percentage.value.teamAvgDamageTakenRatioToMax,
@@ -281,9 +251,9 @@ const options = computed<ChartOptions<'radar'>>(() => ({
       ticks: {
         display: false
       },
-      grid: { color: chartColors.value.grid },
-      angleLines: { color: chartColors.value.angle },
-      pointLabels: { color: chartColors.value.label }
+      grid: { color: theme.value.dividerColor },
+      angleLines: { color: theme.value.borderColor },
+      pointLabels: { color: theme.value.textColor2 }
     }
   },
   plugins: {
@@ -292,15 +262,15 @@ const options = computed<ChartOptions<'radar'>>(() => ({
     },
     legend: {
       labels: {
-        color: chartColors.value.legend
+        color: theme.value.textColor2
       }
     },
     tooltip: {
-      backgroundColor: chartColors.value.tooltipBg,
-      borderColor: chartColors.value.tooltipBorder,
+      backgroundColor: theme.value.popoverColor,
+      borderColor: theme.value.borderColor,
       borderWidth: 1,
-      titleColor: chartColors.value.tooltipTitle,
-      bodyColor: chartColors.value.tooltipBody,
+      titleColor: theme.value.textColor1,
+      bodyColor: theme.value.textColor2,
       callbacks: {
         label(context: TooltipItem<'radar'>) {
           const label = context.dataset.label ? `${context.dataset.label}: ` : ''

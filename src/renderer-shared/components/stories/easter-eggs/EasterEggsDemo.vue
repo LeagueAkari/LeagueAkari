@@ -4,13 +4,13 @@
       <div class="overflow-x-auto pb-1">
         <JMComicStartup class="mx-auto" @click="clicks += 1" />
       </div>
-      <div class="mt-3 text-xs text-black/55 dark:text-white/55">Clicks: {{ clicks }}</div>
+      <div class="text-la-fg/55 mt-3 text-xs">Clicks: {{ clicks }}</div>
     </StoryPanel>
 
     <StoryPanel title="Pricing modal">
       <div class="flex flex-col items-start gap-3 text-sm">
         <NButton type="primary" @click="showPricing = true">打开订阅弹窗</NButton>
-        <div class="text-xs text-black/55 dark:text-white/55">
+        <div class="text-la-fg/55 text-xs">
           Balance: {{ balance.toFixed(4) }} / Purchase events: {{ purchaseCount }} / Not enough:
           {{ notEnoughCount }}
         </div>

@@ -1,10 +1,22 @@
-import axios, { type AxiosInstance, type AxiosResponse, type CreateAxiosDefaults } from 'axios'
+import axios, {
+  type AxiosError,
+  type AxiosInstance,
+  type AxiosResponse,
+  type CreateAxiosDefaults
+} from 'axios'
 import { Readable } from 'node:stream'
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web'
 
 import type { NetworkSession } from './context'
 
 type AxiosFetch = NonNullable<NonNullable<CreateAxiosDefaults['env']>['fetch']>
+
+export async function closeResponseStreamBeforeRetry(error: AxiosError) {
+  const body = error.response?.data
+  if (body instanceof Readable) {
+    body.destroy()
+  }
+}
 
 function normalizeResponse(response: AxiosResponse) {
   // Chromium already decodes compressed responses. Forwarding the wire encoding/length

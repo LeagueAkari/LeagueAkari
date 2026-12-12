@@ -1,7 +1,7 @@
 <template>
   <!-- expanded details -->
   <div
-    class="transition-width @container relative mt-1 box-border w-full overflow-hidden rounded border border-solid bg-neutral-100/95 p-2 dark:bg-neutral-900/95"
+    class="transition-width bg-la-card @container relative mt-1 box-border w-full overflow-hidden rounded border border-solid p-2"
     :class="cardBorderClass"
   >
     <!-- header -->
@@ -184,7 +184,3 @@ const replayButtonTitle = computed(() => {
 
 const cardBorderClass = useCardBorderClass()
 </script>
-
-<style scoped>
-@import './match-card.css';
-</style>

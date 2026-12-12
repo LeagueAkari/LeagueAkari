@@ -136,9 +136,8 @@
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
-import SettingsRow from '@renderer-shared/components/SettingsRow.vue'
-import SettingsSection from '@renderer-shared/components/SettingsSection.vue'
-import { useAkariNavigation } from '@renderer-shared/shards/akari-navigation'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useOverflow } from '@renderer-shared/composables/useOverflowDetection'
 import { ALL_SGPTAG_VALUE, useSgpTagOptions } from '@renderer-shared/composables/useSgpTagOptions'
 import { useInstance } from '@renderer-shared/shards'
@@ -157,7 +156,8 @@ import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon, NPopover, NSelect, NSwitch, NTooltip } from 'naive-ui'
 import { computed, useTemplateRef } from 'vue'
 
-import { navigateToSetting } from '@main-window/settings-navigation'
+import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
+import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
 
 const { t } = useTranslation()
 
@@ -170,7 +170,7 @@ const og = useInstance(OngoingGameRenderer)
 const lcs = useLeagueClientStore()
 const appCommon = useAppCommonStore()
 const sgp = useSgpStore()
-const navigation = useAkariNavigation()
+const navigateToTarget = useNavigateToTarget<MainWindowTarget>('main-window')
 
 const labelsEl = useTemplateRef('labels')
 const { horizontal: horizontalOverflow } = useOverflow(labelsEl)
@@ -236,7 +236,7 @@ const handleSgpTagChange = (val: string) => {
 }
 
 const handleOpenOngoingGameSettings = () => {
-  void navigateToSetting(navigation, 'ongoing-game.common')
+  void navigateToTarget('ongoing-game.common')
 }
 
 const teamNameMap = computed(() => ({
@@ -327,6 +327,7 @@ const titleModel = computed(() => {
 
 <style scoped>
 .ongoing-game-title {
+  color: var(--la-color-text-primary);
   height: 100%;
   align-items: center;
   display: flex;
@@ -372,9 +373,9 @@ const titleModel = computed(() => {
   box-sizing: border-box;
   padding: 12px;
   border-radius: 8px;
-  border: 1px solid rgb(0 0 0 / 0.12);
-  background-color: rgb(250 250 250 / 0.98);
-  color: rgb(0 0 0 / 0.86);
+  border: 1px solid rgb(var(--la-card-border-rgb) / 14%);
+  background-color: var(--la-card-surface-95);
+  color: var(--la-color-text-primary);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   -webkit-app-region: no-drag;
 }
@@ -418,30 +419,5 @@ const titleModel = computed(() => {
 
 .action-controls.is-compact {
   gap: 4px;
-}
-
-[data-theme='dark'] {
-  .ongoing-game-title {
-    color: #fffd;
-  }
-
-  .title-settings-panel {
-    border-color: rgb(255 255 255 / 0.12);
-    background-color: rgb(24 24 27 / 0.98);
-    color: rgb(255 255 255 / 0.88);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.36);
-  }
-}
-
-[data-theme='light'] {
-  .ongoing-game-title {
-    color: #000d;
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .ongoing-game-title {
-    color: color-mix(in oklch, var(--la-color-text-themed) 92%, transparent);
-  }
 }
 </style>

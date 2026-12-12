@@ -15,10 +15,6 @@
   max-width: 800px;
 }
 
-.inner-wrapper :deep(.n-card) {
-  background-color: transparent;
-}
-
 .tool:not(:last-child) {
   margin-bottom: 8px;
 }

@@ -4,11 +4,9 @@
   >
     <img class="mb-4 block h-[180px] w-[220px] bg-red-500/5" :src="santaHat" />
 
-    <div class="mb-6 text-sm text-black dark:text-white">請選擇聖誕節姿勢</div>
+    <div class="text-la-fg mb-6 text-sm">請選擇聖誕節姿勢</div>
 
-    <div class="mb-4 text-xs text-black dark:text-white">
-      * 如果不能鏈接或不能加載戰績，請嘗試切換姿勢
-    </div>
+    <div class="text-la-fg mb-4 text-xs">* 如果不能鏈接或不能加載戰績，請嘗試切換姿勢</div>
 
     <div class="space-y-2">
       <div

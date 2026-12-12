@@ -1,11 +1,13 @@
-::selection {
-  background: #c0c0c0;
-  text-shadow: none;
-}
-
 :root {
+  --la-cd-timer-surface: #1a1a1da0;
+  --la-cd-timer-accent: #fc82eaa0;
+  --la-cd-timer-placeholder: rgb(112 208 217 / 40%);
+  --la-cd-timer-caption: #fffd;
+  --la-cd-timer-mask: #000000a0;
+  --la-cd-timer-expired: #560053a0;
+  --la-cd-timer-backdrop: rgb(0 0 0 / 65%);
+
   --la-mac-titlebar-safe-left: 76px;
-  --la-background-color-primary: var(--la-color-bg-primary);
   --la-app-min-height: 200px;
   --la-app-min-width: 200px;
   --la-titlebar-height: 28px;
@@ -13,18 +15,13 @@
   --la-scrollbar-width: 6px;
 }
 
+::selection {
+  background-color: var(--la-color-text-selection-solid);
+}
+
 ::-webkit-scrollbar {
   width: var(--la-scrollbar-width);
   height: var(--la-scrollbar-height);
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: var(--la-color-scrollbar-thumb);
-  border-radius: 2px;
-
-  &:hover {
-    background-color: var(--la-color-scrollbar-thumb-hover);
-  }
 }
 
 #app,
@@ -80,10 +77,6 @@ body {
   margin-bottom: 0px;
 }
 
-.n-popover.n-popconfirm {
-  background-color: var(--la-color-popconfirm-bg);
-}
-
 .n-base-select-menu .n-scrollbar {
   max-height: 50vh;
 
@@ -116,24 +109,15 @@ body {
   transform: scale(1);
 }
 
-.n-base-select-menu {
-  /* Keep a single source of truth for select menu background. */
-  background-color: var(--la-color-select-menu-bg);
-}
-
-.n-message {
-  /* Keep a single source of truth for message background. */
-  background-color: var(--la-color-message-bg);
-}
-
 .n-checkbox.n-checkbox--show-label {
   align-items: center;
 }
 
-.n-popover .n-popover-arrow-wrapper .n-popover-arrow {
-  border: 1px solid var(--la-color-popover-border);
+.n-popover.n-popconfirm {
+  background-color: var(--la-popconfirm-bg);
 }
 
-.n-popover {
-  border: 1px solid var(--la-color-popover-border);
+.n-popover,
+.n-popover .n-popover-arrow-wrapper .n-popover-arrow {
+  border: 1px solid var(--la-popover-border);
 }

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-1 font-bold text-black/90 dark:text-white/90">
+    <div class="text-la-fg/90 mb-1 font-bold">
       {{ t('ongoingGame.junglePathing.objectives') }}
     </div>
     <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
@@ -80,10 +80,10 @@ const ObjectiveLine = defineComponent({
       return (
         <div class="inline-flex min-w-0 items-center gap-1.5">
           <Icon class="size-3.5 opacity-75" />
-          <span class="min-w-0 truncate text-black/75 dark:text-white/75">{props.label}</span>
-          <span class="font-semibold text-black/75 dark:text-white/75">{props.value}</span>
+          <span class="text-la-fg/75 min-w-0 truncate">{props.label}</span>
+          <span class="text-la-fg/75 font-semibold">{props.value}</span>
           {props.time != null ? (
-            <span class="text-black/40 dark:text-white/40">
+            <span class="text-la-fg/40">
               ({t('ongoingGame.junglePathing.firstTime', { time: formatTime(props.time) })})
             </span>
           ) : null}

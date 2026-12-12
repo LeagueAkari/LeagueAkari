@@ -29,12 +29,12 @@
       :disabled="isPaginationDisabled"
     >
       <template #trigger>
-        <span class="min-w-6 cursor-pointer text-center text-sm text-black dark:text-white/80">
+        <span class="text-la-fg dark:text-la-fg/80 min-w-6 cursor-pointer text-center text-sm">
           {{ computedCurrentPage }}
         </span>
       </template>
       <div class="flex flex-col gap-2 p-1">
-        <div class="text-xs text-black/60 dark:text-white/60">
+        <div class="text-la-fg/60 text-xs">
           {{ t('playerTabs.profile.goToPage') }}
         </div>
         <div class="flex items-center gap-2">

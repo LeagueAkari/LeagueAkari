@@ -5,7 +5,7 @@
       :key="group.type"
       class="pr-4"
     >
-      <div v-if="index !== 0" class="my-2 h-px w-full bg-black/10 dark:bg-white/10" />
+      <div v-if="index !== 0" class="bg-la-tint/10 my-2 h-px w-full" />
 
       <!-- overview -->
       <div class="mb-3 flex items-end gap-2">
@@ -15,7 +15,7 @@
             :champion-id="participantMap[event.victimId]?.championId"
           />
 
-          <span class="text-sm font-bold text-black dark:text-white">{{
+          <span class="text-la-fg text-sm font-bold">{{
             $t(`matchCard.eventsTab.victimDamageDetails.${group.type}`)
           }}</span>
         </div>
@@ -109,9 +109,7 @@
           v-if="item.type === 'tower'"
           :title="$t(`matchCard.eventsTab.victimDamageDetails.damageDealerNames.tower`)"
         >
-          <TowerIcon
-            class="size-6 rounded-full border-solid border-black/40 p-1 dark:border-white/40"
-          />
+          <TowerIcon class="border-la-line/40 size-6 rounded-full border-solid p-1" />
         </div>
 
         <!-- monster -->
@@ -121,15 +119,12 @@
         >
           <NIcon
             v-if="item.name === CHERRY_SHOPKEEPER_NAME"
-            class="rounded-full border-solid border-black/40 p-1 text-[24px] dark:border-white/40"
+            class="border-la-line/40 rounded-full border-solid p-1 text-[24px]"
           >
             <Fire />
           </NIcon>
 
-          <DragonIcon
-            v-else
-            class="size-6 rounded-full border-solid border-black/40 p-1 dark:border-white/40"
-          />
+          <DragonIcon v-else class="border-la-line/40 size-6 rounded-full border-solid p-1" />
         </div>
 
         <div>
@@ -146,7 +141,7 @@
             />
 
             <!-- damage details -->
-            <div class="text-xs text-black/80 dark:text-white/80">
+            <div class="text-la-fg/80 text-xs">
               <span class="font-bold">
                 {{
                   formatExtremeNumber(

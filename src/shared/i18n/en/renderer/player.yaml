@@ -301,6 +301,33 @@ playerTabs:
           contribution: a win or high contribution
         kiwiJayceSlowAndSteady:
           title: Find {queue} games where an enemy {champion} used {augment}
+      savedPresets:
+        button: Presets
+        saveButton: Save Preset
+        listTitle: Custom Presets
+        emptyStateTitle: Saved Custom Presets
+        empty: No custom presets yet. Configure conditions and save them for reuse across players.
+        saveModalTitle: Save Custom Filter Preset
+        renameModalTitle: Rename Filter Preset
+        namePlaceholder: Enter preset name
+        bindCurrentPlayerLabel: Follow current tab player
+        bindCurrentPlayerDescription: Automatically rebind references to the current summoner when applying this preset on another player tab
+        dynamicPlayerBadgeTooltip: Automatically adapts to the active player tab
+        overwrite: Overwrite with current conditions
+        confirmOverwrite: Overwrite
+        rename: Rename
+        delete: Delete
+        confirmDelete: Delete
+        cancel: Cancel
+        confirmSave: Save
+        confirmRename: Confirm
+        saveSuccess: Filter preset saved
+        overwriteSuccess: Updated preset "{{name}}"
+        renameSuccess: Filter preset renamed
+        deleteSuccess: Deleted preset "{{name}}"
+        saveFailed: Failed to save filter preset
+        deleteFailed: Failed to delete filter preset
+        limitReached: Up to {{max}} custom presets are allowed. Delete or overwrite an existing preset first.
       combinatorLabels:
         game: Game
         and: And

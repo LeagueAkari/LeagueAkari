@@ -1,13 +1,13 @@
 <template>
   <div class="flex flex-col">
     <div v-if="lcs.auth" class="mb-4 last:mb-0">
-      <div class="mb-2 text-sm font-semibold text-black/70 dark:text-white/80">
+      <div class="text-la-fg/70 dark:text-la-fg/80 mb-2 text-sm font-semibold">
         {{ $t('leagueClient.connection.connectedGroup') }}
       </div>
 
       <div class="flex flex-col gap-1">
         <div
-          class="relative flex w-55.5 flex-col rounded-lg border border-black/10 bg-black/5 px-3 py-2 dark:bg-white/5"
+          class="bg-la-tint/5 border-la-line/10 relative flex w-55.5 flex-col rounded-lg border px-3 py-2"
         >
           <div class="flex">
             <LcuImage
@@ -19,32 +19,32 @@
               <NEllipsis v-if="lcs.summoner.me" class="w-full">
                 <StreamerModeMaskedText>
                   <template #masked>
-                    <span class="text-sm font-bold text-black dark:text-white">
+                    <span class="text-la-fg text-sm font-bold">
                       {{ t('summoner', { ns: 'common' }) }}
                     </span>
                   </template>
 
-                  <span class="text-sm font-bold text-black dark:text-white">
+                  <span class="text-la-fg text-sm font-bold">
                     {{ lcs.summoner.me.gameName }}
                   </span>
-                  <span class="ml-1 text-xs text-black/70 dark:text-white/90">
+                  <span class="text-la-fg/70 dark:text-la-fg/90 ml-1 text-xs">
                     #{{ lcs.summoner.me.tagLine }}
                   </span>
                 </StreamerModeMaskedText>
               </NEllipsis>
 
-              <div v-else class="text-xs text-black/60 italic dark:text-white/85">
+              <div v-else class="text-la-fg/60 dark:text-la-fg/85 text-xs italic">
                 {{ $t('leagueClient.connection.noData') }}
               </div>
 
               <StreamerModeMaskedText>
                 <template #masked>
-                  <div class="text-[10px] text-black/60 dark:text-white/85">
+                  <div class="text-la-fg/60 dark:text-la-fg/85 text-[10px]">
                     {{ t('region', { ns: 'common' }) }}
                   </div>
                 </template>
 
-                <div class="text-[10px] text-black/60 dark:text-white/85">
+                <div class="text-la-fg/60 dark:text-la-fg/85 text-[10px]">
                   {{
                     sgps.leagueServers.serverNames[as.settings.locale]?.[
                       sgps.availability.sgpServerId
@@ -109,10 +109,10 @@
     </div>
 
     <div v-if="otherClients.length > 0" class="mb-4 last:mb-0">
-      <div v-if="lcs.auth" class="mb-2 text-sm font-semibold text-black/70 dark:text-white/80">
+      <div v-if="lcs.auth" class="text-la-fg/70 dark:text-la-fg/80 mb-2 text-sm font-semibold">
         {{ $t('leagueClient.connection.launchedOtherClientsGroup') }}
       </div>
-      <div v-else class="mb-2 text-sm font-semibold text-black/70 dark:text-white/80">
+      <div v-else class="text-la-fg/70 dark:text-la-fg/80 mb-2 text-sm font-semibold">
         {{ $t('leagueClient.connection.launchedClientsGroup') }}
       </div>
 
@@ -121,7 +121,7 @@
           <div
             v-for="cmd of otherClients"
             :key="cmd.pid"
-            class="relative flex w-55.5 flex-col rounded-lg border border-black/10 bg-black/5 px-3 py-2 transition-colors hover:cursor-pointer hover:bg-white/5 dark:bg-white/5 dark:hover:bg-white/10"
+            class="bg-la-tint/5 border-la-line/10 hover:bg-la-tint/5 dark:hover:bg-la-tint/10 relative flex w-55.5 flex-col rounded-lg border px-3 py-2 transition-colors hover:cursor-pointer"
             @click="handleConnect(cmd)"
           >
             <div class="flex">
@@ -134,25 +134,25 @@
                 <NEllipsis v-if="clientExtraInfo[cmd.pid]" class="w-full">
                   <StreamerModeMaskedText>
                     <template #masked>
-                      <span class="text-sm font-bold text-black dark:text-white">
+                      <span class="text-la-fg text-sm font-bold">
                         {{ t('summoner', { ns: 'common' }) }}
                       </span>
                     </template>
 
-                    <span class="text-sm font-bold text-black dark:text-white">
+                    <span class="text-la-fg text-sm font-bold">
                       {{ clientExtraInfo[cmd.pid].summoner.gameName }}
                     </span>
-                    <span class="ml-1 text-xs text-black/70 dark:text-white/90">
+                    <span class="text-la-fg/70 dark:text-la-fg/90 ml-1 text-xs">
                       #{{ clientExtraInfo[cmd.pid].summoner.tagLine }}
                     </span>
                   </StreamerModeMaskedText>
                 </NEllipsis>
 
-                <div v-else class="text-xs text-black/60 italic dark:text-white/85">
+                <div v-else class="text-la-fg/60 dark:text-la-fg/85 text-xs italic">
                   {{ $t('leagueClient.connection.noData') }}
                 </div>
 
-                <div class="text-[10px] text-black/60 dark:text-white/85">
+                <div class="text-la-fg/60 dark:text-la-fg/85 text-[10px]">
                   {{
                     sgps.leagueServers.serverNames[as.settings.locale]?.[
                       getSgpServerId(cmd.region, cmd.rsoPlatformId)
@@ -178,11 +178,11 @@
     </div>
 
     <div v-if="!lcs.auth && otherClients.length === 0" class="mb-4 last:mb-0">
-      <div class="mb-2 text-sm font-semibold text-black/70 dark:text-white/80">
+      <div class="text-la-fg/70 dark:text-la-fg/80 mb-2 text-sm font-semibold">
         {{ $t('leagueClient.connection.noClientGroup') }}
       </div>
 
-      <div class="text-xs text-black/70 italic dark:text-white/80">
+      <div class="text-la-fg/70 dark:text-la-fg/80 text-xs italic">
         {{ $t('leagueClient.connection.noClient') }}
       </div>
     </div>

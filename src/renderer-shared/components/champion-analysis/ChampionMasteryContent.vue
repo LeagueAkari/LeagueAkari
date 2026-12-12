@@ -71,11 +71,9 @@ const MasteryMetric = defineComponent({
   },
   setup(props, { attrs }) {
     return () => (
-      <div {...attrs} class={[attrs.class, 'rounded bg-black/4 px-3 py-2 dark:bg-white/6']}>
-        <div class="text-[10px] text-black/45 dark:text-white/45">{props.label}</div>
-        <div class="mt-0.5 font-semibold text-black/85 tabular-nums dark:text-white/85">
-          {props.value}
-        </div>
+      <div {...attrs} class={[attrs.class, 'bg-la-tint/4 dark:bg-la-tint/6 rounded px-3 py-2']}>
+        <div class="text-la-fg/45 text-[10px]">{props.label}</div>
+        <div class="text-la-fg/85 mt-0.5 font-semibold tabular-nums">{props.value}</div>
       </div>
     )
   }

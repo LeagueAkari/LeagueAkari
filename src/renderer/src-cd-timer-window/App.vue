@@ -1,5 +1,8 @@
 <template>
-  <div class="box-border flex w-fit flex-col overflow-hidden rounded bg-[#1a1a1da0]" ref="wrapper">
+  <div
+    class="box-border flex w-fit flex-col overflow-hidden rounded bg-(--la-cd-timer-surface)"
+    ref="wrapper"
+  >
     <SetupInAppScope />
     <CdTimerWindowTitlebar />
     <SummonerSpellsCdTimer class="opacity-70 transition-opacity hover:opacity-90" />

@@ -2,14 +2,13 @@
   <div
     class="match-history-pagination flex flex-col gap-3 rounded px-4 py-3 transition-colors @[480px]:ml-auto @[480px]:w-fit @[480px]:flex-row @[480px]:items-center @[480px]:gap-2 @[480px]:px-2 @[480px]:py-1"
     :class="{
-      'rounded bg-neutral-300 shadow-xl shadow-neutral-400 dark:bg-neutral-800 dark:shadow-neutral-800/60':
-        isFloating,
-      'bg-black/5 dark:bg-white/5': !isFloating
+      'bg-la-surface rounded shadow-xl': isFloating,
+      'bg-la-tint/5': !isFloating
     }"
   >
     <div v-if="isSgpMatchHistorySource" class="flex flex-col gap-2 @[480px]:block">
       <TooltipWithIcon
-        class="text-xs text-black/60 @[480px]:hidden! dark:text-white/60"
+        class="text-la-fg/60 text-xs @[480px]:hidden!"
         :tooltip="t('playerTabs.profile.sgpQueueOnlyTooltip')"
       >
         {{ t('playerTabs.profile.queue') }}
@@ -18,14 +17,14 @@
     </div>
 
     <div class="flex flex-col gap-2 @[480px]:block">
-      <div class="text-xs text-black/60 @[480px]:hidden dark:text-white/60">
+      <div class="text-la-fg/60 text-xs @[480px]:hidden">
         {{ t('playerTabs.matchHistory.pagination') }}
       </div>
       <PageControls />
     </div>
 
     <div class="flex flex-col gap-2">
-      <div class="text-xs text-black/60 @[480px]:hidden dark:text-white/60">
+      <div class="text-la-fg/60 text-xs @[480px]:hidden">
         {{ t('playerTabs.matchHistory.filters.title') }}
       </div>
       <div class="flex min-w-0 flex-1 items-center gap-2">

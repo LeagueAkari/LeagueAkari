@@ -1,61 +1,74 @@
+import { createChampionDataAutomationSettings } from '@shared/shards/champion-data/automation'
+import {
+  createChampionDataSourcePreferences,
+  getChampionDataSourceStates
+} from '@shared/shards/champion-data/source-preferences'
 import type {
-  ChampionDataFallbackReason,
-  ChampionDataPreferences,
-  ChampionDataSourceAvailability,
-  ChampionDataSourceId
-} from '@shared/data-adapter/champion-data'
-import { makeAutoObservable, observableRef } from 'mobx'
+  FlashPosition,
+  OpggChampionDataPreferences,
+  Qq101ChampionDataPreferences
+} from '@shared/types/champion-data'
+import { computed, makeAutoObservable, makeObservable, observable, observableRef } from 'mobx'
+
+import type { AkariSecondaryWindow } from '../window-manager/secondary-window/window'
 
 export class ChampionDataSettings {
-  preferredSource: ChampionDataSourceId = 'opgg'
-  preferences: ChampionDataPreferences = {
+  automation = createChampionDataAutomationSettings()
+  sourcePreferences = createChampionDataSourcePreferences()
+  flashPosition: FlashPosition = 'auto'
+  opggPreferences: OpggChampionDataPreferences = {
     mode: 'ranked',
-    position: 'top',
+    position: 'all',
     region: 'global',
     tier: 'all'
   }
-
-  setPreferredSource(source: ChampionDataSourceId) {
-    this.preferredSource = source
-  }
-
-  setPreferences(preferences: ChampionDataPreferences) {
-    this.preferences = preferences
+  qq101Preferences: Qq101ChampionDataPreferences = {
+    mode: 'ranked',
+    position: 'all',
+    patch: null,
+    tier: 255
   }
 
   constructor() {
     makeAutoObservable(this, {
-      preferences: observableRef
+      automation: observableRef,
+      sourcePreferences: observableRef,
+      opggPreferences: observableRef,
+      qq101Preferences: observableRef
     })
+  }
+
+  setOpggPreferences(preferences: OpggChampionDataPreferences) {
+    this.opggPreferences = preferences
+  }
+
+  setQq101Preferences(preferences: Qq101ChampionDataPreferences) {
+    this.qq101Preferences = preferences
   }
 }
 
 export class ChampionDataState {
-  availability: ChampionDataSourceAvailability = {
-    preferredSource: 'opgg',
-    sources: {
-      opgg: { enabled: true },
-      qq101: { enabled: false }
-    }
-  }
-  lastEffectiveSource: ChampionDataSourceId | null = null
-  lastFallbackReason: ChampionDataFallbackReason | null = null
+  readonly opgg = { enabled: true }
+  readonly qq101 = { enabled: true }
 
-  setAvailability(availability: ChampionDataSourceAvailability) {
-    this.availability = availability
-  }
-
-  setLastResolution(
-    effectiveSource: ChampionDataSourceId | null,
-    fallbackReason: ChampionDataFallbackReason | null
+  constructor(
+    private readonly _settings: ChampionDataSettings,
+    private readonly _window: Pick<AkariSecondaryWindow, 'settings' | 'state'>
   ) {
-    this.lastEffectiveSource = effectiveSource
-    this.lastFallbackReason = fallbackReason
+    makeObservable(this, {
+      opgg: observable,
+      qq101: observable,
+      canAutoApplyRunes: computed
+    })
   }
 
-  constructor() {
-    makeAutoObservable(this, {
-      availability: observableRef
-    })
+  get canAutoApplyRunes() {
+    const { settings, state } = this._window
+    if (!settings.enabled || !state.ready || !state.show || !this._settings.automation.enabled) {
+      return false
+    }
+
+    const sources = getChampionDataSourceStates(this._settings.sourcePreferences, this)
+    return Object.values(sources).some((source) => source.canRequest)
   }
 }

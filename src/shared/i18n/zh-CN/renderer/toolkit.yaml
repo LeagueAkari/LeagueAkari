@@ -220,17 +220,11 @@ toolkit:
         unknown: 未知错误
   championBench:
     title: 英雄选择台
-    reroll: 重随
-    charity: 慈善
-    charityTitle: 进行一次重新随机，但立即拿回之前的英雄
     notInBenchMode: 当前不在随机模式中
     notInPhase: 未处于英雄选择过程中
     swapFailedNotification:
       title: 英雄选择台
       description: 交换失败，目标英雄可能已经不存在
-    rerollFailedNotification:
-      title: 英雄选择台
-      description: 重随失败，重新随机失败
   gameflowInProgress:
     title: 进行时
     dodge:
@@ -685,6 +679,12 @@ toolkit:
     deleteButton: 删除
     cancelButton: 取消
     refreshButton: 刷新
+    loadLastGame: 查询
+    loadAllLastGames: 查询最近对局
+    stopLoadLastGames: 停止查询 ({{completed}}/{{total}})
+    rateLimited: 请求过于频繁已触发限流，已暂停查询，请稍后再试
+    refreshFailed: 拉取失败 {{reason}}
+    deleteFailed: 删除失败 {{reason}}
     deleteSuccess: 删除了 {{count}} 个好友
     deletePopconfirm: 这将执行删除操作，且不可恢复
     refreshSuccess: 已刷新

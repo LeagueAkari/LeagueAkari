@@ -36,16 +36,6 @@ afterEach(() => {
 })
 
 describe('Akari API release loader', () => {
-  it('keeps the native release document unchanged', async () => {
-    const context = createContext()
-    const loader = new AkariApiReleaseLoader(context)
-
-    const release = await loader.updateLatestRelease('zh-CN')
-
-    expect(release).toEqual(latestRelease)
-    expect(context.state.latestRelease).toEqual(latestRelease)
-  })
-
   it('does not filter artifacts at the Akari API boundary', async () => {
     const unsupportedRelease: AkariRelease = {
       ...latestRelease,

@@ -1,15 +1,16 @@
+import type {
+  MainWindowTargetId,
+  NavigationTargetAddress
+} from '@renderer-shared/components/settings-navigation/targets'
+import { AUTO_RUNES_TARGET_ID } from '@renderer-shared/components/settings-navigation/targets/secondary-window'
 import { useAutoChampConfigStore } from '@renderer-shared/shards/auto-champ-config/store'
 import { useAutoGameflowStore } from '@renderer-shared/shards/auto-gameflow/store'
 import { useAutoMiscStore } from '@renderer-shared/shards/auto-misc/store'
 import { useAutoSelectStore } from '@renderer-shared/shards/auto-select/store'
+import { useChampionDataAutomationStore } from '@renderer-shared/shards/champion-data-automation/store'
 import { useSgpStore } from '@renderer-shared/shards/sgp/store'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
-
-import type {
-  NavigateToSettingOptions,
-  SettingsNavigationTargetId
-} from '@main-window/settings-navigation'
 
 import {
   countConfiguredChampions,
@@ -19,8 +20,7 @@ import {
 import type { AutomationStatusItem } from './types'
 
 export interface EnabledAutomation extends AutomationStatusItem {
-  readonly targetId: SettingsNavigationTargetId
-  readonly navigationOptions?: NavigateToSettingOptions
+  readonly address: NavigationTargetAddress
 }
 
 export function useEnabledAutomations() {
@@ -30,12 +30,16 @@ export function useEnabledAutomations() {
   const autoChampConfig = useAutoChampConfigStore()
   const autoMisc = useAutoMiscStore()
   const sgp = useSgpStore()
+  const championDataAutomation = useChampionDataAutomationStore()
 
   return computed<EnabledAutomation[]>(() => {
     const automations: EnabledAutomation[] = []
-    const add = (enabled: boolean, automation: EnabledAutomation) => {
+    const add = (
+      enabled: boolean,
+      { targetId, ...item }: AutomationStatusItem & { targetId: MainWindowTargetId }
+    ) => {
       if (enabled) {
-        automations.push(automation)
+        automations.push({ ...item, address: { window: 'main-window', targetId } })
       }
     }
 
@@ -93,7 +97,7 @@ export function useEnabledAutomations() {
     const addAutoSelectAutomation = (
       id: string,
       labelKey: string,
-      targetId: SettingsNavigationTargetId,
+      targetId: MainWindowTargetId,
       groups: typeof autoPickBanGroups
     ) => {
       const groupId = getPreferredAutoSelectGroupId(groups, autoSelect.activeGroupConfigId)
@@ -105,8 +109,7 @@ export function useEnabledAutomations() {
         id,
         label: t(labelKey),
         detail: t('titlebar.automation.configuredModes', { count: groups.length }),
-        targetId,
-        navigationOptions: { autoSelectGroupId: groupId }
+        address: { window: 'main-window', targetId, payload: { autoSelectGroupId: groupId } }
       })
     }
 
@@ -143,6 +146,14 @@ export function useEnabledAutomations() {
       }),
       targetId: 'automation.champ-config.enabled'
     })
+
+    if (championDataAutomation.canAutoApplyRunes) {
+      automations.push({
+        id: 'champion-data-auto-runes',
+        label: t('opgg.automation.enabled'),
+        address: { window: 'secondary-window', targetId: AUTO_RUNES_TARGET_ID }
+      })
+    }
 
     add(autoMisc.settings.autoReplyEnabled, {
       id: 'auto-reply',

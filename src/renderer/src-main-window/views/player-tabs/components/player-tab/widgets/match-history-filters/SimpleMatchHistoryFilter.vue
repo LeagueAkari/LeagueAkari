@@ -1,8 +1,8 @@
 <template>
-  <div class="box-border size-full min-h-0 rounded bg-black/5 p-3 dark:bg-white/5">
+  <div class="bg-la-tint/5 box-border size-full min-h-0 rounded p-3">
     <div class="grid min-w-0 gap-3">
       <div class="min-w-0">
-        <div class="mb-2 text-xs text-black/80 dark:text-white/60">
+        <div class="text-la-fg/80 dark:text-la-fg/60 mb-2 text-xs">
           {{ t('playerTabs.matchHistory.filters.winLoss') }}
         </div>
         <NRadioGroup v-model:value="winLoss" size="small">
@@ -13,7 +13,7 @@
       </div>
 
       <div class="min-w-0">
-        <div class="mb-2 text-xs text-black/80 dark:text-white/60">
+        <div class="text-la-fg/80 dark:text-la-fg/60 mb-2 text-xs">
           {{ t('playerTabs.matchHistory.filters.timeRange') }}
         </div>
         <NSelect
@@ -25,7 +25,7 @@
       </div>
 
       <div v-if="isSgpMatchHistorySource" class="min-w-0">
-        <div class="mb-2 text-xs text-black/80 dark:text-white/60">
+        <div class="text-la-fg/80 dark:text-la-fg/60 mb-2 text-xs">
           {{ t('playerTabs.matchHistory.filters.position') }}
         </div>
         <NSelect
@@ -41,7 +41,7 @@
       </div>
 
       <div class="min-w-0">
-        <div class="mb-2 text-xs text-black/80 dark:text-white/60">
+        <div class="text-la-fg/80 dark:text-la-fg/60 mb-2 text-xs">
           {{ t('playerTabs.matchHistory.filters.summoners') }}
         </div>
         <NSelect
@@ -65,7 +65,7 @@
       </div>
 
       <div class="min-w-0">
-        <div class="mb-2 text-xs text-black/80 dark:text-white/60">
+        <div class="text-la-fg/80 dark:text-la-fg/60 mb-2 text-xs">
           {{ t('playerTabs.matchHistory.filters.champions') }}
         </div>
         <NSelect
@@ -474,7 +474,7 @@ const renderSummonerOption = (option: SelectBaseOption) => {
       />
       <span class="truncate text-sm" title={option.label as string}>
         {gameName}
-        <span class="ml-1 text-xs text-black/50 dark:text-white/50">#{tagLine}</span>
+        <span class="text-la-fg/50 ml-1 text-xs">#{tagLine}</span>
       </span>
     </div>
   )

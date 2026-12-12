@@ -1,7 +1,7 @@
 <template>
   <div
     ref="element"
-    class="group box-border flex min-w-0 items-center gap-1.5 rounded border border-transparent bg-black/3 px-1 py-1 transition-[background-color,border-color,box-shadow,opacity] select-none hover:bg-black/6 dark:bg-white/4 dark:hover:bg-white/7"
+    class="group bg-la-tint/3 hover:bg-la-tint/6 dark:bg-la-tint/4 dark:hover:bg-la-tint/7 box-border flex min-w-0 items-center gap-1.5 rounded border border-transparent px-1 py-1 transition-[background-color,border-color,box-shadow,opacity] select-none"
     :class="{
       'border-akari-500/35 bg-akari-500/7 dark:border-akari-400/30 dark:bg-akari-400/10':
         isDropTarget && !isDragSource,
@@ -15,7 +15,7 @@
     <button
       ref="handle"
       type="button"
-      class="focus-visible:outline-akari-500 m-0 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded border-0 bg-transparent p-0 text-black/35 focus-visible:outline-2 focus-visible:outline-offset-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-35 dark:text-white/35"
+      class="focus-visible:outline-akari-500 text-la-fg/35 m-0 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-35"
       :aria-label="t('automation.orderedChampionList.dragHandle', { champion: championLabel })"
       :title="t('automation.orderedChampionList.dragHandle', { champion: championLabel })"
       :disabled="disabled"
@@ -24,7 +24,7 @@
     </button>
 
     <span
-      class="w-4 shrink-0 text-center text-[10px] font-medium text-black/35 [font-variant-numeric:tabular-nums] dark:text-white/35"
+      class="text-la-fg/35 w-4 shrink-0 text-center text-[10px] font-medium [font-variant-numeric:tabular-nums]"
     >
       {{ index + 1 }}
     </span>
@@ -32,7 +32,7 @@
     <span
       v-if="champion.fallback"
       aria-hidden="true"
-      class="size-6 shrink-0 rounded bg-black/10 dark:bg-white/10"
+      class="bg-la-tint/10 size-6 shrink-0 rounded"
     />
     <ChampionIcon
       v-else
@@ -42,7 +42,7 @@
     />
 
     <span
-      class="min-w-0 flex-1 truncate text-xs font-medium text-black/78 dark:text-white/82"
+      class="text-la-fg/78 dark:text-la-fg/82 min-w-0 flex-1 truncate text-xs font-medium"
       :class="{ '[font-variant-numeric:tabular-nums]': champion.fallback }"
     >
       {{ championLabel }}

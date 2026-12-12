@@ -1,11 +1,11 @@
 <template>
   <div>
     <div
-      class="mb-2 flex justify-end rounded-xs bg-neutral-200 px-2 py-1 dark:bg-neutral-800"
+      class="bg-la-muted mb-2 flex justify-end rounded-xs px-2 py-1"
       v-if="basicInfo.isCherrySubteam"
     >
       <div class="flex gap-0.5">
-        <div class="mr-1 text-xs text-black/60 dark:text-white/60">
+        <div class="text-la-fg/60 mr-1 text-xs">
           {{ t('matchCard.teamTable.bans') }}
         </div>
         <ChampionIcon
@@ -20,6 +20,8 @@
       v-for="team of sortedTeams"
       :key="team.teamIdentifier"
       :team-identifier="team.teamIdentifier"
+      :augment-slots="augmentSlots"
+      :has-role-bound-items="hasRoleBoundItems"
       class="not-last:mb-2"
     />
   </div>
@@ -33,8 +35,20 @@ import { computed } from 'vue'
 import { useMatchCard } from '../context'
 import TeamTable from '../widgets/TeamTable.vue'
 
-const { teams, basicInfo } = useMatchCard()
+const { teams, basicInfo, participants } = useMatchCard()
 const { t } = useTranslation()
+
+const augmentSlots = computed(() => {
+  const { gameMode } = basicInfo.value
+
+  if (gameMode === 'CHERRY' || gameMode === 'KIWI') {
+    return participants.value.some((player) => player.augments[5]) ? 6 : 5
+  }
+
+  return 0
+})
+
+const hasRoleBoundItems = computed(() => participants.value.some((player) => player.roleBoundItem))
 
 const sortedTeams = computed(() => {
   if (basicInfo.value.isCherrySubteam) {

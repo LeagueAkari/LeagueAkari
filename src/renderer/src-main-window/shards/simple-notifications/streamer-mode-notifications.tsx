@@ -1,4 +1,5 @@
-import { useAkariNavigation } from '@renderer-shared/shards/akari-navigation'
+import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
+import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { useClientInstallationStore } from '@renderer-shared/shards/client-installation/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
@@ -6,12 +7,10 @@ import { useTranslation } from 'i18next-vue'
 import { NotificationReactive, useNotification } from 'naive-ui'
 import { computed, ref, watch } from 'vue'
 
-import { navigateToSetting } from '@main-window/settings-navigation'
-
 import {
   LAST_DISMISS_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
   NEVER_SHOW_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
-  SIMPLE_NOTIFICATIONS_RENDERER_ID,
+  SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
   type SimpleNotificationsRendererContext
 } from './context'
 import WithActions from './parts/WithActions.vue'
@@ -20,7 +19,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
   const notification = useNotification()
   const installation = useClientInstallationStore()
   const appCommonStore = useAppCommonStore()
-  const navigation = useAkariNavigation()
+  const navigateToTarget = useNavigateToTarget<MainWindowTarget>('main-window')
   const leagueClientStore = useLeagueClientStore()
   const { t } = useTranslation(undefined, {
     keyPrefix: 'notifications.simple.liveStreamingHints'
@@ -88,7 +87,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
       }
 
       const neverShow = await context.settingUtils.get(
-        SIMPLE_NOTIFICATIONS_RENDERER_ID,
+        SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
         NEVER_SHOW_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
         false
       )
@@ -98,7 +97,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
       }
 
       const lastDismissedAt = await context.settingUtils.get(
-        SIMPLE_NOTIFICATIONS_RENDERER_ID,
+        SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
         LAST_DISMISS_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
         0
       )
@@ -109,7 +108,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
 
       const dismiss = () => {
         context.settingUtils.set(
-          SIMPLE_NOTIFICATIONS_RENDERER_ID,
+          SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
           LAST_DISMISS_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
           Date.now()
         )
@@ -117,7 +116,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
 
       const neverShowAgain = () => {
         context.settingUtils.set(
-          SIMPLE_NOTIFICATIONS_RENDERER_ID,
+          SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
           NEVER_SHOW_LIVE_STREAMING_STREAMER_MODE_SETTING_KEY,
           true
         )
@@ -150,7 +149,7 @@ export function setupStreamerModeNotifications(context: SimpleNotificationsRende
                 type: 'primary',
                 onClick: () => {
                   close()
-                  void navigateToSetting(navigation, 'misc.streamer-mode.enabled')
+                  void navigateToTarget('misc.streamer-mode.enabled')
                   neverShowAgain()
                 }
               }

@@ -300,6 +300,33 @@ playerTabs:
           contribution: 胜利或高贡献
         kiwiJayceSlowAndSteady:
           title: 在 {queue} 中，查找对方有 {champion} 且选用了 {augment} 的对局
+      savedPresets:
+        button: 预设
+        saveButton: 保存预设
+        listTitle: 自定义预设
+        emptyStateTitle: 已保存的自定义预设
+        empty: 暂无自定义预设，配置条件后可保存以便查看其他玩家时复用
+        saveModalTitle: 保存自定义筛选预设
+        renameModalTitle: 重命名筛选预设
+        namePlaceholder: 输入预设名称
+        bindCurrentPlayerLabel: 自动适配当前查看的召唤师
+        bindCurrentPlayerDescription: 应用到其他玩家战绩页时，自动将条件中的当前召唤师替换为目标玩家
+        dynamicPlayerBadgeTooltip: 切换玩家标签页时自动适配当前召唤师
+        overwrite: 用当前条件覆盖
+        confirmOverwrite: 覆盖
+        rename: 重命名
+        delete: 删除
+        confirmDelete: 删除
+        cancel: 取消
+        confirmSave: 保存
+        confirmRename: 确认
+        saveSuccess: 已保存筛选预设
+        overwriteSuccess: 已更新预设「{{name}}」
+        renameSuccess: 已重命名筛选预设
+        deleteSuccess: 已删除预设「{{name}}」
+        saveFailed: 保存筛选预设失败
+        deleteFailed: 删除筛选预设失败
+        limitReached: 最多保存 {{max}} 个自定义预设，请先删除或覆盖已有预设
       combinatorLabels:
         game: 对局
         and: 和

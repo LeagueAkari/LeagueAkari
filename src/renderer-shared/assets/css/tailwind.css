@@ -5,18 +5,53 @@
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
+@import './theme-system.css';
+
+@plugin '../../theme/preset-styles.mts';
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme inline {
+  --color-la-accent: var(--la-color-accent);
+  --color-la-accent-hover: var(--la-color-accent-hover);
+  --color-la-accent-pressed: var(--la-color-accent-pressed);
+  --color-la-on-accent: var(--la-color-on-accent);
+  --color-la-text: var(--la-color-text-primary);
+  --color-la-link: var(--la-color-link);
+  --color-la-bg: var(--la-color-bg-primary);
+  --color-la-secondary-titlebar-active-tab: var(--la-secondary-titlebar-active-tab);
+  --color-la-fg: var(--la-color-foreground);
+  --color-la-tint: var(--la-color-tint);
+  --color-la-line: var(--la-color-line);
+  --color-la-surface: var(--la-color-surface);
+  --color-la-card: var(--la-card-surface-95);
+  --color-la-card-soft: var(--la-card-surface-90);
+  --color-la-muted: var(--la-card-muted-surface);
+  --color-la-match-card-win: var(--la-match-card-win-bg);
+  --color-la-match-card-loss: var(--la-match-card-loss-bg);
+  --color-la-match-card-neutral: var(--la-match-card-neutral-bg);
+  --color-la-match-card-win-border: var(--la-match-card-win-border);
+  --color-la-match-card-loss-border: var(--la-match-card-loss-border);
+  --color-la-match-card-win-selected: var(--la-match-card-win-selected-bg);
+  --color-la-match-card-loss-selected: var(--la-match-card-loss-selected-bg);
+  --color-la-match-card-win-hover: var(--la-match-card-win-hover-bg);
+  --color-la-match-card-loss-hover: var(--la-match-card-loss-hover-bg);
+  --color-la-secondary-tab-status-dot: var(--la-secondary-tab-status-dot);
+  --color-la-player-history-win: var(--la-player-history-win-bg);
+  --color-la-player-history-loss: var(--la-player-history-loss-bg);
+  --color-la-player-history-neutral: var(--la-player-history-neutral-bg);
+  --color-la-player-history-win-line: rgb(from var(--la-player-history-win-bg) r g b / 1);
+  --color-la-player-history-loss-line: rgb(from var(--la-player-history-loss-bg) r g b / 1);
+  --color-la-player-history-neutral-line: rgb(from var(--la-player-history-neutral-bg) r g b / 1);
+
   --color-akari-50: #fff0f3;
   --color-akari-100: #ffe3e9;
   --color-akari-200: #ffc9d6;
-  --color-akari-300: #ffa0b6;
-  --color-akari-400: #ff6e91;
-  --color-akari-500: #f83f6f;
+  --color-akari-300: var(--la-color-brand-light);
+  --color-akari-400: var(--la-color-brand-highlight);
+  --color-akari-500: var(--la-color-brand);
   --color-akari-600: #e61d4f;
-  --color-akari-700: #c20e3a;
+  --color-akari-700: var(--la-color-brand-dark);
   --color-akari-800: #a10f34;
   --color-akari-900: #861230;
   --color-akari-950: #4a0415;

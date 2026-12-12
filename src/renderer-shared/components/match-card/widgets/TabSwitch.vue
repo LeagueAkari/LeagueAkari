@@ -1,5 +1,5 @@
 <template>
-  <div class="box-border flex h-8 items-center gap-1 rounded bg-black/10 p-1 dark:bg-white/10">
+  <div class="bg-la-tint/10 box-border flex h-8 items-center gap-1 rounded p-1">
     <div
       v-for="tab of tabs"
       :key="tab.value"

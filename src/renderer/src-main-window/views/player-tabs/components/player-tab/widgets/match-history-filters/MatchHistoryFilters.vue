@@ -1,6 +1,6 @@
 <template>
   <div
-    class="box-border flex size-full flex-col gap-3 rounded-lg border border-solid border-white/10 bg-neutral-100 p-3 dark:bg-neutral-900"
+    class="bg-la-surface box-border flex size-full flex-col gap-3 rounded-lg border border-solid border-white/10 p-3"
   >
     <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
       <div class="flex min-w-0 items-center gap-3">
@@ -20,7 +20,15 @@
           </NRadioButton>
         </NRadioGroup>
 
-        <div class="h-6 w-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 h-6 w-px"></div>
+
+        <SavedFilterPresetsToolbar
+          v-if="activeMode === 'advanced'"
+          :filter-state="advancedFilterState"
+          :can-save="rootHasCombinator"
+          :disabled="!!collectState"
+          @apply="handleApplySavedPreset"
+        />
 
         <NButton
           :disabled="!rootHasCombinator || !!collectState"
@@ -67,10 +75,8 @@
     </div>
 
     <NModal v-model:show="showCollectModeSettingsModal">
-      <div
-        class="rounded-lg border border-solid border-white/10 bg-neutral-100 p-3 dark:bg-neutral-900"
-      >
-        <div class="mb-3 text-base font-bold text-black dark:text-white">
+      <div class="bg-la-surface rounded-lg border border-solid border-white/10 p-3">
+        <div class="text-la-fg mb-3 text-base font-bold">
           {{ t('playerTabs.matchHistory.collectMode.settingsTitle') }}
         </div>
 
@@ -142,8 +148,8 @@
 </template>
 
 <script setup lang="ts">
-import SettingsRow from '@renderer-shared/components/SettingsRow.vue'
-import SettingsSection from '@renderer-shared/components/SettingsSection.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { Filter20Regular, Info16Regular } from '@vicons/fluent'
 import { RefreshFilled } from '@vicons/material'
 import { useTranslation } from 'i18next-vue'
@@ -153,6 +159,7 @@ import { computed, ref, watch } from 'vue'
 import { useMatchHistory } from '../../data/match-history'
 import { usePlayerTab } from '../../context'
 import AdvancedMatchHistoryFilter from './AdvancedMatchHistoryFilter.vue'
+import SavedFilterPresetsToolbar from './presets/SavedFilterPresetsToolbar.vue'
 import SimpleMatchHistoryFilter from './SimpleMatchHistoryFilter.vue'
 import {
   MatchHistoryFilterMode,
@@ -225,6 +232,10 @@ watch(
 )
 
 const showCollectModeSettingsModal = ref(false)
+
+const handleApplySavedPreset = (nextState: MatchHistoryFilterState) => {
+  advancedFilterState.value = nextState
+}
 
 const clearFilters = () => {
   if (activeMode.value === 'simple') {

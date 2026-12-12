@@ -28,7 +28,7 @@
               />
               <span class="font-medium">{{ tab.label }}</span>
               <span
-                class="rounded bg-black/6 px-1 text-[10px] leading-4 text-black/55 dark:bg-white/8 dark:text-white/60"
+                class="bg-la-tint/6 text-la-fg/55 dark:bg-la-tint/8 dark:text-la-fg/60 rounded px-1 text-[10px] leading-4"
                 >{{ tab.stats.gamesAnalyzed }}</span
               >
             </span>
@@ -37,8 +37,8 @@
 
         <JunglePathingContent v-if="activeTabConfig" :stats="activeTabConfig.stats" />
 
-        <div class="border-t border-black/5 pt-1.5 text-xs leading-relaxed dark:border-white/8">
-          <div class="flex items-start justify-between gap-3 text-black/35 dark:text-white/35">
+        <div class="border-la-line/5 dark:border-la-line/8 border-t pt-1.5 text-xs leading-relaxed">
+          <div class="text-la-fg/35 flex items-start justify-between gap-3">
             <div class="min-w-0 flex-1">
               <div
                 v-for="line of algorithmSummaryLines"
@@ -59,7 +59,7 @@
             >
               <template #trigger>
                 <span
-                  class="inline-flex w-fit shrink-0 cursor-help items-center gap-1 text-[10px] leading-4 text-black/40 transition-colors hover:text-black/55 dark:text-white/40 dark:hover:text-white/55"
+                  class="text-la-fg/40 hover:text-la-fg/55 inline-flex w-fit shrink-0 cursor-help items-center gap-1 text-[10px] leading-4 transition-colors"
                 >
                   <span class="rounded border border-current/25 px-1 leading-3" aria-hidden="true"
                     >?</span
@@ -69,7 +69,7 @@
               </template>
 
               <div
-                class="text-xs leading-relaxed text-black/55 dark:text-white/55"
+                class="text-la-fg/55 text-xs leading-relaxed"
                 :style="{ width: '472px', maxWidth: 'calc(100vw - 32px)' }"
               >
                 <div
@@ -116,7 +116,7 @@ const AlgorithmLineText = defineComponent({
       const slots = Object.fromEntries(
         Object.entries(props.line.keywords).map(([name, value]) => [
           name,
-          () => <span class="font-semibold text-black/75 dark:text-white/75">{value}</span>
+          () => <span class="text-la-fg/75 font-semibold">{value}</span>
         ])
       )
 

@@ -25,7 +25,7 @@
       >
         <div class="box-border flex h-7 items-center justify-between gap-2 pl-2">
           <div
-            class="flex min-w-0 items-baseline gap-1.5 text-xs leading-7 font-medium text-black/78 dark:text-white/84"
+            class="text-la-fg/78 dark:text-la-fg/84 flex min-w-0 items-baseline gap-1.5 text-xs leading-7 font-medium"
           >
             {{ t('listTitle') }}
           </div>
@@ -125,8 +125,8 @@
               class="min-w-0 overflow-hidden text-[15px] leading-7 text-ellipsis whitespace-nowrap"
               :class="
                 getTrimmedTitle(selectedDraft.title)
-                  ? 'font-[650] text-black/82 dark:text-white/86'
-                  : 'font-medium text-black/38 dark:text-white/38'
+                  ? 'text-la-fg/82 dark:text-la-fg/86 font-[650]'
+                  : 'text-la-fg/38 font-medium'
               "
             >
               {{ getDisplayTitle(selectedDraft.title) }}
@@ -191,7 +191,6 @@
             class="min-h-0 flex-1"
             :model-key="selectedItem.id"
             :initial-value="selectedDraft.code"
-            :model-uri="`inmemory://league-akari/in-game-send-template/${selectedItem.id}.js`"
             variant="javascript"
             :max-length="codeMaxLength"
             :expanded-title="t('expandedTitle', { title: getDisplayTitle(selectedDraft.title) })"
@@ -212,7 +211,7 @@
               :class="
                 draftCodeLength >= codeMaxLength
                   ? 'text-orange-700/85 dark:text-orange-400/90'
-                  : 'text-black/45 dark:text-white/45'
+                  : 'text-la-fg/45'
               "
             >
               {{ draftCodeLength }} / {{ codeMaxLength }}
@@ -253,7 +252,7 @@
       :bordered="false"
       style="width: min(560px, calc(100vw - 48px))"
     >
-      <div class="leading-6 text-black/72 dark:text-white/78">
+      <div class="text-la-fg/72 dark:text-la-fg/78 leading-6">
         {{ t('risk.description') }}
       </div>
     </NModal>
@@ -492,7 +491,7 @@ async function handleCreate() {
     selectedId.value = item.id
   } catch (error) {
     logger.warn(componentName, 'Failed to create custom template', error)
-    message.error(t('createFailed'))
+    message.error(() => t('createFailed'))
   } finally {
     isCreating.value = false
   }
@@ -514,10 +513,10 @@ async function handleSave() {
     draftCodeLength.value = code.length
     isDirty.value = false
     isEditingTitle.value = false
-    message.success(t('saved'))
+    message.success(() => t('saved'))
   } catch (error) {
     logger.warn(componentName, 'Failed to save custom template', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   } finally {
     isSaving.value = false
   }
@@ -548,10 +547,10 @@ async function handleDelete(id: string) {
     if (selectedId.value === id) {
       selectedId.value = nextSelectedId
     }
-    message.success(t('deleted'))
+    message.success(() => t('deleted'))
   } catch (error) {
     logger.warn(componentName, 'Failed to delete custom template', error)
-    message.error(t('deleteFailed'))
+    message.error(() => t('deleteFailed'))
   } finally {
     if (pendingTitleEditItemId.value === id) {
       pendingTitleEditItemId.value = null
@@ -592,7 +591,7 @@ async function handleSetShortcut(target: InGameSendPresetTarget, shortcutId: str
     })
   } catch (error) {
     logger.warn(componentName, 'Failed to update custom template shortcut', error)
-    message.error(t('saveFailed'))
+    message.error(() => t('saveFailed'))
   }
 }
 
@@ -606,7 +605,7 @@ async function handleDryRun(target: InGameSendPresetTarget) {
     previewedLines.value = { targetId: target, createdAt: Date.now(), lines }
   } catch (error) {
     logger.warn(componentName, 'Custom template dry run failed', error)
-    message.error(t('runFailed'))
+    message.error(() => t('runFailed'))
   }
 }
 
@@ -619,7 +618,7 @@ async function handleSend(target: InGameSendPresetTarget) {
     return await customTemplatePreset.send(selectedItem.value.id, target)
   } catch (error) {
     logger.warn(componentName, 'Custom template send failed', error)
-    message.error(t('runFailed'))
+    message.error(() => t('runFailed'))
     return false
   }
 }

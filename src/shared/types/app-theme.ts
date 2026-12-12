@@ -1,58 +1,50 @@
-export const BUILTIN_LIGHT_THEME_IDS = ['light', 'sakura', 'butter', 'mint'] as const
+export const THEME_PALETTES = {
+  classic: { light: 'light', dark: 'dark' },
+  sakura: { light: 'sakuraLight', dark: 'sakuraDark' },
+  butter: { light: 'butter', dark: 'butterDark' },
+  mint: { light: 'mint', dark: 'mintDark' },
+  graphite: { light: 'graphiteLight', dark: 'graphite' },
+  cyber: { light: null, dark: 'cyber' },
+  aurora: { light: 'auroraLight', dark: 'aurora' }
+} as const
 
-export const BUILTIN_DARK_THEME_IDS = ['dark', 'graphite', 'cyber', 'aurora'] as const
-
-const APP_THEME_IDS = [...BUILTIN_LIGHT_THEME_IDS, ...BUILTIN_DARK_THEME_IDS] as const
-
-export const APP_THEME_VALUES = ['default', ...APP_THEME_IDS] as const
-
-export type AppThemeSetting = (typeof APP_THEME_VALUES)[number]
-export type AppThemeId = (typeof APP_THEME_IDS)[number]
+export type AppThemeId = keyof typeof THEME_PALETTES
 export type AppColorTheme = 'light' | 'dark'
 
-const toColorThemeMap = <T extends readonly string[]>(ids: T, colorTheme: AppColorTheme) => {
-  return Object.fromEntries(ids.map((id) => [id, colorTheme])) as Record<T[number], AppColorTheme>
-}
+export const APP_THEME_IDS = Object.keys(THEME_PALETTES) as AppThemeId[]
+export const THEME_MODES = ['system', 'light', 'dark'] as const
+export type ThemeMode = (typeof THEME_MODES)[number]
 
-const THEME_COLOR_THEME_MAP: Record<AppThemeId, AppColorTheme> = {
-  ...toColorThemeMap(BUILTIN_LIGHT_THEME_IDS, 'light'),
-  ...toColorThemeMap(BUILTIN_DARK_THEME_IDS, 'dark')
-}
+export type ThemePalette = NonNullable<(typeof THEME_PALETTES)[AppThemeId][AppColorTheme]>
 
-export function isAppThemeSetting(value: unknown): value is AppThemeSetting {
-  return typeof value === 'string' && APP_THEME_VALUES.includes(value as AppThemeSetting)
-}
-
-export function getThemeColorTheme(themeId: AppThemeId): AppColorTheme {
-  return THEME_COLOR_THEME_MAP[themeId]
-}
-
-export interface ResolvedThemeSetting {
-  colorTheme: AppColorTheme
+export interface AppThemeSetting {
   themeId: AppThemeId
+  mode: ThemeMode
 }
 
-export function resolveThemeSetting(
-  theme: AppThemeSetting,
-  systemColorTheme: AppColorTheme
-): ResolvedThemeSetting {
-  if (theme === 'default') {
-    return {
-      colorTheme: systemColorTheme,
-      themeId: systemColorTheme
-    }
+export const DEFAULT_THEME: AppThemeSetting = { themeId: 'classic', mode: 'dark' }
+
+export function isCustomTheme(themeId: AppThemeId) {
+  return themeId !== 'classic'
+}
+
+export function getFixedThemeMode(themeId: AppThemeId): AppColorTheme | undefined {
+  const family = THEME_PALETTES[themeId]
+
+  if (!family.dark) {
+    return 'light'
   }
 
-  if (theme in THEME_COLOR_THEME_MAP) {
-    const themeId = theme as AppThemeId
-    return {
-      colorTheme: THEME_COLOR_THEME_MAP[themeId],
-      themeId
-    }
+  if (!family.light) {
+    return 'dark'
   }
 
-  return {
-    colorTheme: 'dark',
-    themeId: 'dark'
-  }
+  return undefined
+}
+
+export function resolveThemeSetting(setting: AppThemeSetting, systemMode: AppColorTheme) {
+  const colorTheme = setting.mode === 'system' ? systemMode : setting.mode
+  const family = THEME_PALETTES[setting.themeId]
+
+  return { themeId: setting.themeId, colorTheme, palette: family[colorTheme]! }
 }

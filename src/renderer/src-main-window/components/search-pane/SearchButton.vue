@@ -67,14 +67,13 @@ useEventListener(window, 'keydown', (event) => {
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  color: rgba(0, 0, 0, 0.66);
-  border: 1px solid rgba(0, 0, 0, 0.18);
+  --la-search-button-current-border: var(--la-search-button-border);
+  color: var(--la-search-button-text);
+  border: 1px solid var(--la-search-button-current-border);
   border-radius: 6px;
   outline: 0;
-  background-color: rgba(0, 0, 0, 0.06);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background-color: var(--la-search-button-bg);
+  box-shadow: var(--la-search-button-shadow);
   font: inherit;
   line-height: 1;
   cursor: pointer;
@@ -85,37 +84,18 @@ useEventListener(window, 'keydown', (event) => {
     box-shadow 0.2s;
   -webkit-app-region: no-drag;
 
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.7);
-    border-color: rgba(255, 255, 255, 0.2);
-    background-color: rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
-
   &:hover {
-    color: rgba(0, 0, 0, 0.76);
-    border-color: rgba(0, 0, 0, 0.28);
-    background-color: rgba(0, 0, 0, 0.06);
-
-    [data-theme='dark'] & {
-      color: rgba(255, 255, 255, 0.9);
-      border-color: rgba(255, 255, 255, 0.32);
-      background-color: rgba(255, 255, 255, 0.15);
-    }
+    --la-search-button-current-border: var(--la-search-button-border-hover);
+    color: var(--la-search-button-text-hover);
+    background-color: var(--la-search-button-bg-hover);
   }
 
   &:active {
-    background-color: rgba(0, 0, 0, 0.09);
-
-    [data-theme='dark'] & {
-      background-color: rgba(255, 255, 255, 0.12);
-    }
+    background-color: var(--la-search-button-bg-pressed);
   }
 
   &:focus-visible {
-    border-color: color-mix(in oklch, var(--la-color-link) 70%, transparent);
+    border-color: var(--la-search-button-border-focus, var(--la-search-button-current-border));
     box-shadow: 0 0 0 2px color-mix(in oklch, var(--la-color-link) 20%, transparent);
   }
 }
@@ -137,47 +117,16 @@ useEventListener(window, 'keydown', (event) => {
   flex-shrink: 0;
   align-items: center;
   box-sizing: border-box;
-  color: rgba(0, 0, 0, 0.46);
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: var(--la-search-button-shortcut-text);
+  border: 1px solid var(--la-search-button-shortcut-border);
   border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.38);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  background-color: var(--la-search-button-shortcut-bg);
+  box-shadow: var(--la-search-button-shortcut-shadow);
   font-family: inherit;
   font-size: 9px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-
-  [data-theme='dark'] & {
-    color: rgba(255, 255, 255, 0.46);
-    border-color: rgba(255, 255, 255, 0.12);
-    background-color: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
-  }
-}
-
-[data-theme-id]:not([data-theme-id='light']):not([data-theme-id='dark']) {
-  .search-button {
-    color: color-mix(in oklch, var(--la-color-text-themed) 72%, transparent);
-    border-color: rgb(var(--la-card-border-rgb) / 0.38);
-    background-color: rgb(var(--la-card-tint-rgb) / 0.15);
-
-    &:hover {
-      color: color-mix(in oklch, var(--la-color-text-themed) 92%, transparent);
-      border-color: rgb(var(--la-card-border-rgb) / 0.55);
-      background-color: rgb(var(--la-card-tint-rgb) / 0.22);
-    }
-
-    &:active {
-      background-color: color-mix(in oklch, var(--la-color-link) 18%, transparent);
-    }
-  }
-
-  .search-button__shortcut {
-    color: color-mix(in oklch, var(--la-color-text-themed) 52%, transparent);
-    border-color: rgb(var(--la-card-border-rgb) / 0.28);
-    background-color: rgb(var(--la-card-tint-rgb) / 0.1);
-  }
 }
 
 .search-button.is-compact {

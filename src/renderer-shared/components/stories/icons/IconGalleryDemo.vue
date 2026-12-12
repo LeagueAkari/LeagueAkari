@@ -72,12 +72,12 @@ const IconTile = defineComponent({
     }
   },
   template: `
-    <div class="flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded border border-black/10 bg-black/4 p-3 text-center dark:border-white/10 dark:bg-white/5">
-      <div class="story-icon-visual flex size-10 items-center justify-center text-black/80 dark:text-white/85">
+    <div class="flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded border border-la-line/10 bg-la-tint/4 p-3 text-center dark:bg-la-tint/5">
+      <div class="story-icon-visual flex size-10 items-center justify-center text-la-fg/80 dark:text-la-fg/85">
         <slot />
       </div>
       <div
-        class="max-w-full break-words text-[11px] leading-tight text-black/50 dark:text-white/50"
+        class="max-w-full break-words text-[11px] leading-tight text-la-fg/50"
         :title="label"
       >
         {{ label }}

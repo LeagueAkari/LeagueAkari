@@ -10,43 +10,27 @@ export class TrayStateWatcher {
   ) {}
 
   watch() {
-    this._watchAuxWindow()
-    this._watchOpggWindow()
+    this._watchSecondaryWindow()
     this._watchOngoingGameWindow()
     this._watchCdTimerWindow()
     this._watchLocale()
   }
 
-  private _watchAuxWindow() {
+  private _watchSecondaryWindow() {
     const { mobxUtils, windowManager } = this.context
 
     mobxUtils.reaction(
-      () => [windowManager.auxWindow.settings.enabled, windowManager.auxWindow.state.ready],
+      () => [
+        windowManager.secondaryWindow.settings.enabled,
+        windowManager.secondaryWindow.state.ready
+      ],
       ([enabled, ready]) => {
         if (enabled && ready) {
-          this.menuController.auxWindowDevTrayItem.enabled = true
-          this.menuController.auxWindowTrayItem.enabled = true
+          this.menuController.secondaryWindowDevTrayItem.enabled = true
+          this.menuController.secondaryWindowTrayItem.enabled = true
         } else {
-          this.menuController.auxWindowDevTrayItem.enabled = false
-          this.menuController.auxWindowTrayItem.enabled = false
-        }
-      },
-      { fireImmediately: true, equals: compareShallow }
-    )
-  }
-
-  private _watchOpggWindow() {
-    const { mobxUtils, windowManager } = this.context
-
-    mobxUtils.reaction(
-      () => [windowManager.opggWindow.settings.enabled, windowManager.opggWindow.state.ready],
-      ([enabled, ready]) => {
-        if (enabled && ready) {
-          this.menuController.opggWindowDevTrayItem.enabled = true
-          this.menuController.opggWindowTrayItem.enabled = true
-        } else {
-          this.menuController.opggWindowDevTrayItem.enabled = false
-          this.menuController.opggWindowTrayItem.enabled = false
+          this.menuController.secondaryWindowDevTrayItem.enabled = false
+          this.menuController.secondaryWindowTrayItem.enabled = false
         }
       },
       { fireImmediately: true, equals: compareShallow }

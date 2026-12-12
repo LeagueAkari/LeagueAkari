@@ -8,12 +8,10 @@
         @click="navigateToSummonerByPuuid(p.puuid)"
       >
         <div
-          class="text-[13px] font-bold text-black/90 transition-colors hover:text-black dark:text-white/80 dark:hover:text-white"
+          class="text-la-fg/90 hover:text-la-fg dark:text-la-fg/80 text-[13px] font-bold transition-colors"
         >
           {{ p.gameName }}
-          <span v-if="p.tagLine" class="text-xs text-black/80 dark:text-white/80"
-            >#{{ p.tagLine }}</span
-          >
+          <span v-if="p.tagLine" class="text-la-fg/80 text-xs">#{{ p.tagLine }}</span>
         </div>
       </div>
     </div>

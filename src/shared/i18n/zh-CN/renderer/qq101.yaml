@@ -1,0 +1,148 @@
+qq101:
+  sampleCount: '{{formatted}} 场'
+  title: 英雄榜单
+  source: 数据来自英雄联盟 101
+  mode: 游戏模式
+  modes:
+    ranked: 召唤师峡谷
+    aram_mayhem: 海克斯大乱斗
+    aram: 极地大乱斗
+    classic: 经典模式
+  boards:
+    champions: 英雄榜
+    augments: 海克斯榜
+    synergies: 最佳拍档榜
+  board: 榜单
+  showAllBestChampions: 查看全部适配英雄
+  tier: 段位
+  patch: 版本
+  position: 位置
+  role: 英雄类别
+  rarity: 品质
+  all: 全部
+  roles:
+    tank: 坦克
+    fighter: 战士
+    assassin: 刺客
+    mage: 法师
+    marksman: 射手
+    support: 辅助
+  positions:
+    all: 全部位置
+    top: 上单
+    jungle: 打野
+    middle: 中单
+    bottom: 下路
+    utility: 辅助
+  rarities:
+    kSilver: 白银
+    kGold: 黄金
+    kPrismatic: 棱彩
+    unknown: 未知品质
+  columns:
+    rank: 排名
+    champion: 英雄
+    augment: 海克斯
+    pair: 英雄组合
+    tier: 梯队
+    winRate: 胜率
+    pickRate: 登场率
+    duoWinRate: 组合胜率
+    duoPickRate: 组合登场率
+    banRate: 禁用率
+    change: 排名变化
+  search: 搜索名称
+  date: '统计于 {{date}}'
+  undated: 暂无统计日期
+  count: '{{count}} 条结果'
+  loading: 正在更新榜单…
+  stale: 当前显示上次成功加载的数据
+  empty: 暂无符合条件的数据
+  failed: 榜单加载失败
+  retry: 重试
+  tiers:
+    '255': 全部段位
+    '1': 黑铁
+    '2': 青铜
+    '3': 白银
+    '4': 黄金
+    '5': 铂金
+    '6': 翡翠
+    '7': 钻石
+    '8': 超凡大师
+    '9': 傲世宗师
+    '10': 最强王者
+    '24': 黄金及以上
+    '25': 铂金及以上
+    '26': 翡翠及以上
+    '27': 钻石及以上
+    '28': 大师及以上
+    '88': 峡谷之巅
+  details:
+    loadingSection: '正在加载…'
+    loadingHero: '正在加载英雄数据'
+    noPositions: '当前版本和段位下，暂无该英雄的分路数据'
+    tryPatch: '查看 {{patch}}'
+    back: '返回榜单'
+    sectionFailed: '加载失败'
+    waitingPosition: '等待有效分路；请检查分路分区或重试'
+    heroStatsNote: '此处为英雄专属推荐；强化评级、选取率与全局强化胜率含义不同。'
+    recommendations: '海克斯英雄攻略'
+    positions: '分路表现'
+    runes: '符文方案'
+    summonerSpells: '召唤师技能'
+    skillOrder: '技能加点'
+    build: '出装'
+    matchups: '对线数据'
+    synergies: '最佳搭档'
+    trend: '历史强度趋势'
+    tierStats: '分段位统计'
+    durations: '对局时长统计'
+    jungle: '打野路线'
+    augments: '英雄专属强化'
+    starting: '出门装'
+    boots: '鞋子'
+    core: '核心装'
+    items: '装备'
+    builds: '完整出装方案'
+    favorable: '优势对线'
+    unfavorable: '劣势对线'
+    champion: '英雄'
+    augment: '强化'
+    grade: '评级'
+    pickRate: '选取率'
+    winRate: '胜率'
+    banRate: '禁用率'
+    share: '分路占比'
+    position: '位置'
+    rank: '排名'
+    primaryRunes: '主系符文'
+    secondaryRunes: '副系符文'
+    statShards: '属性碎片'
+    games: '样本量'
+    spells: '技能组合'
+    priority: '优先级'
+    levelOrder: '逐级顺序'
+    matchupRate: '对线收益率'
+    patch: '版本'
+    tier: '段位'
+    duration: '时长'
+    route: '路线'
+    team100: '蓝色方'
+    team200: '红色方'
+  hot: 热度飙升
+  counter: 反制
+  pairFirstRole: 第一位英雄职业
+  pairSecondRole: 第二位英雄职业
+  classicLanesFailed: 经典分路信息加载失败，可刷新重试；榜单仍可查看。
+  camps:
+    BLUEGOLEM: 蓝 Buff
+    GROMP: 魔沼蛙
+    WOLF: 三狼
+    RAPTOR: 锋喙鸟
+    REDLIZARD: 红 Buff
+    KRUG: 石甲虫
+  tabs:
+    label: 101 页面
+    close: 关闭页面
+    closeOthers: 关闭其他页面

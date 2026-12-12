@@ -1,7 +1,7 @@
 import { IAkariShardInitDispose, Shard } from '@shared/akari-shard'
 import { SgpHttpApiAxiosHelper } from '@shared/http-api-axios-helper/sgp'
 import type { AxiosInstance } from 'axios'
-import { AxiosRetry } from 'axios-retry'
+import * as rax from 'retry-axios'
 
 import { AkariApiMain } from '../akari-api'
 import { AkariProtocolMain } from '../akari-protocol'
@@ -9,13 +9,12 @@ import { LeagueClientMain } from '../league-client'
 import { AkariLogger, LoggerFactoryMain } from '../logger-factory'
 import { MobxUtilsMain } from '../mobx-utils'
 import { NetworkMain } from '../network'
+import { closeResponseStreamBeforeRetry } from '../network/axios-client'
 import { SGP_MAIN_NAMESPACE, type SgpMainContext } from './context'
 import { SgpHttpClientController } from './http-client-controller'
 import { SgpProtocolController } from './protocol-controller'
 import { SgpState } from './state'
 import { SgpTokenStateController } from './token-state-controller'
-
-const axiosRetry = require('axios-retry').default as AxiosRetry
 
 /**
  * Service Gateway Proxy (for **League** of Legends)
@@ -47,9 +46,12 @@ export class SgpMain implements IAkariShardInitDispose {
     private readonly _leagueClient: LeagueClientMain,
     private readonly _akariApi: AkariApiMain
   ) {
-    this._httpClient = this._network.createAxiosClient()
+    this._httpClient = this._network.createAxiosClient({
+      raxConfig: { onRetryAttempt: closeResponseStreamBeforeRetry }
+    })
+    rax.attach(this._httpClient)
+
     this._logger = _loggerFactory.create(SgpMain.id)
-    axiosRetry(this._httpClient, { retries: 2 })
 
     this.state = new SgpState(this._leagueClient, this._akariApi)
     this._sgpApi = new SgpHttpApiAxiosHelper(this._httpClient)

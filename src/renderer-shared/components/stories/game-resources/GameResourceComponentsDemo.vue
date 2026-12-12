@@ -128,7 +128,7 @@ const { championIds, itemIds, spellIds, perkIds, perkstyleIds, augmentIds } =
 @reference '@renderer-shared/assets/css/tailwind.css';
 
 .resource-label {
-  @apply text-xs font-medium text-black/60 dark:text-white/60;
+  @apply text-la-fg/60 text-xs font-medium;
 }
 
 .resource-row {
@@ -136,6 +136,6 @@ const { championIds, itemIds, spellIds, perkIds, perkstyleIds, augmentIds } =
 }
 
 .resource-row-label {
-  @apply w-28 shrink-0 text-xs font-semibold text-black/60 dark:text-white/60;
+  @apply text-la-fg/60 w-28 shrink-0 text-xs font-semibold;
 }
 </style>

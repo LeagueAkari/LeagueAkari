@@ -10,7 +10,7 @@
       @refresh="handleRefresh"
       @close-others="playerTabs.closeOtherTabs"
       @close-to-right="playerTabs.closeToTheRight"
-      @reorder="handleReorder"
+      @reorder="playerTabs.setTabOrder"
     />
   </div>
 </template>
@@ -28,7 +28,7 @@ import { PlayerTabsRenderer } from '@main-window/shards/player-tabs'
 import { usePlayerTabsStore } from '@main-window/shards/player-tabs/store'
 
 import PlayerTabStrip from './PlayerTabStrip.vue'
-import type { PlayerTabStripItem, PlayerTabStripReorderEvent } from './types'
+import type { PlayerTabStripItem } from './types'
 
 const playerTabs = usePlayerTabsStore()
 const sgp = useSgpStore()
@@ -77,10 +77,6 @@ const tabItems = computed<PlayerTabStripItem[]>(() =>
 
 const handleRefresh = (id: string) => {
   playerTabs.getTab(id)?.refresh?.()
-}
-
-const handleReorder = ({ id, toIndex }: PlayerTabStripReorderEvent) => {
-  playerTabs.moveTabToIndex(id, toIndex)
 }
 </script>
 

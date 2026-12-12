@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="participant && team"
-    class="transition-width @container relative box-border flex w-full overflow-hidden rounded border border-solid bg-neutral-100/95 select-none dark:bg-neutral-900/95"
+    class="transition-width bg-la-card @container relative box-border flex w-full overflow-hidden rounded border border-solid select-none"
     :class="cardBorderClass"
     :style="{ height: `${MATCH_CARD_COLLAPSED_HEIGHT_PX}px` }"
   >
@@ -18,9 +18,9 @@
                 :champion-id="participant.championId"
                 class="relative -left-0.5 box-border size-11 rounded-lg border-2 border-solid"
                 :class="{
-                  'border-blue-600/80 dark:border-blue-300/80': winStyleType === 'win',
-                  'border-red-600/80 dark:border-red-300/80': winStyleType === 'loss',
-                  'border-black/80 dark:border-white/80': winStyleType === 'neutral'
+                  'border-la-match-card-win-border/80': winStyleType === 'win',
+                  'border-la-match-card-loss-border/80': winStyleType === 'loss',
+                  'border-la-line/80': winStyleType === 'neutral'
                 }"
               />
 
@@ -87,15 +87,15 @@
                   <!-- KDA -->
                   <div class="min-w-22">
                     <div class="flex items-center justify-center gap-0.5">
-                      <div class="text-base font-bold text-black dark:text-white">
+                      <div class="text-la-fg text-base font-bold">
                         {{ participant.kills }}
                       </div>
-                      <div class="mx-px text-xs text-black/60 dark:text-white/60">/</div>
+                      <div class="text-la-fg/60 mx-px text-xs">/</div>
                       <div class="text-base font-bold text-red-600 dark:text-red-300">
                         {{ participant.deaths }}
                       </div>
-                      <div class="mx-px text-xs text-black/60 dark:text-white/60">/</div>
-                      <div class="text-base font-bold text-black dark:text-white">
+                      <div class="text-la-fg/60 mx-px text-xs">/</div>
+                      <div class="text-la-fg text-base font-bold">
                         {{ participant.assists }}
                       </div>
                     </div>
@@ -113,10 +113,10 @@
                     </div>
 
                     <div class="flex justify-center gap-1" v-else>
-                      <div class="text-xs text-black/80 dark:text-white/80">
+                      <div class="text-la-fg/80 text-xs">
                         {{ participant.kda.toFixed(2) }}
                       </div>
-                      <div class="text-xs text-black/80 dark:text-white/80">
+                      <div class="text-la-fg/80 text-xs">
                         ({{ (participant.killParticipation * 100).toFixed(0) }}%)
                       </div>
                     </div>
@@ -136,10 +136,10 @@
                     </div>
 
                     <div class="flex justify-center gap-1">
-                      <div class="text-xs text-black/80 dark:text-white/80">
+                      <div class="text-la-fg/80 text-xs">
                         {{ formatExtremeNumber(participant.totalDamageDealtToChampions) }}
                       </div>
-                      <div class="text-xs text-black/60 dark:text-white/60">
+                      <div class="text-la-fg/60 text-xs">
                         {{ t('matchCard.overview.damage') }}
                       </div>
                     </div>
@@ -149,16 +149,16 @@
                   <div class="hidden min-w-22 @min-[700px]:block" v-if="displayParts.cs">
                     <div class="text-center text-base font-bold">
                       {{ formatExtremeNumber(participant.cs) }}
-                      <span class="text-[11px] font-normal text-black/60 dark:text-white/60">{{
+                      <span class="text-la-fg/60 text-[11px] font-normal">{{
                         t('matchCard.overview.cs')
                       }}</span>
                     </div>
 
                     <div class="flex justify-center gap-1">
-                      <div class="text-xs text-black/80 dark:text-white/80">
+                      <div class="text-la-fg/80 text-xs">
                         {{ (participant.cs / (basicInfo.gameDuration / 60)).toFixed(1) }}
                       </div>
-                      <div class="text-xs text-black/60 dark:text-white/60">
+                      <div class="text-la-fg/60 text-xs">
                         {{ t('matchCard.overview.csPerMin') }}
                       </div>
                     </div>
@@ -178,7 +178,7 @@
               :class="{
                 'text-blue-600 dark:text-blue-300': winStyleType === 'win',
                 'text-red-700 dark:text-red-300': winStyleType === 'loss',
-                'text-black/80 dark:text-white': winStyleType === 'neutral'
+                'text-la-fg/80 dark:text-la-fg': winStyleType === 'neutral'
               }"
               class="text-sm leading-none font-bold"
             >
@@ -219,24 +219,24 @@
         <!-- info line -->
         <div class="flex">
           <!-- queue name -->
-          <div class="text-xs text-black dark:text-white/80">
+          <div class="text-la-fg dark:text-la-fg/80 text-xs">
             {{ resources.queues.name(basicInfo.queueId) }}
           </div>
-          <div class="mx-1 text-xs text-black/40 dark:text-white/40">·</div>
+          <div class="text-la-fg/40 mx-1 text-xs">·</div>
 
           <!-- duration hh:mm:ss (pad 0) -->
           <!-- advanced: from -> to -->
-          <div class="text-xs text-black/80 dark:text-white/60">
+          <div class="text-la-fg/80 dark:text-la-fg/60 text-xs">
             {{ formatSeconds(basicInfo.gameDuration) }}
           </div>
-          <div class="mx-1 text-xs text-black/60 dark:text-white/40">·</div>
+          <div class="text-la-fg/60 dark:text-la-fg/40 mx-1 text-xs">·</div>
 
           <!-- should show the specific time if hover -->
-          <div class="text-xs text-black/80 dark:text-white/60" :title="gameCreationTitle">
+          <div class="text-la-fg/80 dark:text-la-fg/60 text-xs" :title="gameCreationTitle">
             {{ formattedRelativeTime }}
           </div>
-          <div class="mx-1 text-xs text-black/60 dark:text-white/40">·</div>
-          <div class="flex-1 truncate text-xs text-black/80 dark:text-white/60">
+          <div class="text-la-fg/60 dark:text-la-fg/40 mx-1 text-xs">·</div>
+          <div class="text-la-fg/80 dark:text-la-fg/60 flex-1 truncate text-xs">
             {{ mapName }}
           </div>
         </div>
@@ -260,20 +260,17 @@
             <ChampionIcon :champion-id="player.championId" class="size-4 shrink-0 rounded" />
 
             <!-- maybe a bot player -->
-            <NIcon
-              class="text-black/80 dark:text-white/80"
-              v-if="!player.puuid || player.puuid === EMPTY_PUUID"
-            >
+            <NIcon class="text-la-fg/80" v-if="!player.puuid || player.puuid === EMPTY_PUUID">
               <Robot />
             </NIcon>
 
             <NTooltip :keep-alive-on-hover="false">
               <template #trigger>
                 <div
-                  class="truncate text-xs transition-colors group-hover:text-black dark:group-hover:text-white"
+                  class="group-hover:text-la-fg truncate text-xs transition-colors"
                   :class="{
-                    'font-bold text-black/90 dark:text-white/90': player.puuid === puuid,
-                    'text-black/80 dark:text-white/80': player.puuid !== puuid
+                    'text-la-fg/90 font-bold': player.puuid === puuid,
+                    'text-la-fg/80': player.puuid !== puuid
                   }"
                   @click="navigateToSummonerByPuuid(player.puuid)"
                   @mousedown="handleMouseDown"
@@ -315,7 +312,7 @@
           >
             <!-- placement -->
             <div
-              class="size-4 shrink-0 rounded-full bg-black/10 text-center text-[11px] leading-4 text-black/80 dark:bg-white/10 dark:text-white/80"
+              class="bg-la-tint/10 text-la-fg/80 size-4 shrink-0 rounded-full text-center text-[11px] leading-4"
             >
               {{ player.subteamPlacement }}
             </div>
@@ -323,20 +320,17 @@
             <!-- player champion avatar -->
             <ChampionIcon :champion-id="player.championId" class="size-4 shrink-0 rounded" />
 
-            <NIcon
-              class="text-black/80 dark:text-white/80"
-              v-if="!player.puuid || player.puuid === EMPTY_PUUID"
-            >
+            <NIcon class="text-la-fg/80" v-if="!player.puuid || player.puuid === EMPTY_PUUID">
               <Robot />
             </NIcon>
 
             <NTooltip :keep-alive-on-hover="false">
               <template #trigger>
                 <div
-                  class="truncate text-xs transition-colors group-hover:text-black dark:group-hover:text-white"
+                  class="group-hover:text-la-fg truncate text-xs transition-colors"
                   :class="{
-                    'font-bold text-black/90 dark:text-white/90': player.puuid === puuid,
-                    'text-black/80 dark:text-white/80': player.puuid !== puuid
+                    'text-la-fg/90 font-bold': player.puuid === puuid,
+                    'text-la-fg/80': player.puuid !== puuid
                   }"
                   @click="navigateToSummonerByPuuid(player.puuid)"
                   @mousedown="handleMouseDown"
@@ -369,7 +363,7 @@
         >
           <!-- placement -->
           <div
-            class="size-4 shrink-0 rounded-full bg-black/10 text-center text-[11px] leading-4 text-black/80 dark:bg-white/10 dark:text-white/80"
+            class="bg-la-tint/10 text-la-fg/80 size-4 shrink-0 rounded-full text-center text-[11px] leading-4"
           >
             {{ team[0].subteamPlacement }}
           </div>
@@ -386,10 +380,10 @@
                 <ChampionIcon
                   :champion-id="player.championId"
                   class="size-4 shrink-0 rounded"
-                  :class="{ 'ring-1 ring-black/60 dark:ring-white/70': player.puuid === puuid }"
+                  :class="{ 'ring-la-line/60 dark:ring-la-line/70 ring-1': player.puuid === puuid }"
                 />
                 <NIcon
-                  class="absolute -right-1 -bottom-1 text-[10px] text-black/80 dark:text-white/80"
+                  class="text-la-fg/80 absolute -right-1 -bottom-1 text-[10px]"
                   v-if="!player.puuid || player.puuid === EMPTY_PUUID"
                 >
                   <Robot />
@@ -411,10 +405,10 @@
     <!-- right-end expand icon -->
     <div
       @click="$emit('toggle-expand')"
-      class="z-1 flex w-8 cursor-pointer items-center justify-center border-t-0 border-r-0 border-b-0 border-l border-solid border-l-black/10 bg-white/20 transition-colors hover:bg-black/5 active:bg-black/5 dark:border-l-white/10 dark:bg-white/5 hover:dark:bg-white/10 active:dark:bg-white/5"
+      class="border-l-la-line/10 hover:bg-la-tint/5 active:bg-la-tint/5 hover:dark:bg-la-tint/10 bg-la-card/20 dark:bg-la-tint/5 z-1 flex w-8 cursor-pointer items-center justify-center border-t-0 border-r-0 border-b-0 border-l border-solid transition-colors"
     >
       <NIcon
-        class="text-base text-black/60 dark:text-white/60"
+        class="text-la-fg/60 text-base"
         :class="{ '-rotate-90': !isExpanded, 'rotate-90': isExpanded }"
       >
         <ArrowBackIosFilled />
@@ -425,9 +419,9 @@
     <div
       class="absolute top-0 left-0 z-0 h-full w-full"
       :class="{
-        'shadow-win': winStyleType === 'win',
-        'shadow-loss': winStyleType === 'loss',
-        'shadow-remake': winStyleType === 'neutral'
+        'bg-la-match-card-win': winStyleType === 'win',
+        'bg-la-match-card-loss': winStyleType === 'loss',
+        'bg-la-match-card-neutral': winStyleType === 'neutral'
       }"
     />
   </div>
@@ -606,8 +600,6 @@ const handleMouseUp = (event: MouseEvent, puuid: string) => {
 </script>
 
 <style scoped>
-@import './match-card.css';
-
 .player-list {
   /* Grow into the extra card width while preserving the stats area at compact sizes. */
   width: clamp(168px, calc(100cqw - 584px), 280px);

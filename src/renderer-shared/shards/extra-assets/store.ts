@@ -1,16 +1,37 @@
-import { GtimgHeroListJs, GtimgKiwiAugments, Hero } from '@shared/data-sources/gtimg'
-import type { OpggAramBalanceItem } from '@shared/types/opgg'
+import type { GtimgGuideCatalogs } from '@shared/data-adapter/gtimg/guide-resources'
+import {
+  GtimgClassicHero,
+  GtimgHeroListJs,
+  GtimgKiwiAugments,
+  Hero
+} from '@shared/data-sources/gtimg'
+import type { OpggChampionBalance } from '@shared/types/champion-data/opgg'
 import { defineStore } from 'pinia'
 import { computed, shallowReactive } from 'vue'
 
 export const useExtraAssetsStore = defineStore('shard:extra-assets-renderer', () => {
+  const opgg = shallowReactive({
+    aramBalance: null as OpggChampionBalance[] | null
+  })
+
+  const opggAramBalanceMap = computed<Record<number, OpggChampionBalance>>(() =>
+    Object.fromEntries((opgg.aramBalance ?? []).map((balance) => [balance.championId, balance]))
+  )
+
   const gtimg = shallowReactive({
+    enabled: true,
+    guideCatalogs: { items: {}, perks: {}, spells: {} } as GtimgGuideCatalogs,
     heroList: null as GtimgHeroListJs | null,
+    classicHeroes: null as GtimgClassicHero[] | null,
     kiwiAugments: null as GtimgKiwiAugments[] | null
   })
 
+  const guideCatalogs = computed<GtimgGuideCatalogs>(() =>
+    gtimg.enabled ? gtimg.guideCatalogs : { items: {}, perks: {}, spells: {} }
+  )
+
   const kiwiAugmentsMap = computed(() => {
-    if (!gtimg.kiwiAugments) return {}
+    if (!gtimg.enabled || !gtimg.kiwiAugments) return {}
 
     try {
       return gtimg.kiwiAugments.reduce(
@@ -25,24 +46,8 @@ export const useExtraAssetsStore = defineStore('shard:extra-assets-renderer', ()
     }
   })
 
-  const opgg = shallowReactive({
-    aramBalance: null as OpggAramBalanceItem[] | null
-  })
-
-  const opggAramBalanceMap = computed(() => {
-    if (!opgg.aramBalance) return {}
-
-    return opgg.aramBalance.reduce(
-      (acc, balance) => {
-        acc[balance.champion_id] = balance
-        return acc
-      },
-      {} as Record<number, OpggAramBalanceItem>
-    )
-  })
-
   const heroListMap = computed(() => {
-    if (!gtimg.heroList) return {}
+    if (!gtimg.enabled || !gtimg.heroList) return {}
 
     try {
       return gtimg.heroList.hero.reduce(
@@ -57,13 +62,21 @@ export const useExtraAssetsStore = defineStore('shard:extra-assets-renderer', ()
     }
   })
 
+  const classicHeroesMap = computed(() =>
+    Object.fromEntries(
+      (gtimg.enabled ? (gtimg.classicHeroes ?? []) : []).map((hero) => [hero.heroId, hero])
+    )
+  )
+
   return {
     gtimg,
     opgg,
 
     // computed
+    guideCatalogs,
     heroListMap,
-    kiwiAugmentsMap,
-    opggAramBalanceMap
+    classicHeroesMap,
+    opggAramBalanceMap,
+    kiwiAugmentsMap
   }
 })

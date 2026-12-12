@@ -1,0 +1,98 @@
+activity:
+  title: Activity
+  quickActions: Quick Actions
+  header:
+    phase:
+      lobby: In lobby
+      matchmaking: In queue
+      ready-check: Match found
+      champ-select: Champion select
+      in-game: In game
+      spectating: Spectating
+    side:
+      TEAM-100: Blue side
+      TEAM-200: Red side
+    accept: Accept match
+    decline: Decline match
+    pending: Awaiting response
+    accepted: Match accepted
+    declined: Match declined
+    switchAccept: Accept instead
+    switchDecline: Decline instead
+    autoAcceptIn: 'Auto-accept in {time}'
+    autoQueueIn: 'Auto-queue in {time}'
+    estimate: 'Est. {time}'
+    queueLimit: 'Max {time}'
+    lowPriority: 'Low priority · {time} total'
+    lobbyPenalty: 'Auto-queue after {value}'
+    waitingForMembers: 'Auto-queue at {value}'
+    waitingForInvitees: Waiting for invited players
+    stop: Stop matchmaking
+    stopAndDisable: Stop and turn off auto-queue
+    cancelAccept: Cancel auto-accept
+    cancelQueue: Cancel auto-queue
+    pendingAction:
+      declare: 'Declare in {time}'
+      hover: 'Hover in {time}'
+      lock: 'Lock in {time}'
+      hover-ban: 'Hover ban in {time}'
+      ban: 'Ban in {time}'
+      bench: 'Swap from bench in {time}'
+      accept: 'Accept trade in {time}'
+      decline: 'Decline trade in {time}'
+  championBench:
+    title: Champion Bench
+    notInBenchMode: Not currently in a bench mode
+    notInPhase: Not in the champion selection phase
+    swapFailed: Failed to swap {{reason}}
+    current: Current champion
+    bench: Shared bench
+    subset: Personal choices
+    waiting: '{{name}} · Temporarily unavailable'
+    locked: '{{name}} · Unavailable for this game'
+  champSelect:
+    actions:
+      picked: Picked
+      voted: Voted
+      banned: Banned
+      autoPick: Auto Pick
+      autoBan: Auto Ban
+      picking: Picking
+      banning: Banning
+      voting: Voting
+      tenBansRevealing: bans Revealing
+      inProgress: In Progress
+      completed: Completed
+      ceremonies:
+        ten_bans_reveal: 10 Bans Reveal
+        TEN_BANS_REVEAL: 10 Bans Reveal
+        phase_transition: Phase Transition
+        vote_transition: Vote Transition
+        team_vote_reveal: Team Vote Reveal
+    operations:
+      title: Champion Select
+      dodge:
+        label: Exit Champion Select
+        button: Dodge Now
+        popconfirm: This will exit the champion select phase.
+        positiveText: Exit
+        negativeText: Cancel
+        cancel: Cancel
+      temporarilyDisabled:
+        label: Temporarily Disable Automation
+        description: Temporarily disables all automated actions during this champion select.
+  lounge:
+    operations:
+      delay: '{{seconds}} s'
+      members_one: '{{count}} player'
+      members_other: '{{count}} players'
+      autoMatchmaking:
+        label: Auto Matchmaking
+  skinSelection:
+    skins_one: '{{count}} available skin'
+    skins_other: '{{count}} available skins'
+    chromas_one: '{{count}} chroma'
+    chromas_other: '{{count}} chromas'
+    baseColor: Original
+    success: Skin applied successfully
+    failed: Skin application failed

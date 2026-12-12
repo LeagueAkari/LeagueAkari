@@ -1,7 +1,8 @@
-import type {
-  BackgroundMaterialSetting,
-  DownloadTask,
-  MainWindowCloseAction
+import {
+  type BackgroundMaterialSetting,
+  type DownloadTask,
+  type MainWindowCloseAction,
+  SECONDARY_WINDOW_AUTO_SHOW_STAGES
 } from '@shared/shards/window-manager'
 import { defineStore } from 'pinia'
 import { ref, shallowReactive, shallowRef } from 'vue'
@@ -58,39 +59,26 @@ export const useMainWindowStore = defineStore('shard:window-manager-renderer/mai
   }
 })
 
-export const useAuxWindowStore = defineStore('shard:window-manager-renderer/aux-window', () => {
-  const settings = shallowReactive({
-    enabled: true,
-    autoShow: true,
-    opacity: 0.9,
-    pinned: true
-  })
+export const useSecondaryWindowStore = defineStore(
+  'shard:window-manager-renderer/secondary-window',
+  () => {
+    const settings = shallowReactive({
+      enabled: true,
+      autoShowStages: [...SECONDARY_WINDOW_AUTO_SHOW_STAGES],
+      opacity: 0.9,
+      pinned: true,
+      showShortcut: null as string | null,
+      showSkinSelector: false
+    })
 
-  const basicWindowState = useBasicWindowStates()
+    const basicWindowState = useBasicWindowStates()
 
-  return {
-    settings,
-    ...basicWindowState
+    return {
+      settings,
+      ...basicWindowState
+    }
   }
-})
-
-export const useOpggWindowStore = defineStore('shard:window-manager-renderer/opgg-window', () => {
-  const settings = shallowReactive({
-    enabled: true,
-    autoShow: true,
-    opacity: 0.9,
-    pinned: true,
-    showShortcut: null as string | null,
-    showSkinSelector: false
-  })
-
-  const basicWindowState = useBasicWindowStates()
-
-  return {
-    settings,
-    ...basicWindowState
-  }
-})
+)
 
 export const useOngoingGameWindowStore = defineStore(
   'shard:window-manager-renderer/ongoing-game-window',

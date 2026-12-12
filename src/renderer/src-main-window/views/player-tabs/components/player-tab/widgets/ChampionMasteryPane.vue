@@ -1,7 +1,7 @@
 <template>
-  <div class="rounded bg-black/5 px-4 py-2 dark:bg-white/5" v-if="shouldRender">
+  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="shouldRender">
     <div class="mb-2 flex items-center justify-between gap-2">
-      <div class="text-base font-bold text-gray-900 dark:text-white">
+      <div class="text-la-fg/95 dark:text-la-fg text-base font-bold">
         {{ t('playerTabs.championMastery.title') }}
       </div>
       <div>
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div class="mb-2 text-xs text-gray-500 dark:text-gray-400" v-if="championMastery">
+    <div class="text-la-fg/60 mb-2 text-xs" v-if="championMastery">
       {{ t('playerTabs.championMastery.score', { score: championMastery.score }) }}
     </div>
 
@@ -45,18 +45,18 @@
           >
             <ChampionIcon class="h-7 w-7 shrink-0 rounded" :champion-id="mastery.championId" />
             <div class="min-w-0">
-              <div class="truncate text-xs font-bold text-gray-900 dark:text-white">
+              <div class="text-la-fg/95 dark:text-la-fg truncate text-xs font-bold">
                 {{ championName(mastery.championId) }}
               </div>
-              <div class="text-[10px] text-gray-500 dark:text-gray-400">
+              <div class="text-la-fg/60 text-[10px]">
                 {{ t('playerTabs.championMastery.level', { level: mastery.championLevel }) }}
               </div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] text-gray-500 dark:text-gray-400">
+              <div class="text-la-fg/60 text-[10px]">
                 {{ t('playerTabs.championMastery.pointsLabel') }}
               </div>
-              <div class="text-[11px] text-gray-700 tabular-nums dark:text-gray-200">
+              <div class="text-la-fg/80 dark:text-la-fg/85 text-[11px] tabular-nums">
                 {{ formatExtremeNumber(mastery.championPoints) }}
               </div>
             </div>
@@ -66,48 +66,48 @@
         <div class="min-w-42 text-xs">
           <div class="mb-2 flex items-center gap-2">
             <ChampionIcon class="h-6 w-6 rounded" :champion-id="mastery.championId" />
-            <div class="text-xs font-bold text-black/80 dark:text-white/80">
+            <div class="text-la-fg/80 text-xs font-bold">
               {{ championName(mastery.championId) }}
             </div>
           </div>
           <div class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
-            <div class="text-black/60 dark:text-white/60">
+            <div class="text-la-fg/60">
               {{ t('playerTabs.championMastery.levelLabel') }}
             </div>
-            <div class="text-right text-black/85 dark:text-white/85">
+            <div class="text-la-fg/85 text-right">
               {{ t('playerTabs.championMastery.level', { level: mastery.championLevel }) }}
             </div>
 
-            <div class="text-black/60 dark:text-white/60">
+            <div class="text-la-fg/60">
               {{ t('playerTabs.championMastery.pointsLabel') }}
             </div>
-            <div class="text-right text-black/85 tabular-nums dark:text-white/85">
+            <div class="text-la-fg/85 text-right tabular-nums">
               {{ formatExtremeNumber(mastery.championPoints) }}
             </div>
 
             <template v-if="mastery.highestGrade">
-              <div class="text-black/60 dark:text-white/60">
+              <div class="text-la-fg/60">
                 {{ t('playerTabs.championMastery.highestGradeLabel') }}
               </div>
-              <div class="text-right text-black/85 dark:text-white/85">
+              <div class="text-la-fg/85 text-right">
                 {{ mastery.highestGrade }}
               </div>
             </template>
 
             <template v-if="mastery.championSeasonMilestone">
-              <div class="text-black/60 dark:text-white/60">
+              <div class="text-la-fg/60">
                 {{ t('playerTabs.championMastery.seasonMilestoneLabel') }}
               </div>
-              <div class="text-right text-black/85 tabular-nums dark:text-white/85">
+              <div class="text-la-fg/85 text-right tabular-nums">
                 {{ mastery.championSeasonMilestone }}
               </div>
             </template>
 
             <template v-if="mastery.lastPlayTime">
-              <div class="text-black/60 dark:text-white/60">
+              <div class="text-la-fg/60">
                 {{ t('playerTabs.championMastery.lastPlayTimeLabel') }}
               </div>
-              <div class="text-right text-black/85 tabular-nums dark:text-white/85">
+              <div class="text-la-fg/85 text-right tabular-nums">
                 {{ formatTime(mastery.lastPlayTime) }}
               </div>
             </template>

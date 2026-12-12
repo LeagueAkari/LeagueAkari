@@ -17,7 +17,7 @@
           :key="sample.label"
           class="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3"
         >
-          <span class="text-xs text-black/55 dark:text-white/55">{{ sample.label }}</span>
+          <span class="text-la-fg/55 text-xs">{{ sample.label }}</span>
           <DamageBar v-bind="sample" :width="180" :height="10" :border-radius="5" />
         </div>
 

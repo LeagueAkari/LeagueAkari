@@ -1,16 +1,14 @@
-import { AppColorTheme, AppThemeId } from '@shared/types/app-theme'
-import { MaybeRefOrGetter, toRef, watchEffect } from 'vue'
+import type { AppColorTheme, AppThemeId } from '@shared/types/app-theme'
+import { MaybeRefOrGetter, toValue, watchEffect } from 'vue'
 
 export function useColorThemeAttr(
-  colorTheme: MaybeRefOrGetter<AppColorTheme>,
-  themeId: MaybeRefOrGetter<AppThemeId> = colorTheme
+  theme: MaybeRefOrGetter<{ themeId: AppThemeId; colorTheme: AppColorTheme }>
 ) {
-  const colorThemeV = toRef(colorTheme)
-  const themeIdV = toRef(themeId)
-
   watchEffect(() => {
-    document.documentElement.setAttribute('data-theme', colorThemeV.value)
-    document.documentElement.setAttribute('data-theme-id', themeIdV.value)
-    document.documentElement.style.setProperty('color-scheme', colorThemeV.value)
+    const { themeId, colorTheme } = toValue(theme)
+    const root = document.documentElement
+
+    root.dataset.theme = colorTheme
+    root.dataset.themeId = themeId
   })
 }

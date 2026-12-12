@@ -2,134 +2,70 @@
   <NScrollbar class="h-full">
     <div class="flex flex-col gap-6">
       <SettingsSection
-        setting-id="multi-window.aux"
-        :title="t('settings.multiWindow.auxWindow.title')"
+        setting-id="multi-window.secondary"
+        :title="t('settings.multiWindow.secondaryWindow.title')"
       >
         <SettingsRow
-          setting-id="multi-window.aux.enabled"
-          :label="t('settings.multiWindow.auxWindow.enabled.label')"
+          setting-id="multi-window.secondary.enabled"
+          :label="t('settings.multiWindow.secondaryWindow.enabled.label')"
           :label-width="400"
         >
           <template #labelDescription>
-            <div>{{ t('settings.multiWindow.auxWindow.enabled.description') }}</div>
+            <div>{{ t('settings.multiWindow.secondaryWindow.enabled.description') }}</div>
             <div>
               <TranslationComponent
-                :translation="t('settings.multiWindow.auxWindow.enabled.descriptionWithIcon')"
+                :translation="t('settings.multiWindow.secondaryWindow.enabled.descriptionWithIcon')"
               >
                 <template #icon>
-                  <NIcon class="inline-block size-4 align-middle text-black dark:text-white">
-                    <Window24FilledIcon />
-                  </NIcon>
+                  <Window24FilledIcon class="text-la-fg inline-block size-4 align-middle" />
                 </template>
               </TranslationComponent>
             </div>
           </template>
           <NSwitch
             size="small"
-            :value="aws.settings.enabled"
-            @update:value="(val) => wm.auxWindow.setEnabled(val)"
+            :value="secondaryWindowStore.settings.enabled"
+            @update:value="(val) => wm.secondaryWindow.setEnabled(val)"
           />
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.aux.auto-show"
-          :label="t('settings.multiWindow.auxWindow.autoShow.label')"
-          :label-description="t('settings.multiWindow.auxWindow.autoShow.description')"
-          :label-width="400"
+          setting-id="multi-window.secondary.auto-show-stages"
+          :label="t('settings.multiWindow.secondaryWindow.autoShowStages.label')"
+          :label-description="t('settings.multiWindow.secondaryWindow.autoShowStages.description')"
+          :gap="16"
         >
-          <NSwitch
-            size="small"
-            :value="aws.settings.autoShow"
-            @update:value="(val) => wm.auxWindow.setAutoShow(val)"
-          />
-        </SettingsRow>
-        <SettingsRow
-          setting-id="multi-window.aux.opacity"
-          :label="t('settings.multiWindow.auxWindow.opacity.label')"
-          :label-description="t('settings.multiWindow.auxWindow.opacity.description')"
-          :label-width="400"
-        >
-          <NSlider
-            class="w-48!"
-            size=""
-            :min="0.3"
-            :max="1"
-            :step="0.01"
-            :format-tooltip="(v) => `${(v * 100).toFixed()}%`"
-            @update:value="(val) => wm.auxWindow.setOpacity(val)"
-            :value="aws.settings.opacity"
-          ></NSlider>
-        </SettingsRow>
-        <SettingsRow
-          setting-id="multi-window.aux.reset-position"
-          :label="t('settings.multiWindow.auxWindow.resetWindowPosition.label')"
-          :label-description="t('settings.multiWindow.auxWindow.resetWindowPosition.description')"
-          :label-width="400"
-        >
-          <NButton
-            size="small"
-            type="warning"
-            secondary
-            @click="() => wm.auxWindow.resetPosition()"
-            >{{ t('settings.multiWindow.auxWindow.resetWindowPosition.button') }}</NButton
+          <NCheckboxGroup
+            :value="secondaryWindowStore.settings.autoShowStages"
+            @update:value="setAutoShowStages"
           >
-        </SettingsRow>
-      </SettingsSection>
-      <SettingsSection
-        setting-id="multi-window.opgg"
-        :title="t('settings.multiWindow.opggWindow.title')"
-      >
-        <SettingsRow
-          setting-id="multi-window.opgg.enabled"
-          :label="t('settings.multiWindow.opggWindow.enabled.label')"
-          :label-width="400"
-        >
-          <template #labelDescription>
-            <div>{{ t('settings.multiWindow.opggWindow.enabled.description') }}</div>
-            <div>
-              <TranslationComponent
-                :translation="t('settings.multiWindow.opggWindow.enabled.descriptionWithIcon')"
+            <div class="flex flex-wrap justify-end gap-x-4 gap-y-1">
+              <NCheckbox
+                v-for="stage in SECONDARY_WINDOW_AUTO_SHOW_STAGES"
+                :key="stage"
+                :value="stage"
               >
-                <template #icon>
-                  <OpggIcon class="inline-block size-4 align-middle text-black dark:text-white" />
-                </template>
-              </TranslationComponent>
+                {{ t(`settings.multiWindow.secondaryWindow.autoShowStages.${stage}`) }}
+              </NCheckbox>
             </div>
-          </template>
-          <NSwitch
-            size="small"
-            :value="ows.settings.enabled"
-            @update:value="(val) => wm.opggWindow.setEnabled(val)"
-          />
+          </NCheckboxGroup>
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.opgg.auto-show"
-          :label="t('settings.multiWindow.opggWindow.autoShow.label')"
-          :label-description="t('settings.multiWindow.opggWindow.autoShow.description')"
-          :label-width="400"
-        >
-          <NSwitch
-            size="small"
-            :value="ows.settings.autoShow"
-            @update:value="(val) => wm.opggWindow.setAutoShow(val)"
-          />
-        </SettingsRow>
-        <SettingsRow
-          setting-id="multi-window.opgg.shortcut"
+          setting-id="multi-window.secondary.shortcut"
           :disabled="!as.nativeSupport.nativeInput.available"
           :label-width="400"
-          :label="t('settings.multiWindow.opggWindow.showShortcut.label')"
-          :label-description="t('settings.multiWindow.opggWindow.showShortcut.description')"
+          :label="t('settings.multiWindow.secondaryWindow.showShortcut.label')"
+          :label-description="t('settings.multiWindow.secondaryWindow.showShortcut.description')"
         >
           <ShortcutSelector
-            :target-id="AkariOpggWindow.SHOW_WINDOW_SHORTCUT_TARGET_ID"
-            :shortcut-id="ows.settings.showShortcut"
-            @update:shortcut-id="(id) => wm.opggWindow.setShowShortcut(id)"
+            :target-id="AkariSecondaryWindow.SHOW_WINDOW_SHORTCUT_TARGET_ID"
+            :shortcut-id="secondaryWindowStore.settings.showShortcut"
+            @update:shortcut-id="(id) => wm.secondaryWindow.setShowShortcut(id)"
           />
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.opgg.opacity"
-          :label="t('settings.multiWindow.opggWindow.opacity.label')"
-          :label-description="t('settings.multiWindow.opggWindow.opacity.description')"
+          setting-id="multi-window.secondary.opacity"
+          :label="t('settings.multiWindow.secondaryWindow.opacity.label')"
+          :label-description="t('settings.multiWindow.secondaryWindow.opacity.description')"
           :label-width="400"
         >
           <NSlider
@@ -139,34 +75,38 @@
             :max="1"
             :step="0.01"
             :format-tooltip="(v) => `${(v * 100).toFixed()}%`"
-            @update:value="(val) => wm.opggWindow.setOpacity(val)"
-            :value="ows.settings.opacity"
+            @update:value="(val) => wm.secondaryWindow.setOpacity(val)"
+            :value="secondaryWindowStore.settings.opacity"
           ></NSlider>
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.opgg.skin-selector"
-          :label="t('settings.multiWindow.opggWindow.showSkinSelector.label')"
-          :label-description="t('settings.multiWindow.opggWindow.showSkinSelector.description')"
+          setting-id="multi-window.secondary.skin-selector"
+          :label="t('settings.multiWindow.secondaryWindow.showSkinSelector.label')"
+          :label-description="
+            t('settings.multiWindow.secondaryWindow.showSkinSelector.description')
+          "
           :label-width="400"
         >
           <NSwitch
             size="small"
-            :value="ows.settings.showSkinSelector"
-            @update:value="(val) => wm.opggWindow.setShowSkinSelector(val)"
+            :value="secondaryWindowStore.settings.showSkinSelector"
+            @update:value="(val) => wm.secondaryWindow.setShowSkinSelector(val)"
           />
         </SettingsRow>
         <SettingsRow
-          setting-id="multi-window.opgg.reset-position"
-          :label="t('settings.multiWindow.opggWindow.resetWindowPosition.label')"
-          :label-description="t('settings.multiWindow.opggWindow.resetWindowPosition.description')"
+          setting-id="multi-window.secondary.reset-position"
+          :label="t('settings.multiWindow.secondaryWindow.resetWindowPosition.label')"
+          :label-description="
+            t('settings.multiWindow.secondaryWindow.resetWindowPosition.description')
+          "
           :label-width="400"
         >
           <NButton
             size="small"
             type="warning"
             secondary
-            @click="() => wm.opggWindow.resetPosition()"
-            >{{ t('settings.multiWindow.opggWindow.resetWindowPosition.button') }}</NButton
+            @click="() => wm.secondaryWindow.resetPosition()"
+            >{{ t('settings.multiWindow.secondaryWindow.resetWindowPosition.button') }}</NButton
           >
         </SettingsRow>
       </SettingsSection>
@@ -297,21 +237,21 @@
           />
         </SettingsRow>
         <template #footer>
-          <div class="text-[11px] leading-4 text-black/50 dark:text-white/50">
+          <div class="text-la-fg/50 text-[11px] leading-4">
             {{ t('settings.multiWindow.cdTimerWindow.description.lineA') }}
           </div>
           <div
             class="mt-0.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[11px] leading-4"
           >
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.leftClick1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.leftClick2') }}</span>
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.rightDoubleClick1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.rightDoubleClick2') }}</span>
-            <span class="font-medium text-black/65 dark:text-white/65">{{
+            <span class="text-la-fg/65 font-medium">{{
               t('settings.multiWindow.cdTimerWindow.description.wheel1')
             }}</span>
             <span>{{ t('settings.multiWindow.cdTimerWindow.description.wheel2') }}</span>
@@ -323,36 +263,49 @@
 </template>
 
 <script setup lang="ts">
-import OpggIcon from '@renderer-shared/assets/icon/OpggIcon.vue'
-import SettingsRow from '@main-window/settings-navigation/NavigableSettingsRow.vue'
-import SettingsSection from '@main-window/settings-navigation/NavigableSettingsSection.vue'
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useInstance } from '@renderer-shared/shards'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import {
   AkariCdTimerWindow,
-  AkariOpggWindow,
+  AkariSecondaryWindow,
   WindowManagerRenderer
 } from '@renderer-shared/shards/window-manager'
 import { AkariOngoingGameWindow } from '@renderer-shared/shards/window-manager'
 import {
-  useAuxWindowStore,
   useCdTimerWindowStore,
   useOngoingGameWindowStore,
-  useOpggWindowStore
+  useSecondaryWindowStore
 } from '@renderer-shared/shards/window-manager/store'
 import { Window24Filled as Window24FilledIcon } from '@vicons/fluent'
+import { SECONDARY_WINDOW_AUTO_SHOW_STAGES } from '@shared/shards/window-manager'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
-import { NButton, NIcon, NRadio, NRadioGroup, NScrollbar, NSlider, NSwitch } from 'naive-ui'
+import {
+  NButton,
+  NCheckbox,
+  NCheckboxGroup,
+  NRadio,
+  NRadioGroup,
+  NScrollbar,
+  NSlider,
+  NSwitch
+} from 'naive-ui'
 
 import ShortcutSelector from '@main-window/components/ShortcutSelector.vue'
 
 const { t } = useTranslation()
 
 const as = useAppCommonStore()
-const aws = useAuxWindowStore()
-const ows = useOpggWindowStore()
+const secondaryWindowStore = useSecondaryWindowStore()
 const ogws = useOngoingGameWindowStore()
 const ctws = useCdTimerWindowStore()
 
 const wm = useInstance(WindowManagerRenderer)
+
+const setAutoShowStages = (values: (string | number)[]) => {
+  return wm.secondaryWindow.setAutoShowStages(
+    SECONDARY_WINDOW_AUTO_SHOW_STAGES.filter((stage) => values.includes(stage))
+  )
+}
 </script>

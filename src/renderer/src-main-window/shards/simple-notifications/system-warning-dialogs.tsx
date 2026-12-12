@@ -1,8 +1,7 @@
-import { useInstance } from '@renderer-shared/shards'
-import { useAkariNavigation } from '@renderer-shared/shards/akari-navigation'
-import { AppCommonRenderer } from '@renderer-shared/shards/app-common'
+import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
+import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
+import { useAdministratorRelaunch } from '@renderer-shared/shards/app-common/administrator-relaunch-controller'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
-import { LeagueClientUxRenderer } from '@renderer-shared/shards/league-client-ux'
 import { useLeagueClientUxStore } from '@renderer-shared/shards/league-client-ux/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import { useSelfUpdateStore } from '@renderer-shared/shards/self-update/store'
@@ -12,11 +11,9 @@ import { useTranslation } from 'i18next-vue'
 import { DialogReactive, NCheckbox, useDialog } from 'naive-ui'
 import { computed, ref, watch } from 'vue'
 
-import { navigateToSetting } from '@main-window/settings-navigation'
-
 import {
   NEVER_SHOW_BAD_SGP_CONNECTION_SETTING_KEY,
-  SIMPLE_NOTIFICATIONS_RENDERER_ID,
+  SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
   type SimpleNotificationsRendererContext
 } from './context'
 import { useSimpleNotificationsStore } from './store'
@@ -29,28 +26,38 @@ export function watchAskUserToRunAsAdministrator() {
     keyPrefix: 'notifications.simple.wmiRequiresAdministrator'
   })
 
-  const appCommon = useInstance(AppCommonRenderer)
+  const relaunchAsAdministrator = useAdministratorRelaunch()
 
   const shouldAsk = computed(() => {
-    return leagueClientUxStore.settings.useWmi && !appCommonStore.isElevated
+    return (
+      appCommonStore.isWindows && leagueClientUxStore.settings.useWmi && !appCommonStore.isElevated
+    )
   })
+
+  let dialogReactive: DialogReactive | null = null
 
   watch(
     () => shouldAsk.value,
     (should) => {
       if (should) {
-        const dialogReactive = dialog.warning({
+        dialogReactive?.destroy()
+        dialogReactive = dialog.warning({
           title: () => t('title'),
           content: () => t('content'),
           positiveText: t('positiveText'),
           negativeText: t('negativeText'),
           onNegativeClick: () => {
-            dialogReactive.destroy()
+            dialogReactive?.destroy()
+            dialogReactive = null
           },
-          onPositiveClick: () => {
-            appCommon.relaunchAsAdministrator()
-          }
+          onClose: () => {
+            dialogReactive = null
+          },
+          onPositiveClick: relaunchAsAdministrator
         })
+      } else {
+        dialogReactive?.destroy()
+        dialogReactive = null
       }
     },
     { immediate: true }
@@ -59,7 +66,6 @@ export function watchAskUserToRunAsAdministrator() {
 
 export function watchCannotGetUxCommandLine() {
   const leagueClientStore = useLeagueClientStore()
-  const leagueClientUx = useInstance(LeagueClientUxRenderer)
   const leagueClientUxStore = useLeagueClientUxStore()
   const appCommonStore = useAppCommonStore()
   const dialog = useDialog()
@@ -67,7 +73,7 @@ export function watchCannotGetUxCommandLine() {
     keyPrefix: 'notifications.simple.cannotGetUxCommandLine'
   })
 
-  const appCommon = useInstance(AppCommonRenderer)
+  const relaunchAsAdministrator = useAdministratorRelaunch()
 
   let dialogReactive: DialogReactive | null = null
   watch(
@@ -77,7 +83,7 @@ export function watchCannotGetUxCommandLine() {
         leagueClientStore.isDisconnected /* 在退出 leagueClientUx 后，leagueClient 仍然会短暂停留并处理善后工作，考虑仅限未连接才会触发此提示 */
     ],
     ([hasClientButNoCommandLine, isDisconnected]) => {
-      if (hasClientButNoCommandLine && isDisconnected) {
+      if (appCommonStore.isWindows && hasClientButNoCommandLine && isDisconnected) {
         if (leagueClientUxStore.settings.useWmi) {
           dialogReactive = dialog.warning({
             style: { width: '600px' },
@@ -103,13 +109,11 @@ export function watchCannotGetUxCommandLine() {
             ? t('withAdminPositiveText')
             : t('noAdminPositiveText'),
           onPositiveClick: () => {
-            if (appCommonStore.isElevated) {
-              leagueClientUx.setUseWmi(true).then(() => {
-                appCommon.relaunchAsAdministrator()
-              })
-            } else {
-              dialogReactive?.destroy()
+            if (!appCommonStore.isElevated) {
+              return relaunchAsAdministrator()
             }
+            dialogReactive?.destroy()
+            return true
           }
         })
       } else {
@@ -172,7 +176,7 @@ export function watchBadSgpConnectionWarning(context: SimpleNotificationsRendere
   const sgpStore = useSgpStore()
   const dialog = useDialog()
   const appCommonStore = useAppCommonStore()
-  const navigation = useAkariNavigation()
+  const navigateToTarget = useNavigateToTarget<MainWindowTarget>('main-window')
   const neverShowAgainChecked = ref(false)
 
   const { t } = useTranslation(undefined, {
@@ -197,7 +201,7 @@ export function watchBadSgpConnectionWarning(context: SimpleNotificationsRendere
   const saveNeverShowAgain = () => {
     if (neverShowAgainChecked.value) {
       context.settingUtils.set(
-        SIMPLE_NOTIFICATIONS_RENDERER_ID,
+        SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
         NEVER_SHOW_BAD_SGP_CONNECTION_SETTING_KEY,
         true
       )
@@ -209,7 +213,7 @@ export function watchBadSgpConnectionWarning(context: SimpleNotificationsRendere
     async (isBad) => {
       if (isBad) {
         const neverShow = await context.settingUtils.get(
-          SIMPLE_NOTIFICATIONS_RENDERER_ID,
+          SIMPLE_NOTIFICATIONS_RENDERER_NAMESPACE,
           NEVER_SHOW_BAD_SGP_CONNECTION_SETTING_KEY,
           false
         )
@@ -245,7 +249,7 @@ export function watchBadSgpConnectionWarning(context: SimpleNotificationsRendere
           negativeText: t('negativeText'),
           onPositiveClick: () => {
             saveNeverShowAgain()
-            void navigateToSetting(navigation, 'app.basic.preferred-lol-source')
+            void navigateToTarget('app.basic.preferred-lol-source')
             inst?.destroy()
             inst = null
           },

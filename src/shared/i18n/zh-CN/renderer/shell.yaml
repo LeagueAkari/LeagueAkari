@@ -139,28 +139,8 @@ titlebar:
     noticeOk: 确认
     noticeSeeMore: 查看详情
     github: 项目主页
-    auxWindow: 小窗口
-    opggWindow: 英雄数据
+    secondaryWindow: $t(settings.multiWindow.secondaryWindow.title)
     backgroundTasks: 后台任务
-    themeSelector:
-      title: 主题配色
-      groups:
-        system: 系统
-        brightBuiltin: 亮色
-        darkBuiltin: 暗色
-      tone:
-        light: 亮
-        dark: 暗
-      presets:
-        followSystem: 跟随系统
-        light: 亮色
-        dark: 暗色
-        graphite: 石墨青蓝
-        cyber: 赛博荧光
-        sakura: 樱花粉
-        mint: 薄荷绿
-        aurora: 极光紫
-        butter: 奶油黄
     toggleTheme:
       toLight: 切换至亮色
       toDark: 切换至暗色
@@ -217,3 +197,24 @@ startup:
 backgroundTasks:
   taskTitle: 正在进行 ({{count}})
   emptyPlaceholder: 无后台任务
+
+secondaryWindow:
+  backToActivity: 返回「$t(activity.title)」
+  itemSet:
+    import: 导入
+    description: 导入整套装备方案
+    connect: 连接客户端后可导入整套装备方案
+    success: 已导入装备方案
+    failed: '导入装备方案失败：{{reason}}'
+    writtenToChat: '[$t(common:appName)] 已导入装备方案：{{name}}'
+  sectionNavigation: 章节导航
+  itemProgression:
+    kind: 出装统计类型
+    single: 单件装备
+    singleStage: 第 {{order}} 件
+    combinedStage: '{{order}} 件套'
+  settings: 设置
+  close: 关闭
+  minimize: 最小化
+  pin: 置顶
+  unpin: 取消置顶

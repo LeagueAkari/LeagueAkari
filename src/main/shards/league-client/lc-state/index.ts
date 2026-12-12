@@ -425,25 +425,61 @@ export class LeagueClientData {
     })
   }
 
-  // 这里并没有主动初始化的逻辑, 因为目前并没有使用到
   private _syncLcuMatchmaking() {
     this._context.mobxUtils.propSync(this._context.namespace, 'matchmaking', this.matchmaking, [
       'readyCheck',
       'search'
     ])
 
-    this._onLcuNotConnected(() => {
-      this.matchmaking.setReadyCheck(null)
-      this.matchmaking.setSearch(null)
-    })
+    const { leagueClient } = this._context
 
-    this._context.leagueClient.events.on('/lol-matchmaking/v1/ready-check', (event) => {
-      this.matchmaking.setReadyCheck(event.data)
-    })
+    const sync = <T>(
+      resource: string,
+      load: (signal: AbortSignal) => Promise<{ data: T }>,
+      set: (value: T | null) => void
+    ) => {
+      let snapshot: AbortController | undefined
 
-    this._context.leagueClient.events.on('/lol-matchmaking/v1/search', (event) => {
-      this.matchmaking.setSearch(event.data)
-    })
+      this._stateInitializer.register(`matchmaking-${resource}`, async () => {
+        const controller = new AbortController()
+        snapshot = controller
+
+        try {
+          const { data } = await load(controller.signal)
+          if (!controller.signal.aborted) {
+            set(data)
+          }
+        } catch (error) {
+          if (
+            !controller.signal.aborted &&
+            !(isAxiosError(error) && error.response?.status === 404)
+          ) {
+            this._context.logger.warn(`Failed to get matchmaking ${resource}`, error)
+          }
+        }
+      })
+
+      leagueClient.events.on<LcuEvent<T>>(`/lol-matchmaking/v1/${resource}`, (event) => {
+        snapshot?.abort()
+        set(event.eventType === 'Delete' ? null : event.data)
+      })
+
+      this._onLcuNotConnected(() => {
+        snapshot?.abort()
+        set(null)
+      })
+    }
+
+    sync(
+      'ready-check',
+      (signal) => leagueClient.api.matchmaking.getReadyCheck({ signal }),
+      (readyCheck) => this.matchmaking.setReadyCheck(readyCheck)
+    )
+    sync(
+      'search',
+      (signal) => leagueClient.api.matchmaking.getSearch({ signal }),
+      (search) => this.matchmaking.setSearch(search)
+    )
   }
 
   private _syncLcuChat() {

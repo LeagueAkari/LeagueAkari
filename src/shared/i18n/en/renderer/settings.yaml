@@ -1,4 +1,8 @@
 settings:
+  navigation:
+    goToSettings: Go to settings
+    enabled: On
+    disabled: Off
   modal:
     title: Settings
   commandPalette:
@@ -44,17 +48,13 @@ settings:
       theme:
         label: Theme Color
         description: Theme color for $t(common:appName)
-        groups:
-          system: System
-          brightBuiltin: Light
-          darkBuiltin: Dark
-        tone:
+        appearance: Appearance
+        modes:
+          system: Follow system
           light: Light
           dark: Dark
         options:
-          default: Follow System
-          light: Light
-          dark: Dark
+          classic: Classic
           graphite: Graphite Blue
           cyber: Cyber Neon
           sakura: Sakura Pink
@@ -281,41 +281,28 @@ settings:
           label: Average Kill Damage Efficiency
   multiWindow:
     title: Multi-Window
-    auxWindow:
-      title: Auxiliary Window
+    secondaryWindow:
+      title: Secondary Window
       enabled:
-        label: Enable Auxiliary Window
-        description: Use a small window during certain game phases to display status and provide additional actions.
-        descriptionWithIcon: Can be opened by clicking the quick icon on the right side of the title bar ({icon}) or by right-clicking the tray icon and selecting "Aux Window").
-      autoShow:
-        label: Auto Show and Close
-        description: Automatically show or close the auxiliary window during specific game phases.
+        label: Enable Secondary Window
+        description: View current activity, champion select controls, and champion data. Disabling this closes the secondary window.
+        descriptionWithIcon: Open it from the quick icon on the right side of the title bar ({icon}) or from "Secondary Window" in the tray menu.
+      autoShowStages:
+        label: Automatically Show Window
+        description: Show the window when a selected stage begins. Lobby includes matchmaking and ready check.
+        lobby: Lobby
+        champ-select: Champion Select
+        in-game: In Game
       opacity:
         label: Window Opacity
-        description: Adjust the transparency level of the auxiliary window.
+        description: Adjust the transparency level of the secondary window.
       resetWindowPosition:
         label: Reset Window Position
-        description: Reset the position of the auxiliary window to its default location in the center of the main screen.
-        button: Reset
-    opggWindow:
-      title: Champion Data Window
-      enabled:
-        label: Enable Champion Data
-        description: View champion data from OP.GG or 101 (CN)
-        descriptionWithIcon: Open it from the quick icon on the right side of the title bar ({icon}) or from "Champion Data Window" in the tray menu.
-      autoShow:
-        label: Auto Show and Close
-        description: Automatically show or close the champion data window during specific game phases.
-      opacity:
-        label: Window Opacity
-        description: Adjust the transparency level of the champion data window.
-      resetWindowPosition:
-        label: Reset Window Position
-        description: Reset the position of the champion data window to its default location in the center of the main screen.
+        description: Reset the position of the secondary window to its default location in the center of the main screen.
         button: Reset
       showShortcut:
         label: Show Shortcut
-        description: Use the shortcut key to show or hide the champion data window. If the game is in the foreground, it will automatically get pinned. Make sure the game is in borderless or windowed mode for this window to display correctly.
+        description: Use the shortcut key to show or hide the secondary window. If the game is in the foreground, it will automatically get pinned. Make sure the game is in borderless or windowed mode for this window to display correctly.
       showSkinSelector:
         label: Skin Selector
         description: Display quick skin selection in the champion select assistant.

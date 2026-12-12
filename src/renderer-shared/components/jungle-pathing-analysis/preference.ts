@@ -67,7 +67,7 @@ export function mapPreferenceColor(pref: MapPreference): string {
     case 'midBot':
       return 'text-blue-600 dark:text-blue-400'
     default:
-      return 'text-black/70 dark:text-white/70'
+      return 'text-la-fg/70'
   }
 }
 

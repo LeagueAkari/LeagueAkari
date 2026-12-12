@@ -1,5 +1,5 @@
 <template>
-  <section v-if="channels.length" class="mb-3 border-t border-black/10 pt-2.5 dark:border-white/10">
+  <section v-if="channels.length" class="border-la-line/10 mb-3 border-t pt-2.5">
     <div class="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-1.5">
       <div
         v-for="channel in channels"
@@ -7,7 +7,7 @@
         class="border-akari-500/25 bg-akari-500/5 hover:border-akari-500/45 hover:bg-akari-500/10 dark:border-akari-400/20 dark:bg-akari-400/8 dark:hover:border-akari-400/40 dark:hover:bg-akari-400/12 flex min-w-0 items-center gap-2.5 rounded-md border px-2.5 py-2 shadow-xs transition-colors"
       >
         <div
-          class="flex size-8 shrink-0 items-center justify-center rounded-md bg-black/5 dark:bg-white/8"
+          class="bg-la-tint/5 dark:bg-la-tint/8 flex size-8 shrink-0 items-center justify-center rounded-md"
         >
           <NIcon :size="18" :class="contactPlatformIconClasses[channel.platform]">
             <component :is="contactPlatformIcons[channel.platform]" />
@@ -16,9 +16,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex min-w-0 items-start gap-2">
             <div class="flex min-w-0 flex-1 items-center gap-1.5">
-              <NEllipsis
-                class="min-w-0 flex-1 text-sm font-medium text-black/85 dark:text-white/85"
-              >
+              <NEllipsis class="text-la-fg/85 min-w-0 flex-1 text-sm font-medium">
                 {{ channel.name }}
               </NEllipsis>
               <NTag class="shrink-0" :bordered="false" size="tiny">
@@ -26,23 +24,21 @@
               </NTag>
             </div>
             <ExternalLink
-              class="shrink-0 text-xs text-blue-600 dark:text-blue-400"
+              class="text-la-link shrink-0 text-xs"
               :href="channel.url"
               :aria-label="t('notices.modal.contacts.openChannel', { name: channel.name })"
             >
               {{ t('notices.modal.contacts.open') }}
             </ExternalLink>
           </div>
-          <div
-            class="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-black/60 dark:text-white/60"
-          >
+          <div class="text-la-fg/60 mt-0.5 flex min-w-0 items-center gap-1 text-xs">
             <CopyableText class="contact-copyable" :text="channel.identifier" :icon-size="13">
               <NEllipsis class="block min-w-0 select-text">
                 {{ channel.identifier }}
               </NEllipsis>
             </CopyableText>
             <template v-if="channel.password">
-              <span class="shrink-0 text-black/25 dark:text-white/25" aria-hidden="true">·</span>
+              <span class="text-la-fg/25 shrink-0" aria-hidden="true">·</span>
               <CopyableText class="contact-copyable" :text="channel.password" :icon-size="13">
                 <NEllipsis class="block min-w-0 select-text">
                   {{ t('notices.modal.contacts.password', { password: channel.password }) }}

@@ -10,7 +10,7 @@
       <div class="flex flex-col gap-3">
         <!-- 数据类型选择器 -->
         <div class="flex flex-col gap-2">
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.diffLineChart.dataType') }}
           </div>
           <NRadioGroup v-model:value="selectedMetric">
@@ -25,11 +25,11 @@
         </div>
 
         <!-- 分隔线 -->
-        <div class="h-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 h-px"></div>
 
         <!-- 队伍平均选择 -->
         <div class="flex flex-col gap-2">
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.diffLineChart.teamAverage') }}
           </div>
           <NCheckboxGroup v-model:value="selectedTeams">
@@ -45,11 +45,11 @@
         </div>
 
         <!-- 分隔线 -->
-        <div class="h-px bg-black/10 dark:bg-white/10"></div>
+        <div class="bg-la-tint/10 h-px"></div>
 
         <!-- 玩家选择 -->
         <div class="flex w-full flex-col gap-2">
-          <div class="text-xs font-semibold text-black/60 dark:text-white/60">
+          <div class="text-la-fg/60 text-xs font-semibold">
             {{ t('matchCard.diffLineChart.players') }}
           </div>
           <!-- 全选 / 半选 / 全不选 -->
@@ -106,7 +106,7 @@ import {
 } from 'chart.js'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { useTranslation } from 'i18next-vue'
-import { NCheckbox, NCheckboxGroup, NRadio, NRadioGroup, NScrollbar } from 'naive-ui'
+import { NCheckbox, NCheckboxGroup, NRadio, NRadioGroup, NScrollbar, useThemeVars } from 'naive-ui'
 import { computed, ref, watch, watchEffect } from 'vue'
 import { Line } from 'vue-chartjs'
 
@@ -147,7 +147,7 @@ type Metric = 'gold' | 'cs' | 'exp' | 'damageDealt' | 'damageTaken'
 const selectedMetric = ref<Metric>('gold')
 
 // 检测当前主题（响应式）
-const isDark = computed(() => resources.runtime.colorMode === 'dark')
+const theme = useThemeVars()
 
 const selectedTeams = ref<string[]>([])
 const selectedPlayers = ref<number[]>([])
@@ -403,6 +403,11 @@ const chartOptions = computed(() => {
         display: false
       },
       tooltip: {
+        backgroundColor: theme.value.popoverColor,
+        titleColor: theme.value.textColor1,
+        bodyColor: theme.value.textColor2,
+        borderColor: theme.value.borderColor,
+        borderWidth: 1,
         mode: 'index' as const,
         intersect: false,
         callbacks: {
@@ -417,14 +422,16 @@ const chartOptions = computed(() => {
         display: true,
         title: {
           display: true,
+          color: theme.value.textColor2,
           text: t('matchCard.diffLineChart.gameTime')
         },
         ticks: {
+          color: theme.value.textColor3,
           maxTicksLimit: 10
         },
         grid: {
           display: true,
-          color: isDark.value ? 'rgba(200, 200, 200, 0.2)' : 'rgba(100, 100, 100, 0.2)',
+          color: theme.value.dividerColor,
           drawOnChartArea: true
         }
       },
@@ -432,15 +439,17 @@ const chartOptions = computed(() => {
         display: true,
         title: {
           display: true,
+          color: theme.value.textColor2,
           text: config.yAxisLabel
         },
         beginAtZero: true,
         ticks: {
+          color: theme.value.textColor3,
           callback: (value: any) => value.toLocaleString()
         },
         grid: {
           display: true,
-          color: isDark.value ? 'rgba(200, 200, 200, 0.3)' : 'rgba(100, 100, 100, 0.3)',
+          color: theme.value.dividerColor,
           drawOnChartArea: true
         }
       }

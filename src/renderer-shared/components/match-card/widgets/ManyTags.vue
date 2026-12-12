@@ -29,7 +29,7 @@
     <NPopover v-if="tagOverflowInfo.isOverflow">
       <template #trigger>
         <div
-          class="absolute left-0 shrink-0 rounded-xl bg-black/10 px-2 py-0.5 text-xs transition-colors hover:bg-black/20 dark:bg-white/10 hover:dark:bg-white/20"
+          class="bg-la-tint/10 hover:bg-la-tint/20 absolute left-0 shrink-0 rounded-xl px-2 py-0.5 text-xs transition-colors"
           :style="{ left: tagOverflowInfo.lastVisibleTagOffsetLeft + 'px' }"
         >
           +{{ Math.min(tags.length - tagOverflowInfo.lastVisibleTagIndex, 99) }}

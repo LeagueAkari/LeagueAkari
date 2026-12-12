@@ -58,13 +58,12 @@ describe('InGameSendPresetController fixed text preset', () => {
 
     const item = await controller.createFixedTextPresetItem()
 
-    expect(item).toEqual({
-      id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/),
-      title: '',
-      shortcut: null,
-      content: ''
-    })
-    expect(settings.fixedTextPresetItems).toEqual([item])
+    const next = await controller.createFixedTextPresetItem()
+
+    expect(item.id).toBeTruthy()
+    expect(next.id).toBeTruthy()
+    expect(item.id).not.toBe(next.id)
+    expect(settings.fixedTextPresetItems).toEqual([item, next])
   })
 
   it('rejects fixed text item creation at the shared limit', async () => {

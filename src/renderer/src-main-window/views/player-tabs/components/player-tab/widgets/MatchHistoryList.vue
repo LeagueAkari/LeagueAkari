@@ -2,11 +2,11 @@
   <div>
     <div
       v-if="isLoading && (!page || visibleGamesCount === 0)"
-      class="flex h-50 items-center justify-center rounded bg-black/5 dark:bg-white/5"
+      class="bg-la-tint/5 flex h-50 items-center justify-center rounded"
     >
       <div class="flex items-center gap-2">
         <NSpin :size="16" />
-        <span class="text-sm text-black/80 dark:text-white/60">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-sm">{{
           t('playerTabs.profile.loading')
         }}</span>
       </div>
@@ -15,9 +15,9 @@
     <template v-else-if="page">
       <div
         v-if="visibleGamesCount === 0"
-        class="flex h-50 flex-col items-center justify-center gap-2 rounded bg-black/5 dark:bg-white/5"
+        class="bg-la-tint/5 flex h-50 flex-col items-center justify-center gap-2 rounded"
       >
-        <span class="text-sm text-black/80 dark:text-white/60">{{
+        <span class="text-la-fg/80 dark:text-la-fg/60 text-sm">{{
           rootHasCombinator
             ? t('playerTabs.profile.noFilteredMatchHistory')
             : t('playerTabs.profile.noMatchHistory')
@@ -58,9 +58,9 @@
 
     <div
       v-else-if="!page"
-      class="flex h-50 flex-col items-center justify-center gap-2 rounded bg-black/5 dark:bg-white/5"
+      class="bg-la-tint/5 flex h-50 flex-col items-center justify-center gap-2 rounded"
     >
-      <span class="text-sm text-black/80 dark:text-white/60">{{
+      <span class="text-la-fg/80 dark:text-la-fg/60 text-sm">{{
         t('playerTabs.profile.noMatchHistory')
       }}</span>
     </div>

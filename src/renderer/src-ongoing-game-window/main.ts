@@ -4,7 +4,6 @@ import '@renderer-shared/assets/css/tailwind.css'
 
 import '@renderer-shared/assets/css/base-styles.css'
 import '@renderer-shared/assets/css/lol-view.css'
-import '@renderer-shared/assets/css/theme-system.css'
 import { i18next } from '@renderer-shared/i18n'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'

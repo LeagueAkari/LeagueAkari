@@ -51,13 +51,22 @@ This applies especially when the work was authored or reviewed with AI assistanc
 
 ---
 
+## Code Style
+
+Before writing or reviewing Vue/TypeScript code, read the relevant sections of
+[Coding Style](docs/coding-style.md). This is the authoritative source for function syntax and
+logical whitespace, with good/bad examples. Domain skills cover architecture and UI concerns;
+reference this guide instead of duplicating its general coding rules in skills.
+
+---
+
 ## Repository Layout
 
 ```
 /
 ├── src/
 │   ├── main/               # Electron main process
-│   ├── renderer/           # 5 independent renderer windows
+│   ├── renderer/           # 4 independent renderer windows
 │   ├── renderer-shared/    # Shared renderer components, composables, shards, assets
 │   ├── shared/             # Code shared between main and renderer (types, HTTP clients, shard framework)
 │   └── preload/            # Electron preload script (exposes limited API to renderer)
@@ -114,21 +123,20 @@ Everything is organized as **shards** — dependency-injected, lifecycle-managed
 
 Mirror shards on the renderer side communicate with main via IPC and expose synced state to Vue
 components. Some window-specific renderer shards live under that window's own `shards/` directory
-such as `src/renderer/src-opgg-window/shards/`.
+such as `src/renderer/src-secondary-window/shards/`.
 
 ---
 
 ## Windows
 
-There are **5 renderer windows**, each an independent Vite entry:
+There are **4 renderer windows**, each an independent Vite entry:
 
-| Window       | Entry                                   | Role                                           |
-| ------------ | --------------------------------------- | ---------------------------------------------- |
-| Main         | `src/renderer/src-main-window/`         | Primary UI: player lookup, automation, toolkit |
-| Aux          | `src/renderer/src-aux-window/`          | Lightweight secondary window                   |
-| OP.GG        | `src/renderer/src-opgg-window/`         | Embedded OP.GG champion stats                  |
-| Ongoing Game | `src/renderer/src-ongoing-game-window/` | Real-time in-game display                      |
-| CD Timer     | `src/renderer/src-cd-timer-window/`     | Floating cooldown tracker                      |
+| Window       | Entry                                   | Role                                             |
+| ------------ | --------------------------------------- | ------------------------------------------------ |
+| Main         | `src/renderer/src-main-window/`         | Primary UI: player lookup, automation, toolkit   |
+| Secondary    | `src/renderer/src-secondary-window/`    | Current activity, champion select, champion data |
+| Ongoing Game | `src/renderer/src-ongoing-game-window/` | Real-time in-game display                        |
+| CD Timer     | `src/renderer/src-cd-timer-window/`     | Floating cooldown tracker                        |
 
 Each window has its own HTML entry, `main.ts`, `NaiveUIProviderApp.vue`, `App.vue`, and shard
 manager. The main window uses Vue Router; the smaller windows usually compose their views directly.
@@ -152,7 +160,7 @@ manager. The main window uses Vue Router; the smaller windows usually compose th
 
 ## Renderer-Shared Code (`src/renderer-shared/`)
 
-Shared across all 5 windows:
+Shared across all 4 windows:
 
 | Directory      | Contents                                                     |
 | -------------- | ------------------------------------------------------------ |
@@ -167,15 +175,20 @@ Shared across all 5 windows:
 
 ## Renderer Theme System
 
-The app does **not** use a `.dark` class for dark mode. Renderer windows set theme state on
+The app does **not** use a `.dark` class for dark mode. Renderer windows set two attributes on
 `document.documentElement` through `useColorThemeAttr(...)`:
 
 - `data-theme`: current color mode, usually `light` or `dark`
-- `data-theme-id`: concrete theme id, such as `light`, `dark`, `graphite`, `cyber`, etc.
-- `color-scheme`: kept in sync with the current color mode
+- `data-theme-id`: theme family, such as `classic`, `sakura` or `graphite`.
+
+Tailwind compiles the TS presets into `:root[data-theme-id][data-theme]` rules that set the corresponding
+`--la-*` variables and `color-scheme`. The shared defaults are in the `theme` cascade layer.
 
 Tailwind usage:
 
+- Use the semantic utilities in `@theme inline` for application UI, for example
+  `text-la-fg/60`, `bg-la-card`, `border-la-line/10`, and `text-la-accent`.
+  They use the same `--la-*` colors in templates, scoped CSS and `@apply`.
 - `dark:*` utilities are allowed in templates because `src/renderer-shared/assets/css/tailwind.css`
   defines the `dark` variant as `[data-theme=dark]`.
 - Tailwind is provided through `@tailwindcss/vite`, but the app does not use Tailwind's base/preflight
@@ -188,8 +201,14 @@ Plain CSS / scoped CSS usage:
 - Use `[data-theme='dark'] ...` when writing manual dark-mode selectors.
 - When an SFC `<style>` block uses Tailwind-only syntax such as `@apply`, add
   `@reference '@renderer-shared/assets/css/tailwind.css';` before using it.
-- For themed variants beyond classic light/dark, prefer the CSS variables in
-  `src/renderer-shared/assets/css/theme-system.css`, especially for surfaces, borders, and text.
+- Define each theme's `--la-*` variables and Naive UI overrides together in
+  `src/renderer-shared/theme/presets/<theme>.ts`. Shared component defaults live in `base.ts`.
+  Classic light and dark themes use Naive UI's default accents and Akari's existing surface colors.
+- Name component-specific colors `--la-<component>-<role>`, such as
+  `--la-match-card-win-bg` or `--la-search-button-text`. Use shared colors directly for
+  ordinary foregrounds, surfaces and dividers.
+- For Canvas charts, read concrete colors from Naive UI's reactive `useThemeVars()`.
+  Game data, team colors and artwork can retain their own palettes.
 
 ---
 

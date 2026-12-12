@@ -202,7 +202,7 @@ function getMetLabelKey(ctx: PlayerCardTagContext, mergedSavedInfo: PlayerCardMe
 const metResultClass = (result: string) => ({
   'text-emerald-600 dark:text-emerald-400': result === 'win',
   'text-red-600 dark:text-red-400': result === 'loss',
-  'text-gray-600 dark:text-gray-400': result === 'abort' || result === 'remake'
+  'text-la-fg/70 dark:text-la-fg/60': result === 'abort' || result === 'remake'
 })
 
 const metRelationClass = (isSameTeam: boolean) => ({
@@ -211,10 +211,10 @@ const metRelationClass = (isSameTeam: boolean) => ({
 })
 
 const metTableHeaderCellClass =
-  'border-l border-black/10 px-2.5 py-1.5 text-center font-medium whitespace-nowrap text-black/60 first:border-l-0 dark:border-white/10 dark:text-white/60'
+  'border-l border-la-line/10 px-2.5 py-1.5 text-center font-medium whitespace-nowrap text-la-fg/60 first:border-l-0'
 
 const metTableCellClass =
-  'border-l border-black/10 px-2.5 py-1.5 text-center whitespace-nowrap first:border-l-0 dark:border-white/10'
+  'border-l border-la-line/10 px-2.5 py-1.5 text-center whitespace-nowrap first:border-l-0'
 
 const renderChampionIcon = (championId: number) => (
   <LcuImage class="h-4 w-4 shrink-0 rounded-xs" src={championIconUri(championId)} />
@@ -225,7 +225,7 @@ const renderPositionIcon = (position: string) => (
 )
 
 const renderKda = (kda: EncounteredGameStats['selfKda']) => (
-  <span class="text-[11px] leading-4 text-black/85 tabular-nums dark:text-white/85">
+  <span class="text-la-fg/85 text-[11px] leading-4 tabular-nums">
     {kda.k} / {kda.d} / {kda.a}
   </span>
 )
@@ -242,7 +242,7 @@ const renderPlacement = (
   return (
     <span
       class={[
-        'rounded-xs bg-black/5 px-1 text-[10px] leading-4 font-semibold whitespace-nowrap dark:bg-white/8',
+        'bg-la-tint/5 dark:bg-la-tint/8 rounded-xs px-1 text-[10px] leading-4 font-semibold whitespace-nowrap',
         metResultClass(result)
       ]}
     >
@@ -271,10 +271,10 @@ const renderParticipantStats = (
 
 const renderMissingGameStatsCells = () => (
   <>
-    <td class={[metTableCellClass, 'text-black/35 dark:text-white/30']}>-</td>
-    <td class={[metTableCellClass, 'text-black/35 dark:text-white/30']}>-</td>
-    <td class={[metTableCellClass, 'text-black/35 dark:text-white/30']}>-</td>
-    <td class={[metTableCellClass, 'text-black/35 dark:text-white/30']}>-</td>
+    <td class={[metTableCellClass, 'text-la-fg/35 dark:text-la-fg/30']}>-</td>
+    <td class={[metTableCellClass, 'text-la-fg/35 dark:text-la-fg/30']}>-</td>
+    <td class={[metTableCellClass, 'text-la-fg/35 dark:text-la-fg/30']}>-</td>
+    <td class={[metTableCellClass, 'text-la-fg/35 dark:text-la-fg/30']}>-</td>
   </>
 )
 
@@ -303,7 +303,7 @@ const renderEncounteredGameStatsCells = (
       <td class={metTableCellClass}>
         <span
           class={[
-            'rounded-xs bg-black/5 px-1.5 py-0.5 text-xs leading-4 font-bold whitespace-nowrap dark:bg-white/8',
+            'bg-la-tint/5 dark:bg-la-tint/8 rounded-xs px-1.5 py-0.5 text-xs leading-4 font-bold whitespace-nowrap',
             metRelationClass(stats.isSameTeam)
           ]}
         >
@@ -344,7 +344,7 @@ const renderMetPopover = (
 
   return (
     <div class="w-fit max-w-3xl text-xs">
-      <div class="mb-2 leading-5 text-black/75 dark:text-gray-200">
+      <div class="text-la-fg/75 dark:text-la-fg/85 mb-2 leading-5">
         <div>
           {ctx.t('ongoingGame.playerCard.metPopover.title', {
             date: dayjs(mergedSavedInfo.lastMetAt)
@@ -353,15 +353,15 @@ const renderMetPopover = (
             count: mergedSavedInfo.encounteredGames.total
           })}
         </div>
-        <div class="text-black/45 dark:text-white/45">
+        <div class="text-la-fg/45">
           {ctx.t('ongoingGame.playerCard.metPopover.titleNote', {
             count: mergedSavedInfo.encounteredGames.data.length
           })}
         </div>
       </div>
-      <div class="w-fit max-w-full overflow-x-auto rounded-md border border-black/10 bg-white/55 text-xs text-black shadow-sm shadow-black/5 dark:border-white/10 dark:bg-white/4 dark:text-gray-300 dark:shadow-black/20">
+      <div class="border-la-line/10 bg-la-surface/55 text-la-fg dark:bg-la-tint/4 dark:text-la-fg/75 w-fit max-w-full overflow-x-auto rounded-md border text-xs shadow-sm shadow-black/5 dark:shadow-black/20">
         <table class="min-w-max border-collapse border-spacing-0">
-          <thead class="bg-black/4 dark:bg-white/6">
+          <thead class="bg-la-tint/4 dark:bg-la-tint/6">
             <tr>
               <th class={metTableHeaderCellClass}>
                 {ctx.t('ongoingGame.playerCard.metPopover.gameId')}
@@ -390,12 +390,12 @@ const renderMetPopover = (
               return (
                 <tr
                   key={item.gameId}
-                  class="border-t border-black/10 transition-colors hover:bg-black/3 dark:border-white/10 dark:hover:bg-white/5"
+                  class="border-la-line/10 hover:bg-la-tint/3 dark:hover:bg-la-tint/5 border-t transition-colors"
                 >
                   <td class={[metTableCellClass, 'text-left']}>
                     <button
                       type="button"
-                      class="m-0 cursor-pointer appearance-none rounded border-0 bg-black/8 px-1.5 py-0.5 text-xs leading-4 font-medium whitespace-nowrap text-black/75 transition-colors hover:bg-black/10 hover:text-black focus-visible:outline focus-visible:outline-offset-1 focus-visible:outline-black/30 dark:bg-white/10 dark:text-gray-100 dark:hover:bg-white/20 dark:hover:text-white dark:focus-visible:outline-white/40"
+                      class="bg-la-tint/8 text-la-fg/75 hover:bg-la-tint/10 hover:text-la-fg focus-visible:outline-la-line/30 dark:bg-la-tint/10 dark:text-la-fg/90 dark:hover:bg-la-tint/20 dark:focus-visible:outline-la-line/40 m-0 cursor-pointer appearance-none rounded border-0 px-1.5 py-0.5 text-xs leading-4 font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-offset-1"
                       onClick={() => ctx.previewEncounteredGame(item.gameId)}
                     >
                       {ctx.t('ongoingGame.playerCard.metPopover.inspectByGameId', {
@@ -406,10 +406,10 @@ const renderMetPopover = (
                       })}
                     </button>
                   </td>
-                  <td class={[metTableCellClass, 'text-black/75 dark:text-gray-100']}>
+                  <td class={[metTableCellClass, 'text-la-fg/75 dark:text-la-fg/90']}>
                     <div class="flex items-center justify-center gap-1.5">
                       <span>{dayjs(gameTimestamp).format('MM-DD HH:mm:ss')}</span>
-                      <span class="text-black/40 dark:text-white/40">
+                      <span class="text-la-fg/40">
                         ({dayjs(gameTimestamp).locale(ctx.locale.toLowerCase()).fromNow()})
                       </span>
                     </div>

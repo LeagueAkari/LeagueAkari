@@ -1,6 +1,6 @@
 <template>
   <div class="pt-3">
-    <div class="mb-2 text-xs font-semibold text-black/70 dark:text-white/70">
+    <div class="text-la-fg/70 mb-2 text-xs font-semibold">
       {{ t('title') }}
     </div>
     <NRadioGroup :value="value" @update:value="handleUpdate">
@@ -8,7 +8,7 @@
         <NRadio v-for="option of options" :key="option.value" :value="option.value">
           <div class="flex flex-col leading-tight">
             <span class="text-xs">{{ option.label }}</span>
-            <span class="text-[11px] text-black/45 dark:text-white/45">
+            <span class="text-la-fg/45 text-[11px]">
               {{ option.description }}
             </span>
           </div>
