@@ -2,7 +2,7 @@
 
 用于提示用户拉宽 League Akari 窗口，使每队五张玩家卡片排成一行。
 
-- Logo 直接复用 `src/renderer-shared/assets/icon/AkariLogo.vue` 的原始路径，仅等比缩放。
+- Logo 内嵌自 `src/renderer-shared/assets/logo/logo-hollow-cc.svg`，仅等比缩放。
 - 配色来自 `src/renderer-shared/assets/css/tailwind.css` 的 Akari 色阶：品牌色 `#f83f6f`、浅色重点色 `#e61d4f`、深色重点色 `#ff6e91`；深色中性底色沿用 Akari 主题定义。
 - 自包含 SVG + CSS 动画，无 JavaScript、字体、位图或外部资源依赖。
 - 透明画布 `640 × 384`；展开后的应用窗口为 `576 × 324`（16:9）。
