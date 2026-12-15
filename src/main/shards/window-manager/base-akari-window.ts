@@ -111,29 +111,144 @@ export abstract class BaseAkariWindow<
   protected _trueClose = false
 
   private _renderCrashReloadCount = 0
-  private _lastRenderCrashAt = 0
+  private _recoveryWindowStartedAt = 0
   private _unresponsiveTimer: NodeJS.Timeout | null = null
   private _blankCheckTimer: NodeJS.Timeout | null = null
+  private _blankWatchdogTimer: NodeJS.Timeout | null = null
+  private _consecutiveBlankChecks = 0
+  private _gpuListenerRegistered = false
 
-  // 白屏/卡死自恢复：统一走这里重载，60 秒内最多 3 次，避免死循环
+  // 白屏/卡死自恢复：统一走这里。60 秒窗口内前两次重载页面，
+  // 第三次直接重建整个窗口（合成层/GPU 表面丢了时重载页面救不回来），
+  // 窗口过期后计数清零，仍白的话下一轮巡检会再试，不会永久白着。
   private _reloadForRecovery(reason: string) {
     const now = Date.now()
-    if (now - this._lastRenderCrashAt > 60000) {
+    if (now - this._recoveryWindowStartedAt > 60000) {
+      this._recoveryWindowStartedAt = now
       this._renderCrashReloadCount = 0
     }
-    this._lastRenderCrashAt = now
     if (this._renderCrashReloadCount >= 3) {
       this._logger.error(
-        `WebContents recovery reload aborted after 3 attempts (${this._namespace}): ${reason}`
+        `WebContents recovery aborted after 3 attempts (${this._namespace}): ${reason}`
       )
       return
     }
     this._renderCrashReloadCount += 1
+    this._consecutiveBlankChecks = 0
     this._logger.info(
-      `WebContents reloading for recovery (${this._namespace}): ${reason}, attempt ${this._renderCrashReloadCount}`
+      `WebContents recovering (${this._namespace}): ${reason}, attempt ${this._renderCrashReloadCount}`
     )
-    if (this._window && !this._window.isDestroyed()) {
+    if (!this._window || this._window.isDestroyed()) {
+      return
+    }
+    if (this._renderCrashReloadCount >= 3) {
+      this._recreateWindowForRecovery(reason)
+    } else {
       this._window.webContents.reload()
+    }
+  }
+
+  // 重建窗口：保留位置/大小/可见状态，用 showInactive 避免抢游戏焦点
+  private _recreateWindowForRecovery(reason: string) {
+    const old = this._window
+    if (!old || old.isDestroyed()) {
+      return
+    }
+    const bounds = old.getBounds()
+    const wasVisible = old.isVisible()
+    const wasMinimized = old.isMinimized()
+    this._logger.warn(`Recreating BrowserWindow for recovery (${this._namespace}): ${reason}`)
+    old.destroy()
+    this._window = null
+    this._createWindow()
+    const recreated = this._window as BrowserWindow | null
+    if (recreated && !recreated.isDestroyed()) {
+      recreated.setBounds(bounds)
+      if (wasVisible && !wasMinimized) {
+        recreated.showInactive()
+      }
+    }
+  }
+
+  private _scheduleBlankCheck(delayMs: number, reason: string) {
+    if (this._blankCheckTimer) {
+      clearTimeout(this._blankCheckTimer)
+    }
+    this._blankCheckTimer = setTimeout(() => {
+      void this._checkBlank(reason)
+    }, delayMs)
+  }
+
+  // 白屏巡检：DOM 空了直接重载；DOM 在但画面纯白（合成层没画出来）
+  // 靠截图采样发现，连续两次纯白才恢复，避免加载瞬间误判。
+  private async _checkBlank(reason: string) {
+    const win = this._window
+    if (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) {
+      return
+    }
+    let domBlank: boolean | null = null
+    try {
+      domBlank = await Promise.race([
+        win.webContents.executeJavaScript(
+          `(() => { const el = document.querySelector('#app'); return !el || el.childElementCount === 0 })()`
+        ) as Promise<boolean>,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000))
+      ])
+    } catch {
+      domBlank = null
+    }
+    if (!this._window || this._window.isDestroyed()) {
+      return
+    }
+    if (domBlank === true) {
+      this._logger.warn(`BrowserWindow blank DOM (${this._namespace}): ${reason}`)
+      this._reloadForRecovery(`blank-dom ${reason}`)
+      return
+    }
+    if (domBlank === null) {
+      // 页面卡到 JS 都跑不了，交给 unresponsive 看门狗
+      return
+    }
+    // 透明窗口（对局浮窗等）不做纯白截图判断
+    if (this._config.browserWindowOptions?.transparent) {
+      this._consecutiveBlankChecks = 0
+      this._renderCrashReloadCount = 0
+      return
+    }
+    try {
+      const image = await win.webContents.capturePage()
+      if (image.isEmpty()) {
+        return
+      }
+      const thumb = image.resize({ width: 64 })
+      const bitmap = thumb.toBitmap()
+      let sampled = 0
+      let white = 0
+      for (let i = 0; i + 3 < bitmap.length; i += 16) {
+        sampled += 1
+        // BGRA
+        if (bitmap[i] > 245 && bitmap[i + 1] > 245 && bitmap[i + 2] > 245 && bitmap[i + 3] > 200) {
+          white += 1
+        }
+      }
+      if (sampled > 0 && white / sampled > 0.98) {
+        this._consecutiveBlankChecks += 1
+        this._logger.warn(
+          `BrowserWindow painted blank (${this._namespace}): ${reason}, consecutive ${this._consecutiveBlankChecks}`
+        )
+        if (this._consecutiveBlankChecks >= 2) {
+          this._reloadForRecovery(`blank-paint ${reason}`)
+        } else {
+          win.webContents.invalidate()
+          this._scheduleBlankCheck(3000, `${reason}-recheck`)
+        }
+        return
+      }
+      // 画面正常，清零计数
+      this._consecutiveBlankChecks = 0
+      this._renderCrashReloadCount = 0
+    } catch {
+      // 截图失败不误判
     }
   }
 
@@ -342,6 +457,8 @@ export abstract class BaseAkariWindow<
       minWidth: this._config.minWidth,
       minHeight: this._config.minHeight,
       fullscreenable: false,
+      // 非透明窗口默认深色背景，避免加载/恢复瞬间闪白
+      ...(rest.backgroundColor || rest.transparent ? {} : { backgroundColor: '#101014' }),
       webPreferences: {
         preload: path.join(__dirname, '../preload/index.js'),
         sandbox: false,
@@ -429,6 +546,8 @@ export abstract class BaseAkariWindow<
         this._forceReadyTimerId = null
       }
 
+      this._scheduleBlankCheck(3000, 'did-finish-load')
+
       if (this.state.ready) {
         return
       }
@@ -470,6 +589,32 @@ export abstract class BaseAkariWindow<
 
       this._reloadForRecovery(`render-process-gone ${details.reason}`)
     })
+
+    // GPU 进程崩了时渲染进程还活着、DOM 也在，只是画面变白，
+    // 上面的事件都不会触发，必须单独监听并巡检恢复。
+    if (!this._gpuListenerRegistered && typeof app.on === 'function') {
+      this._gpuListenerRegistered = true
+      app.on('child-process-gone', (_event, details) => {
+        if (details.type !== 'GPU' || details.reason === 'clean-exit') {
+          return
+        }
+        this._logger.warn(`GPU process gone (${this._namespace})`, details)
+        if (this._window && !this._window.isDestroyed() && this._window.isVisible()) {
+          this._window.webContents.invalidate()
+          this._consecutiveBlankChecks = Math.max(this._consecutiveBlankChecks, 1)
+          this._scheduleBlankCheck(2000, 'gpu-process-gone')
+        }
+      })
+    }
+
+    // 周期巡检：窗口一直可见时 show 不会再触发，白了也要能自己发现。
+    if (this._blankWatchdogTimer) {
+      clearInterval(this._blankWatchdogTimer)
+    }
+    this._blankWatchdogTimer = setInterval(() => {
+      void this._checkBlank('watchdog')
+    }, 10000)
+    this._blankWatchdogTimer.unref?.()
 
     this._window.on('unresponsive', () => {
       this._logger.warn(`BrowserWindow unresponsive (${this._namespace})`)
@@ -562,28 +707,7 @@ export abstract class BaseAkariWindow<
       runInAction(() => (this.state.show = true))
       // 显示时强制重绘一次，治“页面在、但没画出来”的白窗
       this._window?.webContents.invalidate()
-      // 3 秒后检查页面是不是空的（#app 没挂载上），是空的就重载
-      if (this._blankCheckTimer) {
-        clearTimeout(this._blankCheckTimer)
-      }
-      this._blankCheckTimer = setTimeout(() => {
-        if (!this._window || this._window.isDestroyed() || !this._window.isVisible()) {
-          return
-        }
-        this._window.webContents
-          .executeJavaScript(
-            `(() => { const el = document.querySelector('#app'); return !el || el.childElementCount === 0 })()`
-          )
-          .then((blank) => {
-            if (blank) {
-              this._logger.warn(`BrowserWindow blank on show (${this._namespace})`)
-              this._reloadForRecovery('blank-on-show')
-            }
-          })
-          .catch(() => {
-            // 页面卡到连 JS 都跑不了，交给 unresponsive 看门狗
-          })
-      }, 3000)
+      this._scheduleBlankCheck(3000, 'show')
     })
 
     this._window.on('hide', () => {
@@ -592,6 +716,10 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('closed', () => {
+      if (this._blankWatchdogTimer) {
+        clearInterval(this._blankWatchdogTimer)
+        this._blankWatchdogTimer = null
+      }
       this._logger.info(`BrowserWindow closed (${this._namespace})`)
       runInAction(() => (this.state.ready = false))
       this._window = null
@@ -978,6 +1106,14 @@ export abstract class BaseAkariWindow<
   }
 
   async onDispose() {
+    if (this._blankWatchdogTimer) {
+      clearInterval(this._blankWatchdogTimer)
+      this._blankWatchdogTimer = null
+    }
+    if (this._blankCheckTimer) {
+      clearTimeout(this._blankCheckTimer)
+      this._blankCheckTimer = null
+    }
     if (this._forceReadyTimerId) {
       clearTimeout(this._forceReadyTimerId)
       this._forceReadyTimerId = null
