@@ -14,7 +14,7 @@ vi.mock('@main/i18n', () => ({
 
 vi.mock('electron', () => ({
   BrowserWindow: vi.fn(),
-  app: { getPath: vi.fn(), on: vi.fn() },
+  app: { getPath: vi.fn() },
   dialog: { showMessageBox: vi.fn() },
   shell: { openExternal: vi.fn() }
 }))
@@ -207,10 +207,7 @@ class PersistentNativeWindow extends EventEmitter {
   webContents = Object.assign(new EventEmitter(), {
     session: new EventEmitter(),
     setWindowOpenHandler: vi.fn(),
-    setZoomFactor: vi.fn(),
-    invalidate: vi.fn(),
-    executeJavaScript: vi.fn(async () => false),
-    capturePage: vi.fn(async () => ({ isEmpty: () => true }))
+    setZoomFactor: vi.fn()
   })
   constructor(private readonly options: Electron.BrowserWindowConstructorOptions) {
     super()
