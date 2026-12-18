@@ -44,7 +44,9 @@ class NativeWindow extends EventEmitter {
     setWindowOpenHandler: vi.fn(),
     invalidate: vi.fn(),
     executeJavaScript: vi.fn(async () => false),
-    capturePage: vi.fn(async () => ({ isEmpty: () => true }))
+    capturePage: vi.fn(async () => ({ isEmpty: () => true })),
+    isCrashed: vi.fn(() => false),
+    reload: vi.fn()
   })
   constructor(_options: unknown) {
     super()

@@ -133,88 +133,156 @@ export abstract class BaseAkariWindow<
   protected _forceReadyTimerId: NodeJS.Timeout | null = null
   protected _trueClose = false
 
-  private _renderCrashReloadCount = 0
+  private _recoveryCountInWindow = 0
+  private _consecutiveRecoveryCount = 0
   private _recoveryWindowStartedAt = 0
+  private _recoveryCooldownTimer: NodeJS.Timeout | null = null
   private _unresponsiveTimer: NodeJS.Timeout | null = null
+  private _didFailLoadTimer: NodeJS.Timeout | null = null
   private _blankCheckTimer: NodeJS.Timeout | null = null
   private _blankWatchdogTimer: NodeJS.Timeout | null = null
   private _consecutiveBlankChecks = 0
   private _gpuListenerRegistered = false
   private _blankCheckInFlight = false
   private _recreatingForRecovery = false
+  private _currentLoadStartedAt = 0
+  private _hasMountedInCurrentLoad = false
+  private readonly _downloadSessions = new WeakSet<object>()
 
-  // 白屏/卡死自恢复：统一走这里。60 秒窗口内前两次重载页面，
-  // 第三次直接重建整个窗口（合成层/GPU 表面丢了时重载页面救不回来），
-  // 窗口过期后计数清零，仍白的话下一轮巡检会再试，不会永久白着。
+  private _clearWindowTimers() {
+    if (this._unresponsiveTimer) {
+      clearTimeout(this._unresponsiveTimer)
+      this._unresponsiveTimer = null
+    }
+    if (this._didFailLoadTimer) {
+      clearTimeout(this._didFailLoadTimer)
+      this._didFailLoadTimer = null
+    }
+  }
+
+  // 白屏/卡死自恢复：统一走这里。60 秒窗口内最多恢复 3 次，
+  // 连续失败第 3 次直接重建整个窗口（合成层/GPU 表面丢了时重载页面救不回来）。
+  // 正常采样只清连续失败计数，不清窗口内次数；达到上限时安排冷却后复查，
+  // 避免渲染进程已崩、巡检再也进不来导致永久白着。
   private _reloadForRecovery(reason: string) {
     const now = Date.now()
     if (now - this._recoveryWindowStartedAt > 60000) {
       this._recoveryWindowStartedAt = now
-      this._renderCrashReloadCount = 0
+      this._recoveryCountInWindow = 0
     }
-    if (this._renderCrashReloadCount >= 3) {
+    if (this._recoveryCountInWindow >= 3) {
       this._logger.error(
         `WebContents recovery aborted after 3 attempts (${this._namespace}): ${reason}`
       )
+      if (!this._recoveryCooldownTimer) {
+        const remainingMs = Math.max(0, this._recoveryWindowStartedAt + 60000 - now) + 100
+        const target = this._window
+        this._recoveryCooldownTimer = setTimeout(() => {
+          this._recoveryCooldownTimer = null
+          if (this._window && this._window === target && !this._window.isDestroyed()) {
+            this._reloadForRecovery(`cooldown-recheck ${reason}`)
+          }
+        }, remainingMs)
+        this._recoveryCooldownTimer.unref?.()
+      }
       return
     }
-    this._renderCrashReloadCount += 1
+    this._recoveryCountInWindow += 1
+    this._consecutiveRecoveryCount += 1
     this._consecutiveBlankChecks = 0
     this._logger.info(
-      `WebContents recovering (${this._namespace}): ${reason}, attempt ${this._renderCrashReloadCount}`
+      `WebContents recovering (${this._namespace}): ${reason}, attempt ${this._recoveryCountInWindow}`
     )
     if (!this._window || this._window.isDestroyed()) {
       return
     }
-    if (this._renderCrashReloadCount >= 3) {
+    this._clearWindowTimers()
+    this._currentLoadStartedAt = Date.now()
+    this._hasMountedInCurrentLoad = false
+    if (this._consecutiveRecoveryCount >= 3) {
       this._recreateWindowForRecovery(reason)
     } else {
       this._window.webContents.reload()
     }
   }
 
-  // 重建窗口：保留位置/大小/可见/最大化状态，用 showInactive 避免抢游戏焦点。
-  // 重建期间不把 state.ready 打回 false，否则主窗口的 ready 反应会
-  // showOrRestore() 抢焦点；ready 保持 true，页面在后台重新加载。
+  // 重建窗口：先建好替代窗口再销毁旧窗口。只剩主窗口时先 destroy
+  // 会触发 window-all-closed 直接退出应用，新窗口就来不及建了。
+  // 保留位置/正常尺寸/可见/最大化/最小化状态，用 showInactive 避免抢游戏焦点。
+  // state.ready 保持不变只跳过首次展示（主窗口 ready 反应会 showOrRestore 抢焦点）；
+  // 每个新窗口的原生初始化走 _initializeNativeWindow，不依赖 ready 变化。
   private _recreateWindowForRecovery(reason: string) {
     const old = this._window
     if (!old || old.isDestroyed()) {
       return
     }
-    const bounds = old.getBounds()
+    const normalBounds = old.getNormalBounds()
     const wasVisible = old.isVisible()
     const wasMinimized = old.isMinimized()
     const wasMaximized = old.isMaximized()
     this._logger.warn(`Recreating BrowserWindow for recovery (${this._namespace}): ${reason}`)
     this._recreatingForRecovery = true
     try {
+      this._createWindow({ show: false })
+      const recreated = this._window as BrowserWindow | null
+      if (!recreated || recreated === old || recreated.isDestroyed()) {
+        this._window = old
+        return
+      }
+      // 恢复状态以旧窗口为准，不让 rememberMaximized 的待恢复标记再改一次
+      this._pendingMaximizedRestore = false
+      recreated.setBounds(normalBounds)
+      if (wasMinimized) {
+        recreated.showInactive()
+        if (wasMaximized && recreated.isMaximizable()) {
+          recreated.maximize()
+        }
+        recreated.minimize()
+        runInAction(() => {
+          this.state.status = 'minimized'
+          this.state.show = true
+        })
+      } else if (wasVisible) {
+        recreated.showInactive()
+        if (wasMaximized && recreated.isMaximizable()) {
+          // maximize() 显示窗口但不抢焦点；正常尺寸已先 setBounds 保存
+          recreated.maximize()
+        }
+        runInAction(() => {
+          this.state.status = wasMaximized ? 'maximized' : 'normal'
+          this.state.show = true
+        })
+      } else {
+        recreated.hide()
+        // 隐藏的最大化窗口下次显示时再恢复最大化
+        this._pendingMaximizedRestore = wasMaximized
+        runInAction(() => {
+          this.state.status = 'normal'
+          this.state.show = false
+        })
+      }
       old.destroy()
-      this._window = null
-      this._createWindow()
     } finally {
       this._recreatingForRecovery = false
     }
-    const recreated = this._window as BrowserWindow | null
-    if (recreated && !recreated.isDestroyed()) {
-      recreated.setBounds(bounds)
-      if (wasVisible && !wasMinimized) {
-        recreated.showInactive()
-        if (wasMaximized && recreated.isMaximizable()) {
-          // maximize() 显示窗口但不抢焦点
-          recreated.maximize()
-        }
-      } else if (wasMinimized) {
-        runInAction(() => (this.state.status = 'minimized'))
-      }
-    }
   }
+
+  /**
+   * 每个新建的原生窗口都要做的初始化（鼠标穿透、背景材质、浮窗行为等）。
+   * 恢复重建时 state.ready 不变化，依赖 ready 反应的初始化会漏掉，所以放这里；
+   * 首次展示（show/focus）仍由 ready 反应负责，恢复时只跳过主动聚焦。
+   */
+  protected _initializeNativeWindow(_window: BrowserWindow) {}
 
   private _scheduleBlankCheck(delayMs: number, reason: string) {
     if (this._blankCheckTimer) {
       clearTimeout(this._blankCheckTimer)
     }
+    const target = this._window
     this._blankCheckTimer = setTimeout(() => {
-      void this._checkBlank(reason)
+      if (this._window === target) {
+        void this._checkBlank(reason)
+      }
     }, delayMs)
   }
 
@@ -243,6 +311,12 @@ export abstract class BaseAkariWindow<
     }
     this._blankCheckInFlight = true
     try {
+      // 渲染进程已崩时 executeJavaScript 只会失败，必须先走恢复入口，
+      // 否则达到上限后冷却结束也救不回来
+      if (win.webContents.isCrashed()) {
+        this._reloadForRecovery(`renderer-crashed ${reason}`)
+        return
+      }
       const paintCheckable = win.isVisible() && !win.isMinimized()
       let domBlank: boolean | null = null
       try {
@@ -259,9 +333,22 @@ export abstract class BaseAkariWindow<
         return
       }
       if (domBlank === true) {
+        // 首次挂载还没完成时 #app 为空是正常的（主窗等 manager.setup、
+        // 辅助窗等 router.isReady），给初始化单独的 30 秒超时，
+        // 避免慢启动被反复重载打断；挂载过之后 DOM 丢失才立即恢复。
+        if (!this._hasMountedInCurrentLoad) {
+          const elapsedMs = Date.now() - this._currentLoadStartedAt
+          if (elapsedMs < 30000) {
+            this._scheduleBlankCheck(30000 - elapsedMs, `${reason}-first-mount`)
+            return
+          }
+        }
         this._logger.warn(`BrowserWindow blank DOM (${this._namespace}): ${reason}`)
         this._reloadForRecovery(`blank-dom ${reason}`)
         return
+      }
+      if (domBlank === false) {
+        this._hasMountedInCurrentLoad = true
       }
       if (domBlank === null) {
         // 页面卡到 JS 都跑不了，交给 unresponsive 看门狗
@@ -273,7 +360,7 @@ export abstract class BaseAkariWindow<
       // 透明窗口（对局浮窗等）不做截图判断
       if (this._config.browserWindowOptions?.transparent) {
         this._consecutiveBlankChecks = 0
-        this._renderCrashReloadCount = 0
+        this._consecutiveRecoveryCount = 0
         return
       }
       try {
@@ -297,7 +384,7 @@ export abstract class BaseAkariWindow<
         }
         // 画面正常，清零计数
         this._consecutiveBlankChecks = 0
-        this._renderCrashReloadCount = 0
+        this._consecutiveRecoveryCount = 0
       } catch {
         this._noteBlankPaint(reason, 'capture-failed')
       }
@@ -500,10 +587,12 @@ export abstract class BaseAkariWindow<
     )
   }
 
-  protected _createWindow() {
+  protected _createWindow(options?: { show?: boolean }) {
     const { webPreferences, ...rest } = this._config.browserWindowOptions || {}
 
     this._pendingMaximizedRestore = this._config.rememberMaximized === true && this._wasMaximized
+    this._currentLoadStartedAt = Date.now()
+    this._hasMountedInCurrentLoad = false
 
     this._window = new BrowserWindow({
       width: this._config.baseWidth,
@@ -524,12 +613,16 @@ export abstract class BaseAkariWindow<
         additionalArguments: [`--akari-window-type=${this._namespaceSuffix}`],
         ...webPreferences
       },
-      ...rest
+      ...rest,
+      ...(options?.show !== undefined ? { show: options.show } : {})
     })
 
     const createdWindow = this._window
 
     this._window.once('ready-to-show', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       this._logger.info(`BrowserWindow ready-to-show (${this._namespace})`)
 
       if (this._forceReadyTimerId) {
@@ -547,7 +640,7 @@ export abstract class BaseAkariWindow<
     })
 
     runInAction(() => {
-      this.state.show = this._config.browserWindowOptions?.show ?? true
+      this.state.show = options?.show ?? this._config.browserWindowOptions?.show ?? true
 
       // type guard
       if (!this._window) {
@@ -592,7 +685,23 @@ export abstract class BaseAkariWindow<
       this._logger.info(`WebContents dom-ready (${this._namespace})`)
     })
 
+    this._window.webContents.on('did-start-loading', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
+      this._currentLoadStartedAt = Date.now()
+      this._hasMountedInCurrentLoad = false
+    })
+
     this._window.webContents.on('did-finish-load', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
+      // 加载成功取消 did-fail-load 的延迟重载
+      if (this._didFailLoadTimer) {
+        clearTimeout(this._didFailLoadTimer)
+        this._didFailLoadTimer = null
+      }
       this._window?.webContents.setZoomFactor(1.0)
 
       this._logger.info(`WebContents did-finish-load (${this._namespace})`)
@@ -609,6 +718,9 @@ export abstract class BaseAkariWindow<
       }
 
       this._forceReadyTimerId = setTimeout(() => {
+        if (this._window !== createdWindow) {
+          return
+        }
         this._logger.warn(`WebContents force-ready (${this._namespace})`)
         if (this._config.rememberMaximized) {
           this._markReady()
@@ -621,20 +733,36 @@ export abstract class BaseAkariWindow<
     this._window.webContents.on(
       'did-fail-load',
       (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+        if (this._window !== createdWindow) {
+          return
+        }
         this._logger.error(`WebContents did-fail-load (${this._namespace})`, {
           errorCode,
           errorDescription,
           validatedURL,
           isMainFrame
         })
-        // 主框架加载失败（-3 是主动取消，不算）就延迟重载，别留白窗
+        // 主框架加载失败（-3 是主动取消，不算）就延迟重载，别留白窗；
+        // 后续加载成功会在 did-finish-load 里取消这个定时器
         if (isMainFrame && errorCode !== -3) {
-          setTimeout(() => this._reloadForRecovery(`did-fail-load ${errorCode}`), 1000)
+          if (this._didFailLoadTimer) {
+            clearTimeout(this._didFailLoadTimer)
+          }
+          this._didFailLoadTimer = setTimeout(() => {
+            this._didFailLoadTimer = null
+            if (this._window === createdWindow && !createdWindow.isDestroyed()) {
+              this._reloadForRecovery(`did-fail-load ${errorCode}`)
+            }
+          }, 1000)
         }
       }
     )
 
     this._window.webContents.on('render-process-gone', (_event, details) => {
+      if (this._window !== createdWindow) {
+        return
+      }
+      this._clearWindowTimers()
       this._logger.warn(`WebContents render-process-gone (${this._namespace})`, details)
 
       // 渲染进程崩了（非正常退出）就自动重载窗口，不用重启软件。
@@ -668,28 +796,44 @@ export abstract class BaseAkariWindow<
       clearInterval(this._blankWatchdogTimer)
     }
     this._blankWatchdogTimer = setInterval(() => {
-      void this._checkBlank('watchdog')
+      if (this._window === createdWindow) {
+        void this._checkBlank('watchdog')
+      }
     }, 10000)
     this._blankWatchdogTimer.unref?.()
 
     this._window.on('unresponsive', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       this._logger.warn(`BrowserWindow unresponsive (${this._namespace})`)
       // 卡死超过 5 秒还不恢复，就强制崩掉渲染进程，
       // 由 render-process-gone 的自恢复重载（直接 reload 卡死的页面没用）
       if (this._unresponsiveTimer) {
         clearTimeout(this._unresponsiveTimer)
       }
+      const targetWebContents = createdWindow.webContents
       this._unresponsiveTimer = setTimeout(() => {
+        this._unresponsiveTimer = null
+        // 旧窗口的定时器不能误杀重建后新窗口的渲染进程
+        if (
+          this._window !== createdWindow ||
+          createdWindow.isDestroyed() ||
+          createdWindow.webContents !== targetWebContents
+        ) {
+          return
+        }
         this._logger.error(
           `BrowserWindow still unresponsive after 5s, forcefully crashing renderer (${this._namespace})`
         )
-        if (this._window && !this._window.isDestroyed()) {
-          this._window.webContents.forcefullyCrashRenderer()
-        }
+        targetWebContents.forcefullyCrashRenderer()
       }, 5000)
     })
 
     this._window.on('responsive', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       this._logger.info(`BrowserWindow responsive (${this._namespace})`)
       if (this._unresponsiveTimer) {
         clearTimeout(this._unresponsiveTimer)
@@ -721,6 +865,9 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('unmaximize', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.status = this._window?.isMinimized() ? 'minimized' : 'normal'))
       // Minimizing must retain the last normal/maximized choice.
       if (!this._window?.isMinimized()) {
@@ -729,6 +876,9 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('maximize', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.status = 'maximized'))
       // macOS zoom animations emit intermediate normal resizes. getNormalBounds returns
       // outer bounds, so it can replace tracked content bounds only for frameless windows.
@@ -743,10 +893,16 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('minimize', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.status = 'minimized'))
     })
 
     this._window.on('restore', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.status = this._window?.isMaximized() ? 'maximized' : 'normal'))
       // 从最小化恢复不触发 show，单独巡检一次（主窗口常这样白着回来）
       this._window?.webContents.invalidate()
@@ -754,10 +910,16 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('focus', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.focus = 'focused'))
     })
 
     this._window.on('blur', () => {
+      if (this._window !== createdWindow) {
+        return
+      }
       runInAction(() => (this.state.focus = 'blurred'))
     })
 
@@ -789,6 +951,7 @@ export abstract class BaseAkariWindow<
         clearInterval(this._blankWatchdogTimer)
         this._blankWatchdogTimer = null
       }
+      this._clearWindowTimers()
       this._logger.info(`BrowserWindow closed (${this._namespace})`)
       if (!this._recreatingForRecovery) {
         runInAction(() => (this.state.ready = false))
@@ -797,7 +960,7 @@ export abstract class BaseAkariWindow<
     })
 
     const saveBounds = () => {
-      if (!this._window) {
+      if (!this._window || this._window !== createdWindow) {
         return
       }
 
@@ -822,8 +985,14 @@ export abstract class BaseAkariWindow<
     this._window.on('page-title-updated', (e) => e.preventDefault())
 
     this._window.on('close', (e) => {
+      if (this._window !== createdWindow) {
+        return
+      }
       this.handleClose(e)
     })
+
+    // 每个新窗口的原生初始化（恢复重建时 ready 不变化，也必须执行）
+    this._initializeNativeWindow(createdWindow)
 
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       if (typeof this._config.htmlEntry !== 'string') {
@@ -843,66 +1012,72 @@ export abstract class BaseAkariWindow<
       }
     }
 
-    this._window.webContents.session.on('will-download', (_event, item) => {
-      const filename = item.getFilename()
-      const url = item.getURL()
-      const taskId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+    // persist: 分区重建后复用同一个 Session，will-download 按 Session 只注册一次，
+    // 否则重建一次多一个监听，一次下载会重复创建任务
+    const session = this._window.webContents.session
+    if (!this._downloadSessions.has(session)) {
+      this._downloadSessions.add(session)
+      session.on('will-download', (_event, item) => {
+        const filename = item.getFilename()
+        const url = item.getURL()
+        const taskId = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 
-      item.setSaveDialogOptions({
-        title: i18next.t('window-manager-main.download.dialogTitle'),
-        defaultPath: path.join(app.getPath('downloads'), filename),
-        buttonLabel: i18next.t('window-manager-main.download.dialogButtonLabel')
-      })
-
-      runInAction(() => {
-        this._windowManager.state.addDownloadTask({
-          id: taskId,
-          filename,
-          url,
-          savePath: '',
-          receivedBytes: 0,
-          totalBytes: item.getTotalBytes(),
-          state: 'progressing',
-          startTime: Date.now()
+        item.setSaveDialogOptions({
+          title: i18next.t('window-manager-main.download.dialogTitle'),
+          defaultPath: path.join(app.getPath('downloads'), filename),
+          buttonLabel: i18next.t('window-manager-main.download.dialogButtonLabel')
         })
-      })
 
-      item.on('updated', (_e, state) => {
-        if (state === 'progressing') {
-          const received = item.getReceivedBytes()
-          const total = item.getTotalBytes()
+        runInAction(() => {
+          this._windowManager.state.addDownloadTask({
+            id: taskId,
+            filename,
+            url,
+            savePath: '',
+            receivedBytes: 0,
+            totalBytes: item.getTotalBytes(),
+            state: 'progressing',
+            startTime: Date.now()
+          })
+        })
+
+        item.on('updated', (_e, state) => {
+          if (state === 'progressing') {
+            const received = item.getReceivedBytes()
+            const total = item.getTotalBytes()
+
+            runInAction(() => {
+              this._windowManager.state.updateDownloadTask(taskId, {
+                receivedBytes: received,
+                totalBytes: total,
+                state: 'progressing'
+              })
+            })
+          }
+        })
+
+        item.once('done', (_e, state) => {
+          const endTime = Date.now()
+          const savePath = item.getSavePath()
+
+          if (state === 'completed') {
+            this._logger.info(`Download completed: ${savePath}`)
+          } else {
+            this._logger.info(`Download ended with state: ${state}`)
+          }
 
           runInAction(() => {
             this._windowManager.state.updateDownloadTask(taskId, {
-              receivedBytes: received,
-              totalBytes: total,
-              state: 'progressing'
+              state: state as 'completed' | 'interrupted' | 'cancelled',
+              savePath,
+              endTime,
+              receivedBytes: item.getReceivedBytes(),
+              totalBytes: item.getTotalBytes()
             })
-          })
-        }
-      })
-
-      item.once('done', (_e, state) => {
-        const endTime = Date.now()
-        const savePath = item.getSavePath()
-
-        if (state === 'completed') {
-          this._logger.info(`Download completed: ${savePath}`)
-        } else {
-          this._logger.info(`Download ended with state: ${state}`)
-        }
-
-        runInAction(() => {
-          this._windowManager.state.updateDownloadTask(taskId, {
-            state: state as 'completed' | 'interrupted' | 'cancelled',
-            savePath,
-            endTime,
-            receivedBytes: item.getReceivedBytes(),
-            totalBytes: item.getTotalBytes()
           })
         })
       })
-    })
+    }
 
     this._logger.info(`Create ${this._namespace}`)
   }
@@ -1177,6 +1352,11 @@ export abstract class BaseAkariWindow<
   }
 
   async onDispose() {
+    this._clearWindowTimers()
+    if (this._recoveryCooldownTimer) {
+      clearTimeout(this._recoveryCooldownTimer)
+      this._recoveryCooldownTimer = null
+    }
     if (this._blankWatchdogTimer) {
       clearInterval(this._blankWatchdogTimer)
       this._blankWatchdogTimer = null
