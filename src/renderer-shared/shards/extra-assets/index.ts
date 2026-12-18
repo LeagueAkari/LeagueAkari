@@ -1,5 +1,4 @@
 import { Config, Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
-import type { GtimgHeroListJs } from '@shared/data-sources/gtimg'
 
 import { AkariIpcRenderer } from '../ipc'
 import { PiniaMobxUtilsRenderer } from '../pinia-mobx-utils'
@@ -31,35 +30,25 @@ export class ExtraAssetsRenderer implements IAkariShardInitDispose {
     await syncExtraAssetsState(this._context, this._config)
   }
 
-  /**
-   * 请求主进程强制刷新 gtimg 英雄列表（含大乱斗周免标记），成功时返回最新列表，失败返回 null
-   */
-  async refreshGtimgHeroList(): Promise<GtimgHeroListJs | null> {
-    return this._ipc.call<GtimgHeroListJs | null>(
-      EXTRA_ASSETS_MAIN_NAMESPACE,
-      'refreshGtimgHeroList'
-    )
-  }
+  /** 进行中的周免拉取，两个周免名单共用同一次 IPC，避免重复下载同一份数据 */
+  private _weekFreePromise: Promise<{ aram: number[]; rift: number[] } | null> | null = null
 
   /**
-   * 请求主进程拉取官方大乱斗免费英雄名单（每周免费英雄页面数据源），
-   * 失败时返回 null
+   * 请求主进程拉取官方周免名单（大乱斗 + 峡谷，一次拉取同时返回），
+   * 并发调用共用同一次请求，失败时返回 null。
    */
-  async refreshAramFreeChampions(): Promise<number[] | null> {
-    return this._ipc.call<number[] | null>(
-      EXTRA_ASSETS_MAIN_NAMESPACE,
-      'refreshAramFreeChampions'
-    )
-  }
+  async refreshWeekFreeChampions(): Promise<{ aram: number[]; rift: number[] } | null> {
+    if (!this._weekFreePromise) {
+      this._weekFreePromise = this._ipc
+        .call<{ aram: number[]; rift: number[] } | null>(
+          EXTRA_ASSETS_MAIN_NAMESPACE,
+          'refreshWeekFreeChampions'
+        )
+        .finally(() => {
+          this._weekFreePromise = null
+        })
+    }
 
-  /**
-   * 请求主进程拉取召唤师峡谷每周免费英雄名单（同一数据源），
-   * 失败时返回 null
-   */
-  async refreshRiftFreeChampions(): Promise<number[] | null> {
-    return this._ipc.call<number[] | null>(
-      EXTRA_ASSETS_MAIN_NAMESPACE,
-      'refreshRiftFreeChampions'
-    )
+    return this._weekFreePromise
   }
 }

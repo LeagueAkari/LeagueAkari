@@ -138,15 +138,15 @@ export class LolQqWeekFreeApi {
     return entries[0]
   }
 
-  /** 拉取当期大乱斗免费英雄 id 列表（fightHero 字段），失败时返回空数组 */
-  async getAramFreeChampionIds(): Promise<number[]> {
+  /**
+   * 一次拉取当期周免名单：大乱斗（fightHero）与召唤师峡谷（freeHero）
+   * 来自同一份面板数据，避免重复下载与解析。
+   */
+  async getWeekFreeChampionIds(): Promise<{ aram: number[]; rift: number[] }> {
     const entry = await this._fetchLatestEntry()
-    return this._parseIds(entry?.fightHero)
-  }
-
-  /** 拉取当期召唤师峡谷每周免费英雄 id 列表（同一数据源的 freeHero 字段），失败时返回空数组 */
-  async getRiftFreeChampionIds(): Promise<number[]> {
-    const entry = await this._fetchLatestEntry()
-    return this._parseIds(entry?.freeHero)
+    return {
+      aram: this._parseIds(entry?.fightHero),
+      rift: this._parseIds(entry?.freeHero)
+    }
   }
 }

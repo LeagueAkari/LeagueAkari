@@ -1,5 +1,6 @@
 import { useInstance } from '@renderer-shared/shards'
 import { SettingUtilsRenderer } from '@renderer-shared/shards/setting-utils'
+import { useTranslation } from 'i18next-vue'
 import { computed, reactive } from 'vue'
 
 export interface AramPreset {
@@ -28,14 +29,15 @@ function genId() {
   return `aram-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-function createDefaultPreset(): AramPreset {
-  return { id: genId(), name: '默认预设', championIds: [] }
+function createDefaultPreset(name: string): AramPreset {
+  return { id: genId(), name, championIds: [] }
 }
 
 /**
  * 常玩英雄预设管理，数据通过 League Akari 的本地设置存储持久化
  */
 export function useAramPresets() {
+  const { t } = useTranslation()
   const settingUtils = useInstance(SettingUtilsRenderer)
 
   if (!initPromise) {
@@ -46,7 +48,7 @@ export function useAramPresets() {
       await settingUtils.savedPropVue(NAMESPACE, state, 'activePresetId')
 
       if (!state.presets.length) {
-        const preset = createDefaultPreset()
+        const preset = createDefaultPreset(t('toolkit.aramTools.presets.defaultName'))
         state.presets.push(preset)
         state.activePresetId = preset.id
       }
@@ -68,7 +70,7 @@ export function useAramPresets() {
   const createPreset = (name?: string) => {
     const preset: AramPreset = {
       id: genId(),
-      name: name?.trim() || `预设 ${state.presets.length + 1}`,
+      name: name?.trim() || t('toolkit.aramTools.presets.defaultNameN', { n: state.presets.length + 1 }),
       championIds: []
     }
     state.presets.push(preset)
@@ -92,7 +94,7 @@ export function useAramPresets() {
     state.presets.splice(index, 1)
 
     if (!state.presets.length) {
-      const preset = createDefaultPreset()
+      const preset = createDefaultPreset(t('toolkit.aramTools.presets.defaultName'))
       state.presets.push(preset)
       state.activePresetId = preset.id
       return

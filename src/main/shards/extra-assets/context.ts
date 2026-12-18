@@ -1,6 +1,5 @@
 import type { GtimgApi } from '@shared/data-sources/gtimg'
 import type { LolQqWeekFreeApi } from '@shared/data-sources/lol-qq-weekfree'
-import type { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 
 import type { FeatureGatingMain } from '../feature-gating'
 import type { AkariLogger } from '../logger-factory'
@@ -19,6 +18,5 @@ export interface ExtraAssetsMainContext {
   mobxUtils: MobxUtilsMain
   gtimg: ExtraAssetsStateGtimg
   gtimgApi: GtimgApi
-  opggApi: OpggHttpApiAxiosHelper
   weekFreeApi: LolQqWeekFreeApi
 }

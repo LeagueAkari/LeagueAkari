@@ -107,61 +107,27 @@ export class ExtraAssetsRefreshController {
   }
 
   /**
-   * 强制刷新 gtimg 英雄列表（含大乱斗周免标记），供渲染进程手动刷新入口共用，
-   * 成功时返回最新的英雄列表，失败或功能关闭时返回 null。
+   * 拉取官方周免名单（大乱斗 fightHero + 峡谷 freeHero，同一数据源一次拉取），
+   * 供渲染进程在页面加载时自动同步，失败时返回 null。
    */
-  async refreshGtimgHeroList() {
-    if (!this._gtimgAbortController) {
-      this._gtimgAbortController = new AbortController()
-    }
-    await this._updateGtimgHeroList()
-    return this._context.gtimg.heroList
-  }
-
-  /**
-   * 拉取官方大乱斗免费英雄名单（对应「每周免费英雄」页面），
-   * 供渲染进程在页面加载时自动同步，成功时返回英雄 id 列表。
-   */
-  async refreshAramFreeChampions(): Promise<number[] | null> {
+  async refreshWeekFreeChampions(): Promise<{ aram: number[]; rift: number[] } | null> {
     const { logger, weekFreeApi } = this._context
 
     try {
-      logger.info('LOL QQ: updating ARAM free champion list')
-      const ids = await weekFreeApi.getAramFreeChampionIds()
+      logger.info('LOL QQ: updating week free champion lists')
+      const lists = await weekFreeApi.getWeekFreeChampionIds()
 
-      if (!ids.length) {
-        logger.warn('LOL QQ: ARAM free champion list is empty')
+      if (!lists.aram.length && !lists.rift.length) {
+        logger.warn('LOL QQ: week free champion lists are empty')
         return null
       }
 
-      logger.info(`LOL QQ: updated ARAM free champion list (${ids.length} items)`)
-      return ids
+      logger.info(
+        `LOL QQ: updated week free champion lists (aram ${lists.aram.length}, rift ${lists.rift.length})`
+      )
+      return lists
     } catch (error) {
-      logger.warn('LOL QQ: failed to update ARAM free champion list', error)
-      return null
-    }
-  }
-
-  /**
-   * 拉取当期召唤师峡谷每周免费英雄名单（同一「每周免费英雄」数据源的 freeHero 字段），
-   * 供渲染进程在页面加载时自动同步，成功时返回英雄 id 列表。
-   */
-  async refreshRiftFreeChampions(): Promise<number[] | null> {
-    const { logger, weekFreeApi } = this._context
-
-    try {
-      logger.info('LOL QQ: updating Rift free champion list')
-      const ids = await weekFreeApi.getRiftFreeChampionIds()
-
-      if (!ids.length) {
-        logger.warn('LOL QQ: Rift free champion list is empty')
-        return null
-      }
-
-      logger.info(`LOL QQ: updated Rift free champion list (${ids.length} items)`)
-      return ids
-    } catch (error) {
-      logger.warn('LOL QQ: failed to update Rift free champion list', error)
+      logger.warn('LOL QQ: failed to update week free champion lists', error)
       return null
     }
   }

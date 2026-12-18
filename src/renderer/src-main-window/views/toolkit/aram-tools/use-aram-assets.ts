@@ -276,6 +276,7 @@ export function useAramAssets() {
     isRefreshing,
     isPriceLoading,
     refresh,
+    refreshWallet: fetchWallet,
     resetAssets,
     ensurePrices,
     checkOwned,

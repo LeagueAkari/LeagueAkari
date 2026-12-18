@@ -140,6 +140,8 @@ toolkit:
       saveSuccess: '已保存 {{n}} 个英雄到预设'
       removeConfirmTitle: 删除预设
       removeConfirm: 确定删除预设「{{name}}」？
+      defaultName: 默认预设
+      defaultNameN: '预设 {{n}}'
     presetList:
       title: 预设目录
       empty: 暂无预设
@@ -184,6 +186,8 @@ toolkit:
       insufficient: （余额不足）
       purchase: 购买
       needSelect: 请先勾选要购买的英雄
+      confirmTitle: 确认购买
+      confirmContent: '将购买 {{n}} 位英雄，共消耗 {{cost}} BE，确定继续？'
       finished: '批量购买完成：成功 {{success}}，失败 {{failed}}'
       finishedWithFailures: '批量购买结束：成功 {{success}}，失败 {{failed}}，可点击「重试失败项」重新购买'
       cancelled: '已停止购买，本次成功 {{success}} 个'

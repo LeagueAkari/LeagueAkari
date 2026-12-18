@@ -56,7 +56,8 @@ export function useRiftWeekFree() {
     isSyncing.value = true
 
     try {
-      const ids = await extraAssets.refreshRiftFreeChampions()
+      const lists = await extraAssets.refreshWeekFreeChampions()
+      const ids = lists?.rift
 
       if (ids && ids.length) {
         const available = new Set(champions.map((champion) => champion.id))

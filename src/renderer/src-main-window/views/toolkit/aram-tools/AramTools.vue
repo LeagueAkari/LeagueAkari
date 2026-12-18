@@ -18,7 +18,7 @@
             />
             <div
               v-if="lcs.summoner.me"
-              class="absolute -bottom-1 left-0 rounded px-1 py-0.5 text-[10px] dark:bg-black/40 dark:text-white"
+              class="absolute -bottom-1 left-0 rounded bg-black/75 px-1 py-0.5 text-[10px] text-white"
             >
               {{ lcs.summoner.me.summonerLevel }}
             </div>
@@ -494,7 +494,7 @@
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
-import SettingsSection from '@renderer-shared/components/SettingsSection.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useActivated } from '@renderer-shared/composables/useActivated'
 import { useInstance } from '@renderer-shared/shards'
@@ -539,10 +539,12 @@ const isActivated = useActivated()
 const {
   champions,
   ownedIds,
+  freeIds,
   blueEssence,
   priceMap,
   isRefreshing,
   refresh,
+  refreshWallet,
   resetAssets,
   ensurePrices,
   checkOwned,
@@ -658,10 +660,10 @@ const ownedCount = computed(() =>
 const unownedCount = computed(() => Math.max(0, champions.value.length - ownedCount.value))
 
 /**
- * 最终生效的大乱斗周免集合：只由官方大乱斗免费英雄名单（或本地缓存 / 内置 52 人名单兜底）决定，
+ * 最终生效的大乱斗周免集合：只由官方大乱斗免费英雄名单（或本地缓存 / LCU freeToPlay 兜底）决定，
  * 与手动勾选状态完全无关。
  */
-const aramWeekFreeIds = computed(() => buildWeekFreeIds(champions.value))
+const aramWeekFreeIds = computed(() => buildWeekFreeIds(champions.value, freeIds.value))
 
 /** 最终生效的峡谷周免集合：由官方「每周免费英雄」名单（或本地缓存）决定，与手动勾选状态完全无关 */
 const riftFreeIds = computed(() => buildRiftFreeIds(champions.value))
@@ -1183,143 +1185,163 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
 
   const outcomes = new Map<number, PurchaseOutcome>()
   const prices = new Map<number, number>()
+  let success = 0
+  let failed = 0
+  let cancelled = false
 
-  // 一次性拉齐全部目标价格，避免逐个请求商城接口
-  await ensurePrices(targets.map((target) => target.id))
+  try {
 
-  const entries: PurchaseEntry[] = []
-  for (const target of targets) {
-    const price = getPrice(target.id)
-    if (typeof price === 'number' && price > 0) {
-      prices.set(target.id, price)
-      entries.push({ target, price })
-    } else {
-      purchaseProcessed.value += 1
-      outcomes.set(target.id, { ok: false, reason: 'priceUnavailable', detail: '' })
+    // 一次性拉齐全部目标价格，避免逐个请求商城接口
+    await ensurePrices(targets.map((target) => target.id))
+
+    const entries: PurchaseEntry[] = []
+    for (const target of targets) {
+      const price = getPrice(target.id)
+      if (typeof price === 'number' && price > 0) {
+        prices.set(target.id, price)
+        entries.push({ target, price })
+      } else {
+        purchaseProcessed.value += 1
+        outcomes.set(target.id, { ok: false, reason: 'priceUnavailable', detail: '' })
+      }
     }
-  }
 
-  // 按批切分后依次提交；单次提交过多会让国服客户端长时间无响应
-  if (entries.length && !purchaseCancelled.value) {
-    const batchTotal = Math.ceil(entries.length / PURCHASE_BATCH_SIZE)
+    // 按批切分后依次提交；单次提交过多会让国服客户端长时间无响应
+    if (entries.length && !purchaseCancelled.value) {
+      const batchTotal = Math.ceil(entries.length / PURCHASE_BATCH_SIZE)
 
-    for (let start = 0; start < entries.length; start += PURCHASE_BATCH_SIZE) {
+      for (let start = 0; start < entries.length; start += PURCHASE_BATCH_SIZE) {
+        if (purchaseCancelled.value) {
+          break
+        }
+
+        const chunk = entries.slice(start, start + PURCHASE_BATCH_SIZE)
+        const index = start / PURCHASE_BATCH_SIZE + 1
+        batchProgress.value = {
+          index,
+          total: batchTotal,
+          from: start + 1,
+          to: start + chunk.length
+        }
+
+        await purchaseBatch(chunk, signal)
+
+        if (purchaseCancelled.value) {
+          break
+        }
+
+        purchaseProcessed.value += chunk.length
+        pushInfo('toolkit.aramTools.purchaseLog.batchSubmitted', { n: index, count: chunk.length })
+      }
+
+      batchProgress.value = null
+      // 批量提交后逐个用单品实时接口核对：确认到账的记成功，未到账的交给下面的补买循环
+      if (!purchaseCancelled.value) {
+        await reconcileOwned(
+          entries.map((entry) => entry.target),
+          outcomes,
+          signal
+        )
+      }
+    }
+
+    // 批量未到账的，退回逐个购买
+    // 逐个购买期间不复用 blueEssence 快照，改用本地累计余额，保证 500 的原因判定准确；
+    // 累计需包含批量阶段已成功花掉的 BE，否则余额判定会按旧余额算
+    let spent = entries
+      .filter((entry) => outcomes.get(entry.target.id)?.ok)
+      .reduce((sum, entry) => sum + entry.price, 0)
+    for (const entry of entries) {
       if (purchaseCancelled.value) {
         break
       }
 
-      const chunk = entries.slice(start, start + PURCHASE_BATCH_SIZE)
-      const index = start / PURCHASE_BATCH_SIZE + 1
-      batchProgress.value = {
-        index,
-        total: batchTotal,
-        from: start + 1,
-        to: start + chunk.length
+      if (!outcomes.has(entry.target.id)) {
+        const outcome = await purchaseOne(
+          entry.target,
+          entry.price,
+          blueEssence.value - spent,
+          signal
+        )
+        outcomes.set(entry.target.id, outcome)
+
+        if (outcome.cancelled) {
+          break
+        }
+
+        if (outcome.ok) {
+          spent += entry.price
+        }
+
+        await sleep(PURCHASE_INTERVAL_MS)
       }
+    }
 
-      await purchaseBatch(chunk, signal)
+    // 停止后强制核对：已发出的批次可能仍在服务端到账，用单品实时接口确认并补进日志
+    cancelled = purchaseCancelled.value
+    if (cancelled) {
+      await reconcileOwned(targets, outcomes)
 
-      if (purchaseCancelled.value) {
-        break
+      // 停止核对完成时仍未到账的，等 5 秒再复查一轮：在途批次可能在服务端迟到落地，查到的补记进日志
+      const unresolved = targets.filter((target) => !outcomes.get(target.id)?.ok)
+      if (unresolved.length) {
+        await sleep(LATE_ARRIVAL_RECHECK_MS)
+        await reconcileOwned(unresolved, outcomes)
       }
-
-      purchaseProcessed.value += chunk.length
-      pushInfo('toolkit.aramTools.purchaseLog.batchSubmitted', { n: index, count: chunk.length })
     }
 
-    batchProgress.value = null
-    // 批量提交后逐个用单品实时接口核对：确认到账的记成功，未到账的交给下面的补买循环
-    if (!purchaseCancelled.value) {
-      await reconcileOwned(
-        entries.map((entry) => entry.target),
-        outcomes,
-        signal
-      )
-    }
-  }
-
-  // 批量未到账的，退回逐个购买
-  // 逐个购买期间不复用 blueEssence 快照，改用本地累计余额，保证 500 的原因判定准确
-  let spent = 0
-  for (const entry of entries) {
-    if (purchaseCancelled.value) {
-      break
-    }
-
-    if (!outcomes.has(entry.target.id)) {
-      const outcome = await purchaseOne(
-        entry.target,
-        entry.price,
-        blueEssence.value - spent,
-        signal
-      )
-      outcomes.set(entry.target.id, outcome)
-
-      if (outcome.cancelled) {
-        break
+    targets.forEach((target, index) => {
+      const outcome = outcomes.get(target.id)
+      if (!outcome || outcome.cancelled) {
+        return
       }
 
       if (outcome.ok) {
-        spent += entry.price
+        if (!ownedIds.value.has(target.id)) {
+          ownedIds.value = new Set([...ownedIds.value, target.id])
+        }
+        success += 1
+        failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
+      } else {
+        failed += 1
+        addFailedTarget(target)
       }
 
-      await sleep(PURCHASE_INTERVAL_MS)
-    }
-  }
-
-  // 停止后强制核对：已发出的批次可能仍在服务端到账，用单品实时接口确认并补进日志
-  const cancelled = purchaseCancelled.value
-  if (cancelled) {
-    await reconcileOwned(targets, outcomes)
-
-    // 停止核对完成时仍未到账的，等 5 秒再复查一轮：在途批次可能在服务端迟到落地，查到的补记进日志
-    const unresolved = targets.filter((target) => !outcomes.get(target.id)?.ok)
-    if (unresolved.length) {
-      await sleep(LATE_ARRIVAL_RECHECK_MS)
-      await reconcileOwned(unresolved, outcomes)
-    }
-  }
-
-  let success = 0
-  let failed = 0
-
-  targets.forEach((target, index) => {
-    const outcome = outcomes.get(target.id)
-    if (!outcome || outcome.cancelled) {
-      return
-    }
-
-    if (outcome.ok) {
-      if (!ownedIds.value.has(target.id)) {
-        ownedIds.value = new Set([...ownedIds.value, target.id])
-      }
-      success += 1
-      failedTargets.value = failedTargets.value.filter((item) => item.id !== target.id)
-    } else {
-      failed += 1
-      addFailedTarget(target)
-    }
-
-    purchaseLogs.value.push({
-      kind: 'champion',
-      id: target.id,
-      name: target.name,
-      price: prices.get(target.id) ?? null,
-      ok: outcome.ok,
-      reason: outcome.reason,
-      detail: outcome.detail,
-      remaining: targets.length - index - 1
+      purchaseLogs.value.push({
+        kind: 'champion',
+        id: target.id,
+        name: target.name,
+        price: prices.get(target.id) ?? null,
+        ok: outcome.ok,
+        reason: outcome.reason,
+        detail: outcome.detail,
+        remaining: targets.length - index - 1
+      })
     })
-  })
 
-  if (cancelled) {
-    pushInfo('toolkit.aramTools.purchaseLog.stopped')
+    if (cancelled) {
+      pushInfo('toolkit.aramTools.purchaseLog.stopped')
+    }
+
+    // 购买结束后刷新钱包余额，并把已购英雄移出勾选，避免购物车残留已购项
+    const purchasedIds = targets
+      .filter((target) => outcomes.get(target.id)?.ok)
+      .map((target) => target.id)
+    if (purchasedIds.length) {
+      const next = new Set(selectedIds.value)
+      for (const id of purchasedIds) {
+        next.delete(id)
+      }
+      selectedIds.value = next
+    }
+    await refreshWallet().catch(() => {})
+  } finally {
+    // 无论成功、失败还是抛异常，都复位购买状态，避免按钮永久卡在 loading
+    purchaseAbortController.value = null
+    batchProgress.value = null
+    isPurchasing.value = false
+    purchaseCancelled.value = false
   }
-
-  purchaseAbortController.value = null
-  batchProgress.value = null
-  isPurchasing.value = false
-  purchaseCancelled.value = false
 
   if (cancelled) {
     // 批次中止时无法确认在途请求的结果，成功数未知，不展示可能误导的「成功 0 个」
@@ -1335,16 +1357,28 @@ const runPurchase = async (targets: PurchaseTarget[], reset: boolean) => {
   }
 }
 
-const purchaseAll = async () => {
+const purchaseAll = () => {
   if (!selectedUnowned.value.length) {
     message.warning(() => t('toolkit.aramTools.cart.needSelect'))
     return
   }
 
-  await runPurchase(
-    selectedUnowned.value.map((champion) => ({ id: champion.id, name: champion.name })),
-    true
-  )
+  const targets = selectedUnowned.value.map((champion) => ({
+    id: champion.id,
+    name: champion.name
+  }))
+
+  // 批量购买会真实消耗蓝色精粹，执行前二次确认数量与总消耗，防止误触
+  dialog.warning({
+    title: t('toolkit.aramTools.cart.confirmTitle'),
+    content: t('toolkit.aramTools.cart.confirmContent', {
+      n: targets.length,
+      cost: totalCost.value.toLocaleString()
+    }),
+    positiveText: t('toolkit.aramTools.cart.purchase'),
+    negativeText: t('common:cancel'),
+    onPositiveClick: () => runPurchase(targets, true)
+  })
 }
 
 /** 只重试上一轮购买失败的英雄 */
@@ -1370,7 +1404,7 @@ const cancelPurchase = () => {
 const shouldReload = computed(() => isActivated.value && lcs.isConnected)
 
 // 英雄总表就绪后自动同步官方周免名单（大乱斗 + 召唤师峡谷，主进程发起以规避跨域限制）；
-// 大乱斗请求失败时使用内置的本周 52 人名单兜底，整个过程不涉及任何手动勾选状态。
+// 大乱斗请求失败时回退本地缓存 / LCU freeToPlay 名单，整个过程不涉及任何手动勾选状态。
 watch(
   () => champions.value.length,
   () => {
@@ -1409,6 +1443,8 @@ watch(
   () => lcs.isConnected,
   (connected) => {
     if (!connected) {
+      // 断连时同步中止进行中的购买，避免后台循环继续跑
+      cancelPurchase()
       resetAssets()
     }
   }

@@ -140,6 +140,8 @@ toolkit:
       saveSuccess: 'Saved {{n}} champions to the preset'
       removeConfirmTitle: Delete Preset
       removeConfirm: 'Delete preset "{{name}}"?'
+      defaultName: Default preset
+      defaultNameN: 'Preset {{n}}'
     presetList:
       title: Preset Directory
       empty: No presets yet
@@ -184,6 +186,8 @@ toolkit:
       insufficient: (insufficient)
       purchase: Purchase
       needSelect: Select the champions to purchase first
+      confirmTitle: Confirm purchase
+      confirmContent: 'Purchase {{n}} champions for {{cost}} BE in total?'
       finished: 'Bulk purchase finished: {{success}} succeeded, {{failed}} failed'
       finishedWithFailures: 'Bulk purchase ended: {{success}} succeeded, {{failed}} failed. Click "Retry failed" to buy them again'
       cancelled: 'Purchase stopped, {{success}} succeeded'

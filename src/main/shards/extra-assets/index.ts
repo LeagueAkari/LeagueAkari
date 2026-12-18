@@ -58,7 +58,6 @@ export class ExtraAssetsMain implements IAkariShardInitDispose {
           headers: { 'User-Agent': GtimgApi.USER_AGENT }
         })
       ),
-      opggApi: new OpggHttpApiAxiosHelper(this._network.createAxiosClient()),
       weekFreeApi: new LolQqWeekFreeApi(
         this._network.createAxiosClient({
           headers: { 'User-Agent': LolQqWeekFreeApi.USER_AGENT }
@@ -90,19 +89,9 @@ export class ExtraAssetsMain implements IAkariShardInitDispose {
       'aramBalance'
     ])
 
-    // 渲染进程可主动触发一次英雄列表（含大乱斗周免）刷新
-    this._ipc.onCall(ExtraAssetsMain.id, 'refreshGtimgHeroList', () =>
-      this._refreshController.refreshGtimgHeroList()
-    )
-
-    // 渲染进程可主动触发一次官方大乱斗免费英雄名单刷新
-    this._ipc.onCall(ExtraAssetsMain.id, 'refreshAramFreeChampions', () =>
-      this._refreshController.refreshAramFreeChampions()
-    )
-
-    // 渲染进程可主动触发一次召唤师峡谷每周免费英雄名单刷新
-    this._ipc.onCall(ExtraAssetsMain.id, 'refreshRiftFreeChampions', () =>
-      this._refreshController.refreshRiftFreeChampions()
+    // 渲染进程可主动触发一次官方周免名单刷新（大乱斗 + 峡谷共用一次拉取）
+    this._ipc.onCall(ExtraAssetsMain.id, 'refreshWeekFreeChampions', () =>
+      this._refreshController.refreshWeekFreeChampions()
     )
 
     this._refreshController.start()
