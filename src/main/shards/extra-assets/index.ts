@@ -1,10 +1,12 @@
 import { IAkariShardInitDispose, Shard } from '@shared/akari-shard'
 import { GtimgApi } from '@shared/data-sources/gtimg'
+import { LolQqWeekFreeApi } from '@shared/data-sources/lol-qq-weekfree'
 import { OpggHttpApiAxiosHelper } from '@shared/http-api-axios-helper/opgg'
 import { OPGG_ARAM_BALANCE_SYNC_NAMESPACE } from '@shared/shards/extra-assets'
 
 import { createChampionDataHttpClient } from '../champion-data/http-client'
 import { FeatureGatingMain } from '../feature-gating'
+import { AkariIpcMain } from '../ipc'
 import { AkariLogger, LoggerFactoryMain } from '../logger-factory'
 import { MobxUtilsMain } from '../mobx-utils'
 import { NetworkMain } from '../network'
@@ -38,6 +40,7 @@ export class ExtraAssetsMain implements IAkariShardInitDispose {
 
   constructor(
     private readonly _network: NetworkMain,
+    private readonly _ipc: AkariIpcMain,
     _loggerFactory: LoggerFactoryMain,
     private readonly _mobxUtils: MobxUtilsMain,
     private readonly _featureGating: FeatureGatingMain
@@ -53,6 +56,11 @@ export class ExtraAssetsMain implements IAkariShardInitDispose {
         this._network.createAxiosClient({
           baseURL: GtimgApi.BASE_URL,
           headers: { 'User-Agent': GtimgApi.USER_AGENT }
+        })
+      ),
+      weekFreeApi: new LolQqWeekFreeApi(
+        this._network.createAxiosClient({
+          headers: { 'User-Agent': LolQqWeekFreeApi.USER_AGENT }
         })
       )
     }
@@ -80,6 +88,11 @@ export class ExtraAssetsMain implements IAkariShardInitDispose {
     this._mobxUtils.propSync(OPGG_ARAM_BALANCE_SYNC_NAMESPACE, 'resources', this.opgg, [
       'aramBalance'
     ])
+
+    // 渲染进程可主动触发一次官方周免名单刷新（大乱斗 + 峡谷共用一次拉取）
+    this._ipc.onCall(ExtraAssetsMain.id, 'refreshWeekFreeChampions', () =>
+      this._refreshController.refreshWeekFreeChampions()
+    )
 
     this._refreshController.start()
     this._aramBalanceLoader.start()
