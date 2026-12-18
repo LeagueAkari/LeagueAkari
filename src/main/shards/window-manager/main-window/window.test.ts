@@ -41,10 +41,7 @@ class NativeWindow extends EventEmitter {
   webContents = Object.assign(new EventEmitter(), {
     session: new EventEmitter(),
     setZoomFactor: vi.fn(),
-    setWindowOpenHandler: vi.fn(),
-    invalidate: vi.fn(),
-    executeJavaScript: vi.fn(async () => false),
-    capturePage: vi.fn(async () => ({ isEmpty: () => true }))
+    setWindowOpenHandler: vi.fn()
   })
   constructor(_options: unknown) {
     super()

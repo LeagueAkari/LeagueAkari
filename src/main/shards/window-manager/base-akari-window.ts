@@ -96,29 +96,6 @@ export interface BaseAkariWindowBasicSetting {
 }
 
 /**
- * 截图采样判断画面是否已丢失：纯白、纯黑或全透明占绝大多数。
- * 主窗口开 mica/vibrancy 时正常画面背景区在截图里是透明的，
- * 但 UI 仍占大部分；>98% 全透明说明什么都没画出来。
- * 深色主题背景 #101014 不会被误判为纯黑。
- */
-export function isBlankPaintBitmap(bitmap: Uint8Array): boolean {
-  let sampled = 0
-  let blank = 0
-  for (let i = 0; i + 3 < bitmap.length; i += 16) {
-    sampled += 1
-    // BGRA
-    const b = bitmap[i]
-    const g = bitmap[i + 1]
-    const r = bitmap[i + 2]
-    const a = bitmap[i + 3]
-    if (a <= 10 || (r > 245 && g > 245 && b > 245) || (r < 5 && g < 5 && b < 5)) {
-      blank += 1
-    }
-  }
-  return sampled > 0 && blank / sampled > 0.98
-}
-
-/**
  * 预制菜, 封装了窗口的常见状态
  */
 export abstract class BaseAkariWindow<
@@ -140,8 +117,6 @@ export abstract class BaseAkariWindow<
   private _blankWatchdogTimer: NodeJS.Timeout | null = null
   private _consecutiveBlankChecks = 0
   private _gpuListenerRegistered = false
-  private _blankCheckInFlight = false
-  private _recreatingForRecovery = false
 
   // 白屏/卡死自恢复：统一走这里。60 秒窗口内前两次重载页面，
   // 第三次直接重建整个窗口（合成层/GPU 表面丢了时重载页面救不回来），
@@ -173,9 +148,7 @@ export abstract class BaseAkariWindow<
     }
   }
 
-  // 重建窗口：保留位置/大小/可见/最大化状态，用 showInactive 避免抢游戏焦点。
-  // 重建期间不把 state.ready 打回 false，否则主窗口的 ready 反应会
-  // showOrRestore() 抢焦点；ready 保持 true，页面在后台重新加载。
+  // 重建窗口：保留位置/大小/可见状态，用 showInactive 避免抢游戏焦点
   private _recreateWindowForRecovery(reason: string) {
     const old = this._window
     if (!old || old.isDestroyed()) {
@@ -184,27 +157,15 @@ export abstract class BaseAkariWindow<
     const bounds = old.getBounds()
     const wasVisible = old.isVisible()
     const wasMinimized = old.isMinimized()
-    const wasMaximized = old.isMaximized()
     this._logger.warn(`Recreating BrowserWindow for recovery (${this._namespace}): ${reason}`)
-    this._recreatingForRecovery = true
-    try {
-      old.destroy()
-      this._window = null
-      this._createWindow()
-    } finally {
-      this._recreatingForRecovery = false
-    }
+    old.destroy()
+    this._window = null
+    this._createWindow()
     const recreated = this._window as BrowserWindow | null
     if (recreated && !recreated.isDestroyed()) {
       recreated.setBounds(bounds)
       if (wasVisible && !wasMinimized) {
         recreated.showInactive()
-        if (wasMaximized && recreated.isMaximizable()) {
-          // maximize() 显示窗口但不抢焦点
-          recreated.maximize()
-        }
-      } else if (wasMinimized) {
-        runInAction(() => (this.state.status = 'minimized'))
       }
     }
   }
@@ -218,91 +179,76 @@ export abstract class BaseAkariWindow<
     }, delayMs)
   }
 
-  // 记一次“画面丢失”嫌疑：连续两次才恢复，避免加载瞬间误判。
-  private _noteBlankPaint(reason: string, detail: string) {
-    this._consecutiveBlankChecks += 1
-    this._logger.warn(
-      `BrowserWindow painted blank (${this._namespace}): ${reason} ${detail}, consecutive ${this._consecutiveBlankChecks}`
-    )
-    if (this._consecutiveBlankChecks >= 2) {
-      this._reloadForRecovery(`blank-paint ${reason}`)
-    } else {
-      this._window?.webContents.invalidate()
-      this._scheduleBlankCheck(3000, `${reason}-recheck`)
-    }
-  }
-
-  // 白屏巡检：DOM 空了直接重载；DOM 在但画面纯白/纯黑/全透明
-  // （合成层没画出来）靠截图采样发现，连续两次才恢复。
-  // 主窗口常驻托盘/最小化：隐藏时也查 DOM（白了在后台先修好，
-  // 显示时不用等），但不做截图判断（隐藏窗口截图不可靠）。
+  // 白屏巡检：DOM 空了直接重载；DOM 在但画面纯白（合成层没画出来）
+  // 靠截图采样发现，连续两次纯白才恢复，避免加载瞬间误判。
   private async _checkBlank(reason: string) {
     const win = this._window
-    if (!win || win.isDestroyed() || this._blankCheckInFlight) {
+    if (!win || win.isDestroyed() || !win.isVisible() || win.isMinimized()) {
       return
     }
-    this._blankCheckInFlight = true
+    let domBlank: boolean | null = null
     try {
-      const paintCheckable = win.isVisible() && !win.isMinimized()
-      let domBlank: boolean | null = null
-      try {
-        domBlank = await Promise.race([
-          win.webContents.executeJavaScript(
-            `(() => { const el = document.querySelector('#app'); return !el || el.childElementCount === 0 })()`
-          ) as Promise<boolean>,
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000))
-        ])
-      } catch {
-        domBlank = null
-      }
-      if (!this._window || this._window.isDestroyed() || this._window !== win) {
+      domBlank = await Promise.race([
+        win.webContents.executeJavaScript(
+          `(() => { const el = document.querySelector('#app'); return !el || el.childElementCount === 0 })()`
+        ) as Promise<boolean>,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000))
+      ])
+    } catch {
+      domBlank = null
+    }
+    if (!this._window || this._window.isDestroyed()) {
+      return
+    }
+    if (domBlank === true) {
+      this._logger.warn(`BrowserWindow blank DOM (${this._namespace}): ${reason}`)
+      this._reloadForRecovery(`blank-dom ${reason}`)
+      return
+    }
+    if (domBlank === null) {
+      // 页面卡到 JS 都跑不了，交给 unresponsive 看门狗
+      return
+    }
+    // 透明窗口（对局浮窗等）不做纯白截图判断
+    if (this._config.browserWindowOptions?.transparent) {
+      this._consecutiveBlankChecks = 0
+      this._renderCrashReloadCount = 0
+      return
+    }
+    try {
+      const image = await win.webContents.capturePage()
+      if (image.isEmpty()) {
         return
       }
-      if (domBlank === true) {
-        this._logger.warn(`BrowserWindow blank DOM (${this._namespace}): ${reason}`)
-        this._reloadForRecovery(`blank-dom ${reason}`)
-        return
-      }
-      if (domBlank === null) {
-        // 页面卡到 JS 都跑不了，交给 unresponsive 看门狗
-        return
-      }
-      if (!paintCheckable) {
-        return
-      }
-      // 透明窗口（对局浮窗等）不做截图判断
-      if (this._config.browserWindowOptions?.transparent) {
-        this._consecutiveBlankChecks = 0
-        this._renderCrashReloadCount = 0
-        return
-      }
-      try {
-        // 合成层丢了时 capturePage 可能挂住或返回空图，
-        // 以前直接放弃巡检，窗口就一直白着；现在都算画面丢失嫌疑。
-        const image = await Promise.race([
-          win.webContents.capturePage(),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000))
-        ])
-        if (!this._window || this._window.isDestroyed() || this._window !== win) {
-          return
+      const thumb = image.resize({ width: 64 })
+      const bitmap = thumb.toBitmap()
+      let sampled = 0
+      let white = 0
+      for (let i = 0; i + 3 < bitmap.length; i += 16) {
+        sampled += 1
+        // BGRA
+        if (bitmap[i] > 245 && bitmap[i + 1] > 245 && bitmap[i + 2] > 245 && bitmap[i + 3] > 200) {
+          white += 1
         }
-        if (!image || image.isEmpty()) {
-          this._noteBlankPaint(reason, image ? 'empty-capture' : 'capture-timeout')
-          return
-        }
-        const bitmap = image.resize({ width: 64 }).toBitmap()
-        if (isBlankPaintBitmap(bitmap)) {
-          this._noteBlankPaint(reason, 'blank-bitmap')
-          return
-        }
-        // 画面正常，清零计数
-        this._consecutiveBlankChecks = 0
-        this._renderCrashReloadCount = 0
-      } catch {
-        this._noteBlankPaint(reason, 'capture-failed')
       }
-    } finally {
-      this._blankCheckInFlight = false
+      if (sampled > 0 && white / sampled > 0.98) {
+        this._consecutiveBlankChecks += 1
+        this._logger.warn(
+          `BrowserWindow painted blank (${this._namespace}): ${reason}, consecutive ${this._consecutiveBlankChecks}`
+        )
+        if (this._consecutiveBlankChecks >= 2) {
+          this._reloadForRecovery(`blank-paint ${reason}`)
+        } else {
+          win.webContents.invalidate()
+          this._scheduleBlankCheck(3000, `${reason}-recheck`)
+        }
+        return
+      }
+      // 画面正常，清零计数
+      this._consecutiveBlankChecks = 0
+      this._renderCrashReloadCount = 0
+    } catch {
+      // 截图失败不误判
     }
   }
 
@@ -527,8 +473,6 @@ export abstract class BaseAkariWindow<
       ...rest
     })
 
-    const createdWindow = this._window
-
     this._window.once('ready-to-show', () => {
       this._logger.info(`BrowserWindow ready-to-show (${this._namespace})`)
 
@@ -748,9 +692,6 @@ export abstract class BaseAkariWindow<
 
     this._window.on('restore', () => {
       runInAction(() => (this.state.status = this._window?.isMaximized() ? 'maximized' : 'normal'))
-      // 从最小化恢复不触发 show，单独巡检一次（主窗口常这样白着回来）
-      this._window?.webContents.invalidate()
-      this._scheduleBlankCheck(3000, 'restore')
     })
 
     this._window.on('focus', () => {
@@ -762,9 +703,6 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('show', () => {
-      if (this._window !== createdWindow) {
-        return
-      }
       this._logger.info(`BrowserWindow show (${this._namespace})`)
       runInAction(() => (this.state.show = true))
       // 显示时强制重绘一次，治“页面在、但没画出来”的白窗
@@ -773,26 +711,17 @@ export abstract class BaseAkariWindow<
     })
 
     this._window.on('hide', () => {
-      if (this._window !== createdWindow) {
-        return
-      }
       this._logger.info(`BrowserWindow hide (${this._namespace})`)
       runInAction(() => (this.state.show = false))
     })
 
     this._window.on('closed', () => {
-      // 重建恢复时旧窗口的 closed 不能清掉新窗口的巡检/引用/ready
-      if (this._window !== createdWindow) {
-        return
-      }
       if (this._blankWatchdogTimer) {
         clearInterval(this._blankWatchdogTimer)
         this._blankWatchdogTimer = null
       }
       this._logger.info(`BrowserWindow closed (${this._namespace})`)
-      if (!this._recreatingForRecovery) {
-        runInAction(() => (this.state.ready = false))
-      }
+      runInAction(() => (this.state.ready = false))
       this._window = null
     })
 

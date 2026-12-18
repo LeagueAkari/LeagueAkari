@@ -2,7 +2,7 @@ import { BrowserWindow } from 'electron'
 import { EventEmitter } from 'node:events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AkariBaseWindowConfig, BaseAkariWindow, isBlankPaintBitmap } from './base-akari-window'
+import { AkariBaseWindowConfig, BaseAkariWindow } from './base-akari-window'
 
 vi.mock('@electron-toolkit/utils', () => ({
   is: { dev: false }
@@ -394,37 +394,5 @@ describe('BaseAkariWindow optional maximized-state persistence', () => {
     })
     expect(nativeWindow.isMaximized()).toBe(true)
     expect(nativeWindow.getNormalBounds()).toEqual(bounds)
-  })
-})
-
-describe('isBlankPaintBitmap', () => {
-  const bitmap = (pixel: [number, number, number, number], count = 64) =>
-    new Uint8Array(Array.from({ length: count }, () => pixel).flat())
-
-  it.each([
-    ['pure white', [255, 255, 255, 255]],
-    ['pure black', [0, 0, 0, 255]],
-    ['fully transparent (mica backing with nothing painted)', [0, 0, 0, 0]]
-  ] as const)('detects %s as blank', (_name, pixel) => {
-    expect(isBlankPaintBitmap(bitmap([...pixel]))).toBe(true)
-  })
-
-  it('does not flag the dark theme background', () => {
-    // #101014 in BGRA
-    expect(isBlankPaintBitmap(bitmap([20, 16, 16, 255]))).toBe(false)
-  })
-
-  it('does not flag a mostly transparent mica window with UI painted', () => {
-    const pixels: [number, number, number, number][] = Array.from({ length: 64 }, () => [
-      0, 0, 0, 0
-    ])
-    for (let i = 0; i < 16; i += 1) {
-      pixels[i] = [20, 16, 16, 255]
-    }
-    expect(isBlankPaintBitmap(new Uint8Array(pixels.flat()))).toBe(false)
-  })
-
-  it('does not flag an empty bitmap', () => {
-    expect(isBlankPaintBitmap(new Uint8Array())).toBe(false)
   })
 })
