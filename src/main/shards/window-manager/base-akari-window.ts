@@ -110,33 +110,6 @@ export abstract class BaseAkariWindow<
   protected _forceReadyTimerId: NodeJS.Timeout | null = null
   protected _trueClose = false
 
-  private _renderCrashReloadCount = 0
-  private _lastRenderCrashAt = 0
-  private _unresponsiveTimer: NodeJS.Timeout | null = null
-  private _blankCheckTimer: NodeJS.Timeout | null = null
-
-  // 白屏/卡死自恢复：统一走这里重载，60 秒内最多 3 次，避免死循环
-  private _reloadForRecovery(reason: string) {
-    const now = Date.now()
-    if (now - this._lastRenderCrashAt > 60000) {
-      this._renderCrashReloadCount = 0
-    }
-    this._lastRenderCrashAt = now
-    if (this._renderCrashReloadCount >= 3) {
-      this._logger.error(
-        `WebContents recovery reload aborted after 3 attempts (${this._namespace}): ${reason}`
-      )
-      return
-    }
-    this._renderCrashReloadCount += 1
-    this._logger.info(
-      `WebContents reloading for recovery (${this._namespace}): ${reason}, attempt ${this._renderCrashReloadCount}`
-    )
-    if (this._window && !this._window.isDestroyed()) {
-      this._window.webContents.reload()
-    }
-  }
-
   private _wasMaximized = false
   private _pendingMaximizedRestore = false
 
@@ -452,48 +425,19 @@ export abstract class BaseAkariWindow<
           validatedURL,
           isMainFrame
         })
-        // 主框架加载失败（-3 是主动取消，不算）就延迟重载，别留白窗
-        if (isMainFrame && errorCode !== -3) {
-          setTimeout(() => this._reloadForRecovery(`did-fail-load ${errorCode}`), 1000)
-        }
       }
     )
 
     this._window.webContents.on('render-process-gone', (_event, details) => {
       this._logger.warn(`WebContents render-process-gone (${this._namespace})`, details)
-
-      // 渲染进程崩了（非正常退出）就自动重载窗口，不用重启软件。
-      // details.reason: 'clean-exit' | 'abnormal-exit' | 'crashed' | 'killed' | 'oom'
-      if (details.reason === 'clean-exit') {
-        return
-      }
-
-      this._reloadForRecovery(`render-process-gone ${details.reason}`)
     })
 
     this._window.on('unresponsive', () => {
       this._logger.warn(`BrowserWindow unresponsive (${this._namespace})`)
-      // 卡死超过 5 秒还不恢复，就强制崩掉渲染进程，
-      // 由 render-process-gone 的自恢复重载（直接 reload 卡死的页面没用）
-      if (this._unresponsiveTimer) {
-        clearTimeout(this._unresponsiveTimer)
-      }
-      this._unresponsiveTimer = setTimeout(() => {
-        this._logger.error(
-          `BrowserWindow still unresponsive after 5s, forcefully crashing renderer (${this._namespace})`
-        )
-        if (this._window && !this._window.isDestroyed()) {
-          this._window.webContents.forcefullyCrashRenderer()
-        }
-      }, 5000)
     })
 
     this._window.on('responsive', () => {
       this._logger.info(`BrowserWindow responsive (${this._namespace})`)
-      if (this._unresponsiveTimer) {
-        clearTimeout(this._unresponsiveTimer)
-        this._unresponsiveTimer = null
-      }
     })
 
     this._window.webContents.setWindowOpenHandler((details) => {
@@ -560,30 +504,6 @@ export abstract class BaseAkariWindow<
     this._window.on('show', () => {
       this._logger.info(`BrowserWindow show (${this._namespace})`)
       runInAction(() => (this.state.show = true))
-      // 显示时强制重绘一次，治“页面在、但没画出来”的白窗
-      this._window?.webContents.invalidate()
-      // 3 秒后检查页面是不是空的（#app 没挂载上），是空的就重载
-      if (this._blankCheckTimer) {
-        clearTimeout(this._blankCheckTimer)
-      }
-      this._blankCheckTimer = setTimeout(() => {
-        if (!this._window || this._window.isDestroyed() || !this._window.isVisible()) {
-          return
-        }
-        this._window.webContents
-          .executeJavaScript(
-            `(() => { const el = document.querySelector('#app'); return !el || el.childElementCount === 0 })()`
-          )
-          .then((blank) => {
-            if (blank) {
-              this._logger.warn(`BrowserWindow blank on show (${this._namespace})`)
-              this._reloadForRecovery('blank-on-show')
-            }
-          })
-          .catch(() => {
-            // 页面卡到连 JS 都跑不了，交给 unresponsive 看门狗
-          })
-      }, 3000)
     })
 
     this._window.on('hide', () => {
