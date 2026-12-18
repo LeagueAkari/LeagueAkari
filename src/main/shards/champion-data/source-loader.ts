@@ -6,6 +6,8 @@ import {
   type ChampionDataSourceId,
   type Qq101MayhemInput,
   type Qq101RankedDetailsInput,
+  adaptAramHexDetails,
+  adaptAramHexOverview,
   adaptOpggChampionDetails,
   adaptOpggChampionOverview,
   adaptOpggMayhemDetails,
@@ -26,6 +28,7 @@ import { formatError } from '@shared/utils/errors'
 import dayjs from 'dayjs'
 
 import type { AkariLogger } from '../logger-factory'
+import type { ChampionDataAramHexLoader } from './aramhex-loader'
 import type { ChampionDataLoadOptions, ChampionDataSourceLoader } from './context'
 
 const UNIFIED_TO_OPGG_POSITION: Readonly<Record<ChampionDataPosition, PositionType>> = {
@@ -42,7 +45,8 @@ export class ChampionDataMainSourceLoader implements ChampionDataSourceLoader {
   constructor(
     private readonly _logger: AkariLogger,
     private readonly _opggApi: OpggHttpApiAxiosHelper,
-    private readonly _qq101Api: Qq101HttpApiAxiosHelper
+    private readonly _qq101Api: Qq101HttpApiAxiosHelper,
+    private readonly _aramhexLoader: ChampionDataAramHexLoader
   ) {}
 
   private async _resolveOpggVersion(query: ChampionDataQuery, options: ChampionDataLoadOptions) {
@@ -73,6 +77,8 @@ export class ChampionDataMainSourceLoader implements ChampionDataSourceLoader {
     query: ChampionDataQuery,
     options: ChampionDataLoadOptions = {}
   ) {
+    if (source === 'aramhex') return []
+
     if (source === 'opgg') {
       if (query.mode === 'aram_mayhem') return []
       const response = await this._opggApi.getVersions(
@@ -93,6 +99,8 @@ export class ChampionDataMainSourceLoader implements ChampionDataSourceLoader {
     query: ChampionDataQuery,
     options: ChampionDataLoadOptions = {}
   ) {
+    if (source === 'aramhex') return this._loadAramHexOverview(options)
+
     return source === 'opgg'
       ? this._loadOpggOverview(query, options)
       : this._loadQq101Overview(query, options)
@@ -104,9 +112,21 @@ export class ChampionDataMainSourceLoader implements ChampionDataSourceLoader {
     championId: number,
     options: ChampionDataLoadOptions = {}
   ) {
+    if (source === 'aramhex') return this._loadAramHexDetails(championId, options)
+
     return source === 'opgg'
       ? this._loadOpggDetails(query, championId, options)
       : this._loadQq101Details(query, championId, options)
+  }
+
+  private async _loadAramHexOverview(options: ChampionDataLoadOptions) {
+    const data = await this._aramhexLoader.loadOverview(options)
+    return adaptAramHexOverview(data)
+  }
+
+  private async _loadAramHexDetails(championId: number, options: ChampionDataLoadOptions) {
+    const data = await this._aramhexLoader.loadDetails(options)
+    return adaptAramHexDetails(data, championId)
   }
 
   private async _loadOpggOverview(

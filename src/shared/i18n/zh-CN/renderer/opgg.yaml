@@ -20,9 +20,11 @@ opgg:
     version: 版本
     sourceActive: 当前数据源：{{source}}
     sourceFallback: 首选数据源不可用，已自动切换到 {{source}}
+    aramhexAttribution: 海克斯大乱斗数据来源：AramHex {{patch}}（CC BY-NC 4.0，非商用）
     sources:
       opgg: OP.GG
       qq101: 101 国服
+      aramhex: AramHex 国服
     modes:
       ranked: 排位
       classic: 经典模式
@@ -164,6 +166,9 @@ opgg:
     prismItemText: 棱彩阶装备
     coreItemText: 核心装备
     itemText: 装备
+    mayhemItemWinRate: 装备胜率排行
+    mayhemCoreBuild: 三件套
+    coreBuildPatch: '数据版本 {{patch}}'
     tierText: T{{tier}} 级别
     applyRunes: 导入当前装备方案
     applyRunesText: 方案应用

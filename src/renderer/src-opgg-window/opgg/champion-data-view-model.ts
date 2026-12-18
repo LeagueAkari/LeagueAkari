@@ -60,7 +60,7 @@ function averageStats(performance: ChampionPerformance): OpggChampionAverageStat
     ...(tier === undefined ? {} : { tier }),
     ...(performance.rank === null ? {} : { rank: performance.rank }),
     tier_data: {
-      tier: tier ?? 0,
+      ...(tier === undefined ? {} : { tier }),
       rank,
       rank_prev: rank + (performance.rankChange ?? 0),
       rank_prev_patch: null
@@ -224,6 +224,7 @@ export function toOpggChampionDetailsViewModel(
         buildPickItem(item.spellIds, item.performance)
       ),
       core_items: itemBuilds.get('core') ?? [],
+      core_items_patch: details.metadata.coreBuildsPatch ?? null,
       boots: itemBuilds.get('boots') ?? [],
       starter_items: itemBuilds.get('starting') ?? [],
       last_items: ['last', 'fourth', 'fifth', 'sixth'].flatMap(

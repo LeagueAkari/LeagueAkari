@@ -33,6 +33,12 @@
         </div>
       </template>
     </NDataTable>
+    <div
+      v-if="effectiveSource === 'aramhex'"
+      class="mt-1 text-center text-[10px] text-black/50 dark:text-white/50"
+    >
+      {{ t('opgg.filters.aramhexAttribution', { patch: dataVersion }) }}
+    </div>
   </div>
 </template>
 
@@ -49,7 +55,6 @@ import { useMediaQuery } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import {
   DataTableColumn,
-  DataTableColumns,
   DataTableCreateRowProps,
   NButton,
   NDataTable,
@@ -78,7 +83,10 @@ const {
 
 const resources = useAkariResourceProvider()
 
-const { preferredSource, mode, position, champions, isLoading, cancel, setTab } = useOpgg()
+const { preferredSource, effectiveSource, mode, position, champions, isLoading, cancel, setTab } =
+  useOpgg()
+
+const dataVersion = computed(() => champions.value?.meta.version || '-')
 
 const canOpenChampionDetails = computed(() =>
   supportsChampionDataFeature(
@@ -88,7 +96,7 @@ const canOpenChampionDetails = computed(() =>
   )
 )
 
-const columns: DataTableColumns<OpggChampionItem> = [
+const columns: DataTableColumn<OpggChampionItem>[] = [
   {
     title: '#',
     key: 'rank',
@@ -348,16 +356,27 @@ const banRateColumn: DataTableColumn<OpggChampionItem> = {
 const isLargeEnoughToShow = useMediaQuery('(min-width: 520px)')
 const isSuperLargeEnoughToShow = useMediaQuery('(min-width: 600px)')
 
+const showTierColumn = computed(() => mode.value !== 'aram_mayhem')
+const showMatchupColumns = computed(() => mode.value !== 'aram_mayhem')
+
 const combinedColumns = computed(() => {
+  const base = showTierColumn.value
+    ? columns
+    : columns.filter((column) => !('key' in column) || column.key !== 'tier')
+
+  if (!showMatchupColumns.value) {
+    return base
+  }
+
   if (isSuperLargeEnoughToShow.value) {
-    return [...columns, banRateColumn, countersColumn]
+    return [...base, banRateColumn, countersColumn]
   }
 
   if (isLargeEnoughToShow.value) {
-    return [...columns, countersColumn]
+    return [...base, countersColumn]
   }
 
-  return columns
+  return base
 })
 
 const { match } = useChampionNameMatch()

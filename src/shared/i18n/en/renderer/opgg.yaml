@@ -20,9 +20,11 @@ opgg:
     version: Version
     sourceActive: 'Current source: {{source}}'
     sourceFallback: 'Preferred source unavailable; switched to {{source}}'
+    aramhexAttribution: 'ARAM Mayhem data from AramHex {{patch}} (CC BY-NC 4.0, non-commercial)'
     sources:
       opgg: OP.GG
       qq101: 101 (CN)
+      aramhex: AramHex (CN)
     modes:
       ranked: Ranked
       classic: Classic
@@ -164,6 +166,9 @@ opgg:
     prismItemText: Prism Tier Items
     coreItemText: Core Items
     itemText: Items
+    mayhemItemWinRate: Item Win Rates
+    mayhemCoreBuild: Core Three-Item Builds
+    coreBuildPatch: 'Data {{patch}}'
     tierText: T{{tier}}
     applyRunes: Import Current Item Build
     applyRunesText: Build Applied

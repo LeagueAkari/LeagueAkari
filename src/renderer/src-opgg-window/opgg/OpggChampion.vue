@@ -29,7 +29,7 @@
             </div>
             <div class="flex items-center gap-2">
               <div
-                v-if="stats"
+                v-if="stats && stats.tier_data.tier !== undefined"
                 class="text-sm font-bold"
                 :class="getTierTextColorClass(stats.tier_data.tier)"
               >
@@ -37,7 +37,7 @@
               </div>
               <div
                 class="text-[13px] text-black/80 dark:text-white/80"
-                v-if="position && position !== 'none'"
+                v-if="position && position !== 'none' && mode !== 'aram_mayhem'"
               >
                 {{ t(`opgg.filters.positions.${position}`) || position }}
               </div>
@@ -144,7 +144,7 @@ import OpggChampionSpells from './widgets/OpggChampionSpells.vue'
 import OpggChampionStarterItems from './widgets/OpggChampionStarterItems.vue'
 import OpggChampionSynergies from './widgets/OpggChampionSynergies.vue'
 
-const { champion, position, kiwiAugments, cancel, isLoading } = useOpgg()
+const { champion, position, mode, kiwiAugments, cancel, isLoading } = useOpgg()
 
 const { t } = useTranslation()
 

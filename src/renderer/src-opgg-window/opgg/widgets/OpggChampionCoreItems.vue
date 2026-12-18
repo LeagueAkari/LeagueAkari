@@ -4,8 +4,19 @@
     v-if="champion && champion.data.core_items && champion.data.core_items.length"
   >
     <div class="mb-2 flex items-center justify-between text-[13px] font-bold">
-      {{ t('opgg.champion.coreItemText')
-      }}<NCheckbox
+      <span class="flex items-center gap-1">
+        {{
+          preferredSource === 'aramhex'
+            ? t('opgg.champion.mayhemCoreBuild')
+            : t('opgg.champion.coreItemText')
+        }}
+        <span
+          class="text-[10px] font-normal text-[#666666] dark:text-[#b2b2b2]"
+          v-if="champion.data.core_items_patch"
+          >{{ t('opgg.champion.coreBuildPatch', { patch: champion.data.core_items_patch }) }}</span
+        >
+      </span>
+      <NCheckbox
         v-if="champion.data.core_items.length > 4"
         size="small"
         v-model:checked="isCoreItemsExpanded"
@@ -65,7 +76,7 @@ import { ref, watchEffect } from 'vue'
 
 import { useOpgg } from '../context'
 
-const { champion } = useOpgg()
+const { champion, preferredSource } = useOpgg()
 const { t } = useTranslation()
 
 const isCoreItemsExpanded = ref(false)

@@ -640,7 +640,8 @@ export function provideOpgg() {
       [
         championDataStore.settings.preferredSource,
         championDataStore.availability.sources.opgg.enabled,
-        championDataStore.availability.sources.qq101.enabled
+        championDataStore.availability.sources.qq101.enabled,
+        championDataStore.availability.sources.aramhex.enabled
       ] as const,
     ([source], [previousSource]) => {
       if (sourceChangeInProgress) return

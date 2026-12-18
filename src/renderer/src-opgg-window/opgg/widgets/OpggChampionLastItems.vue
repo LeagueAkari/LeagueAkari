@@ -4,7 +4,10 @@
     v-if="champion && champion.data.last_items && champion.data.last_items.length"
   >
     <div class="mb-2 flex items-center justify-between text-[13px] font-bold">
-      {{ t('opgg.champion.itemText')
+      {{
+        preferredSource === 'aramhex'
+          ? t('opgg.champion.mayhemItemWinRate')
+          : t('opgg.champion.itemText')
       }}<NCheckbox
         v-if="champion.data.last_items.length > 8"
         size="small"
@@ -65,7 +68,7 @@ import { ref, watchEffect } from 'vue'
 
 import { useOpgg } from '../context'
 
-const { champion } = useOpgg()
+const { champion, preferredSource } = useOpgg()
 const { t } = useTranslation()
 
 const isLastItemsExpanded = ref(false)

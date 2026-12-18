@@ -60,16 +60,28 @@
               v-if="showAdvancedStats"
               class="ml-auto flex h-4 shrink-0 items-center justify-center rounded bg-black/10 px-1 text-[11px] text-black dark:bg-white/10 dark:text-white"
             >
-              {{ t('opgg.champion.augmentPerformance') }}
-              <span class="ml-1 font-bold">{{ a.performance }}</span>
+              {{
+                preferredSource === 'aramhex'
+                  ? t('opgg.champion.winRate')
+                  : t('opgg.champion.augmentPerformance')
+              }}
+              <span class="ml-1 font-bold"
+                >{{ a.performance }}{{ preferredSource === 'aramhex' ? '%' : '' }}</span
+              >
             </div>
 
             <div
               v-if="showAdvancedStats"
               class="flex h-4 shrink-0 items-center justify-center rounded bg-black/10 px-1 text-[11px] text-black dark:bg-white/10 dark:text-white"
             >
-              {{ t('opgg.champion.augmentPopular') }}
-              <span class="ml-1 font-bold">{{ a.popular }}</span>
+              {{
+                preferredSource === 'aramhex'
+                  ? t('opgg.champion.pickRate')
+                  : t('opgg.champion.augmentPopular')
+              }}
+              <span class="ml-1 font-bold"
+                >{{ a.popular }}{{ preferredSource === 'aramhex' ? '%' : '' }}</span
+              >
             </div>
           </div>
         </div>
@@ -89,7 +101,7 @@ import { computed, ref, watch, watchEffect } from 'vue'
 
 import { useOpgg } from '../context'
 
-const { champion, kiwiAugments } = useOpgg()
+const { champion, kiwiAugments, preferredSource } = useOpgg()
 const { t } = useTranslation()
 const resources = useAkariResourceProvider()
 
@@ -168,7 +180,11 @@ const sortAugments = (items: KiwiAugmentWithRarity[]) => {
 }
 
 const isAugmentsExpanded = ref(false)
-const showAdvancedStats = ref(false)
+const showAdvancedStats = ref(preferredSource.value === 'aramhex')
+
+watch(preferredSource, (source) => {
+  showAdvancedStats.value = source === 'aramhex'
+})
 
 const augments = computed(() => {
   if (!kiwiAugments.value) {

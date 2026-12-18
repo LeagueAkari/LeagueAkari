@@ -191,7 +191,7 @@ const versionOptions = computed(() =>
 )
 
 const sourceOptions = computed(() =>
-  (['opgg', 'qq101'] as const).map((source) => ({
+  (['opgg', 'qq101', 'aramhex'] as const).map((source) => ({
     label: t(`opgg.filters.sources.${source}`),
     value: source,
     disabled: !championDataStore.availability.sources[source].enabled
@@ -205,9 +205,11 @@ const capability = computed(() =>
 const supportsFilter = (filter: ChampionDataFilter) =>
   capability.value?.filters.includes(filter) ?? false
 
-const sourceHomeUrl = computed(() =>
-  preferredSource.value === 'qq101' ? 'https://101.qq.com' : 'https://op.gg'
-)
+const sourceHomeUrl = computed(() => {
+  if (preferredSource.value === 'qq101') return 'https://101.qq.com'
+  if (preferredSource.value === 'aramhex') return 'https://github.com/czgreat/aramhex-data'
+  return 'https://op.gg'
+})
 
 const sourceHomeTitle = computed(() =>
   t('opgg.filters.openSource', {

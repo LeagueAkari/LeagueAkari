@@ -63,7 +63,7 @@ export interface OpggChampionAverageStats {
 }
 
 export interface OpggChampionTierData {
-  tier: number
+  tier?: number
   rank: number
   rank_prev: number
   rank_prev_patch: number | null
@@ -145,6 +145,7 @@ export interface OpggChampionBuildData {
   summary: OpggChampionBuildSummary
   summoner_spells?: OpggBuildPickItem[]
   core_items: OpggBuildPickItem[]
+  core_items_patch?: string | null
   mythic_items?: OpggBuildPickItem[]
   boots: OpggBuildPickItem[]
   starter_items: OpggBuildPickItem[]

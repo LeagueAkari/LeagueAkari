@@ -102,7 +102,7 @@ const wm = useInstance(WindowManagerRenderer)
 const { flashPosition, preferredSource, changeSource, setFlashPosition } = useOpgg()
 
 const sourceOptions = computed(() =>
-  (['opgg', 'qq101'] as const).map((source) => ({
+  (['opgg', 'qq101', 'aramhex'] as const).map((source) => ({
     label: t(`opgg.filters.sources.${source}`),
     value: source,
     disabled: !championDataStore.availability.sources[source].enabled

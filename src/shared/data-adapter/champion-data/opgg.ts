@@ -96,7 +96,7 @@ function championPerformance(stats: OpggChampionAverageStats | null): ChampionPe
     kda: stats.kda ?? null,
     rank: stats.rank ?? stats.tier_data.rank,
     rankChange: stats.tier_data.rank_prev - stats.tier_data.rank,
-    strengthTier: stats.tier ?? stats.tier_data.tier,
+    strengthTier: stats.tier ?? stats.tier_data.tier ?? null,
     averagePlacement: ratio(stats.total_place, stats.play),
     firstPlaceRate: ratio(stats.first_place, stats.play)
   }
@@ -113,7 +113,7 @@ function positionPerformance(position: OpggChampionPosition): ChampionPerformanc
     kda: stats.kda,
     rank: stats.tier_data.rank,
     rankChange: stats.tier_data.rank_prev - stats.tier_data.rank,
-    strengthTier: stats.tier_data.tier,
+    strengthTier: stats.tier_data.tier ?? null,
     averagePlacement: null,
     firstPlaceRate: null
   }

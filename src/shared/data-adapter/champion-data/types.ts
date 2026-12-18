@@ -1,4 +1,4 @@
-export type ChampionDataSourceId = 'opgg' | 'qq101'
+export type ChampionDataSourceId = 'opgg' | 'qq101' | 'aramhex'
 
 export type ChampionDataMode =
   'ranked' | 'classic' | 'aram' | 'aram_mayhem' | 'arena' | 'nexus_blitz' | 'urf'
@@ -80,6 +80,7 @@ export interface ChampionDataMetadata {
   patch: string | null
   dataDate: string | null
   updatedAt: string | null
+  coreBuildsPatch?: string | null
 }
 
 export interface ChampionPerformance {

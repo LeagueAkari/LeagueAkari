@@ -89,6 +89,19 @@ export const CHAMPION_DATA_CAPABILITIES: Readonly<
         'synergies'
       ]
     }
+  ],
+  aramhex: [
+    {
+      mode: 'aram_mayhem',
+      filters: [],
+      features: [
+        'champion-overview',
+        'champion-summary',
+        'champion-augments',
+        'item-builds',
+        'summoner-spells'
+      ]
+    }
   ]
 }
 

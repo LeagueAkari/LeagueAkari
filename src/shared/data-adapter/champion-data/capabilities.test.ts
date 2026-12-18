@@ -19,6 +19,8 @@ describe('champion data capabilities', () => {
     expect(getChampionDataCapability('opgg', 'arena')?.filters).toEqual(['region', 'patch'])
     expect(getChampionDataCapability('qq101', 'aram_mayhem')?.filters).toEqual([])
     expect(getChampionDataCapability('qq101', 'classic')?.filters).toEqual(['position'])
+    expect(getChampionDataCapability('aramhex', 'aram_mayhem')?.filters).toEqual([])
+    expect(getChampionDataCapability('aramhex', 'ranked')).toBeNull()
   })
 
   it('does not advertise regular ARAM or ranked builds for QQ101 Mayhem', () => {
@@ -28,5 +30,12 @@ describe('champion data capabilities', () => {
     expect(supportsChampionDataFeature('opgg', 'aram_mayhem', 'item-builds')).toBe(false)
     expect(supportsChampionDataFeature('qq101', 'classic', 'champion-overview')).toBe(true)
     expect(supportsChampionDataFeature('qq101', 'classic', 'champion-summary')).toBe(false)
+  })
+
+  it('advertises item and spell win rates for AramHex Mayhem', () => {
+    expect(supportsChampionDataFeature('aramhex', 'aram_mayhem', 'champion-overview')).toBe(true)
+    expect(supportsChampionDataFeature('aramhex', 'aram_mayhem', 'champion-augments')).toBe(true)
+    expect(supportsChampionDataFeature('aramhex', 'aram_mayhem', 'item-builds')).toBe(true)
+    expect(supportsChampionDataFeature('aramhex', 'aram_mayhem', 'summoner-spells')).toBe(true)
   })
 })
