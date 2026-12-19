@@ -108,6 +108,10 @@ class TestAkariWindow extends BaseAkariWindow<any, any> {
     ;(this as any)._recreateWindowForRecovery('test')
   }
 
+  noteBlank(detail: string) {
+    ;(this as any)._noteBlankPaint('test', detail)
+  }
+
   async checkBlank() {
     await (this as any)._checkBlank('test')
   }
@@ -476,6 +480,16 @@ describe('BaseAkariWindow blank-paint recovery review fixes', () => {
     expect(window.initializedWindows).toHaveLength(2)
     // will-download registered once for the shared persist session
     expect(PersistentNativeWindow.sharedSession.listenerCount('will-download')).toBe(1)
+  })
+
+  it('recreates directly on capture timeout instead of reloading a lost surface', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    window.noteBlank('capture-timeout')
+    window.noteBlank('capture-timeout')
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    expect(nativeWindow.destroyed).toBe(true)
+    expect(window.window).not.toBe(nativeWindow)
   })
 
   it('restores normal bounds after maximized recreation and unmaximize', async () => {

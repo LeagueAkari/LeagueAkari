@@ -164,7 +164,7 @@ export abstract class BaseAkariWindow<
   // 连续失败第 3 次直接重建整个窗口（合成层/GPU 表面丢了时重载页面救不回来）。
   // 正常采样只清连续失败计数，不清窗口内次数；达到上限时安排冷却后复查，
   // 避免渲染进程已崩、巡检再也进不来导致永久白着。
-  private _reloadForRecovery(reason: string) {
+  private _reloadForRecovery(reason: string, forceRecreate = false) {
     const now = Date.now()
     if (now - this._recoveryWindowStartedAt > 60000) {
       this._recoveryWindowStartedAt = now
@@ -199,7 +199,7 @@ export abstract class BaseAkariWindow<
     this._clearWindowTimers()
     this._currentLoadStartedAt = Date.now()
     this._hasMountedInCurrentLoad = false
-    if (this._consecutiveRecoveryCount >= 3) {
+    if (forceRecreate || this._consecutiveRecoveryCount >= 3) {
       this._recreateWindowForRecovery(reason)
     } else {
       this._window.webContents.reload()
@@ -293,7 +293,11 @@ export abstract class BaseAkariWindow<
       `BrowserWindow painted blank (${this._namespace}): ${reason} ${detail}, consecutive ${this._consecutiveBlankChecks}`
     )
     if (this._consecutiveBlankChecks >= 2) {
-      this._reloadForRecovery(`blank-paint ${reason}`)
+      // capture timeout/empty/failure means the compositor surface is lost;
+      // reloading the page cannot restore it (observed 2026-12-19: two reloads
+      // still timed out, recreating the window recovered). Recreate directly;
+      // only a solid-color bitmap reloads first.
+      this._reloadForRecovery(`blank-paint ${reason}`, detail !== 'blank-bitmap')
     } else {
       this._window?.webContents.invalidate()
       this._scheduleBlankCheck(3000, `${reason}-recheck`)
