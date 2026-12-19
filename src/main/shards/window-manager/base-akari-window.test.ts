@@ -1,8 +1,8 @@
 import { BrowserWindow } from 'electron'
 import { EventEmitter } from 'node:events'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AkariBaseWindowConfig, BaseAkariWindow } from './base-akari-window'
+import { AkariBaseWindowConfig, BaseAkariWindow, isBlankPaintBitmap } from './base-akari-window'
 
 vi.mock('@electron-toolkit/utils', () => ({
   is: { dev: false }
@@ -14,7 +14,7 @@ vi.mock('@main/i18n', () => ({
 
 vi.mock('electron', () => ({
   BrowserWindow: vi.fn(),
-  app: { getPath: vi.fn() },
+  app: { getPath: vi.fn(), on: vi.fn() },
   dialog: { showMessageBox: vi.fn() },
   shell: { openExternal: vi.fn() }
 }))
@@ -92,6 +92,28 @@ class TestAkariWindow extends BaseAkariWindow<any, any> {
 
   attachWindow(window: Record<string, unknown>) {
     this._window = window as any
+  }
+
+  initializedWindows: unknown[] = []
+
+  protected override _initializeNativeWindow(window: any) {
+    this.initializedWindows.push(window)
+  }
+
+  recover(reason = 'test') {
+    ;(this as any)._reloadForRecovery(reason)
+  }
+
+  recreate() {
+    ;(this as any)._recreateWindowForRecovery('test')
+  }
+
+  noteBlank(detail: string) {
+    ;(this as any)._noteBlankPaint('test', detail)
+  }
+
+  async checkBlank() {
+    await (this as any)._checkBlank('test')
   }
 }
 
@@ -199,15 +221,28 @@ describe('BaseAkariWindow visibility recovery', () => {
 })
 
 class PersistentNativeWindow extends EventEmitter {
+  static sharedSession = new EventEmitter()
   visible: boolean
   maximized = false
   minimized = false
   destroyed = false
   bounds = { x: 30, y: 40, width: 500, height: 400 }
+  normalBounds = { x: 30, y: 40, width: 500, height: 400 }
   webContents = Object.assign(new EventEmitter(), {
-    session: new EventEmitter(),
+    session: PersistentNativeWindow.sharedSession,
     setWindowOpenHandler: vi.fn(),
-    setZoomFactor: vi.fn()
+    setZoomFactor: vi.fn(),
+    invalidate: vi.fn(),
+    executeJavaScript: vi.fn(async () => false),
+    capturePage: vi.fn(async () => ({
+      isEmpty: () => false,
+      resize: () => ({
+        toBitmap: () => new Uint8Array(Array.from({ length: 64 }, () => [20, 16, 16, 255]).flat())
+      })
+    })),
+    reload: vi.fn(),
+    isCrashed: vi.fn(() => false),
+    forcefullyCrashRenderer: vi.fn()
   })
   constructor(private readonly options: Electron.BrowserWindowConstructorOptions) {
     super()
@@ -221,9 +256,27 @@ class PersistentNativeWindow extends EventEmitter {
   isVisible = () => this.visible
   isFocused = () => false
   getContentBounds = () => this.bounds
-  getNormalBounds = () => this.bounds
+  getBounds = () => this.bounds
+  getNormalBounds = () => this.normalBounds
+  setBounds = (bounds: typeof this.bounds) => {
+    this.bounds = bounds
+    if (!this.maximized) {
+      this.normalBounds = bounds
+    }
+  }
+  minimize = () => {
+    this.minimized = true
+    this.emit('minimize')
+  }
+  restore = () => {
+    this.minimized = false
+    this.visible = true
+    this.emit('restore')
+  }
+  setIgnoreMouseEvents = vi.fn()
   setContentBounds = (bounds: typeof this.bounds) => {
     this.bounds = bounds
+    this.normalBounds = bounds
   }
   setContentProtection = vi.fn()
   setOpacity = vi.fn()
@@ -241,11 +294,13 @@ class PersistentNativeWindow extends EventEmitter {
   }
   maximize = vi.fn(() => {
     this.maximized = true
+    this.bounds = { x: 0, y: 0, width: 1920, height: 1040 }
     this.emit('maximize')
     this.show()
   })
   unmaximize = () => {
     this.maximized = false
+    this.bounds = this.normalBounds
     this.emit('unmaximize')
   }
   destroy = () => {
@@ -391,5 +446,174 @@ describe('BaseAkariWindow optional maximized-state persistence', () => {
     })
     expect(nativeWindow.isMaximized()).toBe(true)
     expect(nativeWindow.getNormalBounds()).toEqual(bounds)
+  })
+})
+
+describe('BaseAkariWindow blank-paint recovery review fixes', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    PersistentNativeWindow.sharedSession.removeAllListeners()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('creates the replacement before destroying the only window, on the third recovery', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    let replacementExistedAtDestroy = false
+    const originalDestroy = nativeWindow.destroy
+    nativeWindow.destroy = () => {
+      replacementExistedAtDestroy = !!window.window && window.window !== (nativeWindow as any)
+      originalDestroy()
+    }
+    window.recover()
+    window.recover()
+    expect(nativeWindow.webContents.reload).toHaveBeenCalledTimes(2)
+    window.recover()
+    expect(replacementExistedAtDestroy).toBe(true)
+    expect(nativeWindow.destroyed).toBe(true)
+    expect(window.window).not.toBe(nativeWindow)
+    expect(window.state.ready).toBe(true)
+    // per-window native init ran for both the original and the replacement
+    expect(window.initializedWindows).toHaveLength(2)
+    // will-download registered once for the shared persist session
+    expect(PersistentNativeWindow.sharedSession.listenerCount('will-download')).toBe(1)
+  })
+
+  it('recreates directly on capture timeout instead of reloading a lost surface', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    window.noteBlank('capture-timeout')
+    window.noteBlank('capture-timeout')
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    expect(nativeWindow.destroyed).toBe(true)
+    expect(window.window).not.toBe(nativeWindow)
+  })
+
+  it('restores normal bounds after maximized recreation and unmaximize', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    nativeWindow.maximize()
+    window.recreate()
+    const replacement = window.window as unknown as PersistentNativeWindow
+    expect(replacement.isMaximized()).toBe(true)
+    expect(replacement.getNormalBounds()).toEqual({ x: 30, y: 40, width: 500, height: 400 })
+    replacement.unmaximize()
+    expect(replacement.getBounds()).toEqual({ x: 30, y: 40, width: 500, height: 400 })
+    expect(window.state.status).toBe('normal')
+  })
+
+  it('recreates a minimized window as minimized and restores it on show', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    nativeWindow.maximize()
+    nativeWindow.minimize()
+    window.recreate()
+    const replacement = window.window as unknown as PersistentNativeWindow
+    expect(replacement.isMinimized()).toBe(true)
+    expect(window.state.status).toBe('minimized')
+    window.showOrRestore()
+    expect(replacement.isMinimized()).toBe(false)
+    expect(replacement.isVisible()).toBe(true)
+    // minimized from maximized restores back to maximized
+    expect(replacement.isMaximized()).toBe(true)
+    expect(window.state.status).toBe('maximized')
+  })
+
+  it('does not interrupt a slow first mount, but recovers after the mount timeout', async () => {
+    vi.useFakeTimers()
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.webContents.executeJavaScript.mockResolvedValue(true)
+    await window.checkBlank()
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(31000)
+    await vi.waitFor(() => expect(nativeWindow.webContents.reload).toHaveBeenCalledOnce())
+  })
+
+  it('recovers immediately when the DOM disappears after mounting', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    await window.checkBlank()
+    nativeWindow.webContents.executeJavaScript.mockResolvedValue(true)
+    await window.checkBlank()
+    expect(nativeWindow.webContents.reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not let an old unresponsive timer crash the replacement renderer', async () => {
+    vi.useFakeTimers()
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    nativeWindow.emit('unresponsive')
+    window.recreate()
+    const replacement = window.window as unknown as PersistentNativeWindow
+    vi.advanceTimersByTime(6000)
+    expect(nativeWindow.webContents.forcefullyCrashRenderer).not.toHaveBeenCalled()
+    expect(replacement.webContents.forcefullyCrashRenderer).not.toHaveBeenCalled()
+  })
+
+  it('cancels the delayed did-fail-load reload when loading succeeds', async () => {
+    vi.useFakeTimers()
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.webContents.emit('did-fail-load', {}, -2, 'failed', 'file:///test.html', true)
+    nativeWindow.webContents.emit('did-finish-load')
+    vi.advanceTimersByTime(1500)
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    expect(window.window).toBe(nativeWindow)
+  })
+
+  it('schedules a cooldown recheck after the recovery cap instead of giving up', async () => {
+    vi.useFakeTimers()
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    window.recover()
+    window.recover()
+    window.recover()
+    const replacement = window.window as unknown as PersistentNativeWindow
+    // fourth attempt inside the window is capped, then retried after cooldown
+    window.recover()
+    expect(replacement.webContents.reload).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(61000)
+    expect(replacement.webContents.reload).toHaveBeenCalledOnce()
+  })
+
+  it('checks isCrashed in the watchdog so a crashed renderer re-enters recovery', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.webContents.isCrashed.mockReturnValue(true)
+    await window.checkBlank()
+    expect(nativeWindow.webContents.reload).toHaveBeenCalledOnce()
+    expect(nativeWindow.webContents.executeJavaScript).not.toHaveBeenCalled()
+  })
+})
+
+describe('isBlankPaintBitmap', () => {
+  const bitmap = (pixel: [number, number, number, number], count = 64) =>
+    new Uint8Array(Array.from({ length: count }, () => pixel).flat())
+
+  it.each([
+    ['pure white', [255, 255, 255, 255]],
+    ['pure black', [0, 0, 0, 255]],
+    ['fully transparent (mica backing with nothing painted)', [0, 0, 0, 0]]
+  ] as const)('detects %s as blank', (_name, pixel) => {
+    expect(isBlankPaintBitmap(bitmap([...pixel]))).toBe(true)
+  })
+
+  it('does not flag the dark theme background', () => {
+    // #101014 in BGRA
+    expect(isBlankPaintBitmap(bitmap([20, 16, 16, 255]))).toBe(false)
+  })
+
+  it('does not flag a mostly transparent mica window with UI painted', () => {
+    const pixels: [number, number, number, number][] = Array.from({ length: 64 }, () => [
+      0, 0, 0, 0
+    ])
+    for (let i = 0; i < 16; i += 1) {
+      pixels[i] = [20, 16, 16, 255]
+    }
+    expect(isBlankPaintBitmap(new Uint8Array(pixels.flat()))).toBe(false)
+  })
+
+  it('does not flag an empty bitmap', () => {
+    expect(isBlankPaintBitmap(new Uint8Array())).toBe(false)
   })
 })

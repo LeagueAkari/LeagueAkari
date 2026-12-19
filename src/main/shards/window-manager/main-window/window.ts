@@ -1,7 +1,7 @@
 import { wasRelaunchedAsAdministrator } from '@main/administrator-relaunch'
 import icon from '@resources/LA_ICON.ico?asset&asarUnpack'
 import type { BackgroundMaterialSetting } from '@shared/shards/window-manager'
-import { Event } from 'electron'
+import { BrowserWindow, Event } from 'electron'
 import { compareShallow } from 'mobx'
 import { z } from 'zod'
 
@@ -52,6 +52,12 @@ export class AkariMainWindow extends BaseAkariWindow<MainWindowState, MainWindow
         fullscreenable: false,
         maximizable: true,
         titleBarStyle: 'hidden',
+        webPreferences: {
+          // Keep the main window rendering while minimized/in tray so Chromium
+          // does not discard its compositor surface; on restore capturePage
+          // then hangs and the window stays white (observed 2026-12-19).
+          backgroundThrottling: false
+        },
         trafficLightPosition: {
           x: 4,
           y: 12
@@ -61,6 +67,11 @@ export class AkariMainWindow extends BaseAkariWindow<MainWindowState, MainWindow
         ...(process.platform === 'darwin' ? { vibrancy: 'under-window' as const } : {})
       }
     })
+  }
+
+  // 每个新窗口都要应用背景材质；恢复重建时 ready 不变化，不能只靠 ready 反应
+  protected override _initializeNativeWindow(_window: BrowserWindow) {
+    this._applyBackgroundMaterial(this._windowManager.settings.backgroundMaterial)
   }
 
   private _watchMainWindow() {

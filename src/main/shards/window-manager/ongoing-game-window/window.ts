@@ -2,6 +2,7 @@ import { is } from '@electron-toolkit/utils'
 import { NATIVE_SUPPORT } from '@main/native'
 import { GameClientMain } from '@main/shards/game-client'
 import icon from '@resources/LA_ICON.ico?asset&asarUnpack'
+import { BrowserWindow } from 'electron'
 import { compareShallow } from 'mobx'
 import { z } from 'zod'
 
@@ -70,6 +71,12 @@ export class AkariOngoingGameWindow extends BaseAkariWindow<
     })
 
     this.shortcutTargetId = `${this._namespace}/show`
+  }
+
+  // 每个新窗口都要设置鼠标穿透；恢复重建时 ready/fakeShow 都不变化，
+  // 只靠反应会漏掉，新窗可能挡住游戏点击
+  protected override _initializeNativeWindow(window: BrowserWindow) {
+    window.setIgnoreMouseEvents(!this.state.fakeShow)
   }
 
   private _watchOngoingGameWindow() {
