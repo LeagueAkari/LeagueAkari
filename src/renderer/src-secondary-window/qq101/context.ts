@@ -3,6 +3,7 @@ import { useChampionData } from '@secondary-window/context'
 import { buildQq101ItemSet } from '@secondary-window/shards/champion-data/qq101/item-set'
 import type { Qq101DetailSectionKey } from '@secondary-window/shards/champion-data/qq101/types'
 import { useChampionDataStore } from '@secondary-window/shards/champion-data/store'
+import type { MayhemKind } from '@shared/data-adapter/qq101/mayhem'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 import { isAbortError } from '@shared/utils/queue-keeper'
 import { useTranslation } from 'i18next-vue'
@@ -24,7 +25,9 @@ export function provideQq101Page(id: () => string) {
   const pageId = computed(id)
   const pageState = computed(() => state.pages.items.find((page) => page.id === pageId.value)!)
 
-  const patches = computed(() => state.patches)
+  const patches = computed(() =>
+    pageState.value.query?.mode === 'aram_mayhem' ? state.mayhemPatches : state.patches
+  )
   const applying = computed(() => store.applying.runes)
 
   const importItemSet = computed(() => {
@@ -33,18 +36,29 @@ export function provideQq101Page(id: () => string) {
       return null
     }
 
-    const plan = buildQq101ItemSet(view, client.gameData.championName(view.championId), t)
+    const plan = buildQq101ItemSet(view, client.gameData.championName(pageState.value.entityId), t)
     return plan && (() => commands.setItemSet(plan))
   })
 
   const openChampion = (championId: number) =>
     controller.selectChampion(championId, undefined, pageId.value)
 
+  const openMayhem = async (kind: MayhemKind, id: number) => {
+    const query = pageState.value.query
+    if (query?.mode === 'aram_mayhem') {
+      await controller.pages.openMayhem(kind, id, query.patch)
+    }
+  }
+
   const changeMode = (mode: 'ranked' | 'aram_mayhem') =>
     controller.pages.changeHeroMode(pageId.value, mode)
 
   const changePreferences = async (update: Partial<Qq101ChampionDataPreferences>) => {
     const page = pageState.value
+
+    if (page.query?.mode === 'aram_mayhem' && update.patch) {
+      return controller.pages.updateHero(pageId.value, { ...page.query, patch: update.patch })
+    }
 
     if (page.query?.mode === 'ranked') {
       return controller.pages.updateHero(pageId.value, {
@@ -62,6 +76,9 @@ export function provideQq101Page(id: () => string) {
       return controller.pages.updateHero(pageId.value, { ...page.query, position })
     }
   }
+
+  const changeAugmentStage = (stage: number | 'all') =>
+    controller.pages.changeAugmentStage(pageId.value, stage)
 
   const retry = (section: Qq101DetailSectionKey) => controller.pages.retry(pageId.value, section)
 
@@ -91,9 +108,11 @@ export function provideQq101Page(id: () => string) {
     applying,
 
     openChampion,
+    openMayhem,
     changeMode,
     changePreferences,
     changePosition,
+    changeAugmentStage,
     retry,
     applyRunes,
     importItemSet

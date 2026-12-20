@@ -20,15 +20,17 @@
         <QuerySummary
           v-if="pageById(tab.id)"
           :title="tab.name"
-          :champion-id="pageById(tab.id)?.championId"
+          :champion-id="
+            kindOf(pageById(tab.id)) === 'champion' ? pageById(tab.id)?.entityId : undefined
+          "
           :fields="queryFields(pageById(tab.id)!)"
         />
         <span v-else>{{ tab.name }}</span>
       </template>
       <template #icon="{ tab }">
-        <ChampionIcon
-          v-if="pageById(tab.id)?.championId != null"
-          :champion-id="pageById(tab.id)?.championId!"
+        <LcuImage
+          v-if="pageById(tab.id)"
+          :src="icon(pageById(tab.id)!)"
           class="size-3.5! rounded"
         />
         <Podium v-else class="size-3.5" />
@@ -54,7 +56,7 @@ import QuerySummary, {
 } from '@secondary-window/components/query-filter/QuerySummary.vue'
 import { tierIcons } from './filters/tiers'
 import { TabBar, type TabBarItems, type TabBarTab } from '@renderer-shared/components/tab-bar'
-import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import LcuImage from '@renderer-shared/components/LcuImage.vue'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import type { Qq101Page } from '@secondary-window/shards/champion-data/qq101/types'
 import Close from '@vicons/ionicons5/es/Close'
@@ -84,10 +86,33 @@ const pageById = (id: string) => pages.find((p) => p.id === id)
 
 const managed = (p: Qq101Page | undefined) => Boolean(p?.currentGame)
 
+const kindOf = (page?: Qq101Page) =>
+  page?.query?.mode === 'aram_mayhem' ? page.query.kind : 'champion'
+
 const name = (page: Qq101Page) => {
-  return page.championId
-    ? resources.champions.name(page.championId)
-    : t('opgg.automation.currentGame')
+  const id = page.entityId
+
+  switch (kindOf(page)) {
+    case 'augment':
+      return resources.augments.name(id)
+    case 'item':
+      return resources.items.display(id)?.name ?? String(id)
+    default:
+      return id ? resources.champions.name(id) : t('opgg.automation.currentGame')
+  }
+}
+
+const icon = (page: Qq101Page) => {
+  const id = page.entityId
+
+  switch (kindOf(page)) {
+    case 'augment':
+      return resources.augments.display(id)?.iconPath
+    case 'item':
+      return resources.items.display(id)?.iconPath
+    default:
+      return resources.champions.icon(id)?.iconPath
+  }
 }
 
 const queryFields = (page: Qq101Page): QuerySummaryField[] => {
@@ -96,14 +121,14 @@ const queryFields = (page: Qq101Page): QuerySummaryField[] => {
   }
 
   const fields: QuerySummaryField[] = [
-    { label: t('qq101.mode'), value: t(`qq101.modes.${page.query.mode}`) }
+    { label: t('qq101.mode'), value: t(`qq101.modes.${page.query.mode}`) },
+    { label: t('qq101.patch'), value: page.query.patch }
   ]
 
   if (page.query.mode === 'ranked') {
     const position = page.view?.mode === 'ranked' ? page.view.position : page.query.position
 
     fields.push(
-      { label: t('qq101.patch'), value: page.query.patch },
       {
         label: t('qq101.tier'),
         value: t(`qq101.tiers.${page.query.tier}`),
@@ -132,9 +157,7 @@ const isLoading = (page: Qq101Page) => {
     return true
   }
 
-  return page.view.mode === 'ranked'
-    ? Object.values(page.view.sections).some((section) => section.status === 'loading')
-    : page.view.recommendations.status === 'loading'
+  return Object.values(page.view.sections).some((section) => section.status === 'loading')
 }
 
 const refreshAction = (id: string, loading: boolean) => ({
@@ -147,7 +170,7 @@ const refreshAction = (id: string, loading: boolean) => ({
 
 const tabItems = computed<TabBarItems>(() => ({
   rankings: {
-    name: t('qq101.title'),
+    name: t('qq101.board'),
     fixedPosition: 0,
     closable: false,
     actions: [refreshAction('rankings', loading)]

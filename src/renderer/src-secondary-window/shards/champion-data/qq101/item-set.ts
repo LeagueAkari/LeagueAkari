@@ -37,21 +37,46 @@ export function buildQq101ItemSet(
     addChoices(t('secondaryWindow.itemProgression.singleStage', { order: 5 }), slots.fifth)
     addChoices(t('secondaryWindow.itemProgression.singleStage', { order: 6 }), slots.sixth)
   } else {
-    if (view.recommendations.status !== 'ready') {
+    if (view.kind !== 'champion') {
       return null
     }
 
-    const data = view.recommendations.data
-    addCombinations(t('qq101.details.starting'), data.starting)
-    addChoices(t('qq101.details.boots'), data.boots)
-    addCombinations(t('qq101.details.core'), data.core)
-    addChoices(t('qq101.details.items'), data.items)
-    addCombinations(t('qq101.details.builds'), data.builds)
+    const { combos, heroItems } = view.sections
+
+    if (
+      [combos, heroItems].some(
+        (section) => section.status !== 'ready' && section.status !== 'empty'
+      )
+    ) {
+      return null
+    }
+
+    if (combos.status === 'ready') {
+      addChoices(
+        t('qq101.details.boots'),
+        combos.data.boots.map((row) => ({ itemIds: row.ids }))
+      )
+      addCombinations(
+        t('qq101.details.core'),
+        combos.data.core.map((row) => ({ itemIds: row.ids }))
+      )
+    }
+
+    if (heroItems.status === 'ready') {
+      addChoices(
+        t('qq101.details.items'),
+        heroItems.data.map((row) => ({ itemIds: [row.itemId] }))
+      )
+    }
   }
 
   if (!groups.length) {
     return null
   }
 
-  return { uid: `akari1-qq101-${view.championId}-${view.mode}`, title: title.join(' - '), groups }
+  return {
+    uid: `akari1-qq101-${view.mode === 'ranked' ? view.championId : view.entityId}-${view.mode}`,
+    title: title.join(' - '),
+    groups
+  }
 }

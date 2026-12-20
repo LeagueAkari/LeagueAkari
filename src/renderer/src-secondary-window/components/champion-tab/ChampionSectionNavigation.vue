@@ -1,7 +1,8 @@
 <template>
   <nav
     v-if="sections.length > 1"
-    class="border-la-line/10 flex shrink-0 flex-wrap gap-px border-b py-0.5"
+    class="flex shrink-0 flex-wrap gap-px"
+    :class="{ 'border-la-line/10 border-b py-0.5': !compact }"
     :aria-label="t('secondaryWindow.sectionNavigation')"
   >
     <NTooltip
@@ -17,7 +18,7 @@
         <button
           type="button"
           class="chapter-icon"
-          :class="{ 'is-visible': visibleSections[id] }"
+          :class="[compact ? 'h-7' : 'h-8', { 'is-visible': visibleSections[id] }]"
           :aria-label="title"
           @click="scrollToSection(id)"
         >
@@ -58,7 +59,7 @@ import { useTranslation } from 'i18next-vue'
 import { NIcon, NTooltip } from 'naive-ui'
 import { type Component, computed } from 'vue'
 
-const { source } = defineProps<{ source: ChampionDataSourceId }>()
+const { source, compact } = defineProps<{ source: ChampionDataSourceId; compact?: boolean }>()
 
 const chapters: Record<
   ChampionDataSourceId,
@@ -96,7 +97,12 @@ const chapters: Record<
     core: { icon: Box, titleKey: 'qq101.details.core' },
     'item-progression': { icon: Stack, titleKey: 'qq101.details.build' },
     items: { icon: LayoutGrid, titleKey: 'qq101.details.items' },
-    builds: { icon: Stack, titleKey: 'qq101.details.builds' }
+    weapons: { icon: Box, titleKey: 'qq101.details.weapons' },
+    heroes: { icon: Users, titleKey: 'qq101.details.heroes' },
+    relations: { icon: ArrowsCross, titleKey: 'qq101.details.relations' },
+    timing: { icon: Clock, titleKey: 'qq101.details.timing' },
+    relatives: { icon: Hexagon, titleKey: 'qq101.details.relatives' },
+    confront: { icon: ArrowsCross, titleKey: 'qq101.details.confront' }
   }
 }
 
@@ -116,7 +122,7 @@ const sections = computed(() =>
 
 .chapter-icon {
   font: inherit;
-  @apply text-la-text relative inline-flex size-8 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 transition-colors duration-150 motion-reduce:transition-none;
+  @apply text-la-text relative inline-flex w-8 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 transition-colors duration-150 motion-reduce:transition-none;
 }
 
 .chapter-icon:is(:hover, :focus-visible, .is-visible) {

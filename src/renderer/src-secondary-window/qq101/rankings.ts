@@ -11,14 +11,14 @@ interface RankingBase {
   banRate?: number | null
   tier?: string | null
   position?: string
-  rarity?: string
-  winRank?: number | null
-  winChange?: number | null
+  rarity?: string | null
+  reliable?: number
 }
 
 export type RankingRow = RankingBase &
   (
-    | { kind: 'augment'; info: { championIds: number[] } }
+    | { kind: 'augment' }
+    | { kind: 'item' }
     | { kind: 'pair' }
     | {
         kind: 'champion'
@@ -28,18 +28,12 @@ export type RankingRow = RankingBase &
       }
   )
 
-// QQ101 derives Mayhem tiers within each profession, before search or sorting.
-function tierAt(index: number, total: number) {
-  let boundary = 1
+// QQ101 装备梯队按当前分类的榜单名次划分。
+function itemTier(rank: number, total: number) {
+  const thresholds = [0.04, 0.15, 0.3, 0.4]
+  const tier = thresholds.findIndex((rate) => rank <= Math.max(1, Math.round(total * rate)))
 
-  for (const [tier, proportion] of [0.04, 0.15, 0.3, 0.4].entries()) {
-    boundary = Math.max(boundary, Math.round(total * proportion))
-    if (index < boundary) {
-      return tier
-    }
-  }
-
-  return 4
+  return 'T' + (tier === -1 ? 4 : tier)
 }
 
 export function projectRankings(
@@ -66,20 +60,44 @@ export function projectRankings(
     }))
   }
 
-  if (overview.mode === 'aram_mayhem' && overview.board === 'augments') {
-    return overview.data.augments.map((row) => ({
-      key: String(row.augmentId),
-      ids: [row.augmentId],
-      kind: 'augment',
-      info: { championIds: row.bestChampions.map((hero) => hero.championId) },
-      rank: row.pickRank,
-      change: row.pickRankImprovement,
-      winRank: row.winRank,
-      winChange: row.winRankImprovement,
-      winRate: row.winRate,
-      pickRate: row.pickRate,
-      rarity: resources.augments.rarities.get(row.augmentId)
-    }))
+  if (overview.mode === 'aram_mayhem') {
+    return overview.data
+      .filter(
+        (row) =>
+          overview.board !== 'champions' ||
+          role === 'all' ||
+          resources.champions.roles(row.id).includes(role)
+      )
+      .map((row): RankingRow => {
+        const common = {
+          key: String(row.id),
+          ids: [row.id],
+          rank: row.rank,
+          change: row.change,
+          winRate: row.winRate,
+          pickRate: row.pickRate
+        }
+
+        if ('strengthTier' in row) {
+          return {
+            ...common,
+            kind: 'champion',
+            info: { mode: 'aram_mayhem' },
+            tier: row.strengthTier
+          }
+        }
+
+        if ('rarity' in row) {
+          return { ...common, kind: 'augment', rarity: row.rarity, reliable: row.reliable }
+        }
+
+        return {
+          ...common,
+          kind: 'item',
+          reliable: row.reliable,
+          tier: itemTier(row.rank, overview.data.length)
+        }
+      })
   }
 
   if (overview.mode === 'ranked' || overview.mode === 'classic') {
@@ -101,47 +119,16 @@ export function projectRankings(
     }))
   }
 
-  const champions = [...overview.data.champions].sort(
-    (a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity)
-  )
-  const tierByRole = new Map<string, Map<number, number>>()
-
-  for (const profession of ['tank', 'fighter', 'assassin', 'mage', 'marksman', 'support']) {
-    const members = champions.filter((row) =>
-      resources.champions.roles(row.championId).includes(profession)
-    )
-    tierByRole.set(
-      profession,
-      new Map(members.map((row, index) => [row.championId, tierAt(index, members.length)]))
-    )
-  }
-
-  return champions.flatMap((row, index) => {
-    const roles = resources.champions.roles(row.championId)
-    if (role !== 'all' && !roles.includes(role)) {
-      return []
-    }
-
-    const tiers = (role === 'all' ? roles : [role]).flatMap((profession) => {
-      const tier = tierByRole.get(profession)?.get(row.championId)
-      return tier === undefined ? [] : [tier]
-    })
-
-    return [
-      {
-        key: String(row.championId),
-        ids: [row.championId],
-        kind: 'champion' as const,
-        info: { mode: overview.mode },
-        rank: row.rank,
-        change: row.rankChange,
-        winRate: row.winRate,
-        pickRate: row.pickRate,
-        tier:
-          overview.mode === 'aram_mayhem'
-            ? `T${tiers.length ? Math.min(...tiers) : tierAt(index, champions.length)}`
-            : null
-      }
-    ]
-  })
+  return overview.data.champions
+    .filter((row) => role === 'all' || resources.champions.roles(row.championId).includes(role))
+    .map((row) => ({
+      key: String(row.championId),
+      ids: [row.championId],
+      kind: 'champion',
+      info: { mode: 'aram' },
+      rank: row.rank,
+      change: row.rankChange,
+      winRate: row.winRate,
+      pickRate: row.pickRate
+    }))
 }

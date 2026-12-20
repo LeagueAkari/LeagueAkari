@@ -1,10 +1,6 @@
 import type { AkariResourceProviderValue } from '@renderer-shared/providers/akari-resource'
-import {
-  parseQq101ClassicTierList,
-  parseQq101MayhemAugments,
-  parseQq101MayhemChampions,
-  parseQq101TierList
-} from '@shared/data-adapter/qq101/protocol'
+import { championRanks } from '@shared/data-adapter/qq101/mayhem'
+import { parseQq101ClassicTierList, parseQq101TierList } from '@shared/data-adapter/qq101/protocol'
 import { describe, expect, it } from 'vitest'
 
 import { projectRankings } from './rankings'
@@ -44,57 +40,13 @@ describe('QQ101 rankings projection', () => {
     ])
   })
 
-  it('calculates profession tiers before filtering without rewriting upstream ranks', () => {
-    const data = parseQq101MayhemChampions(
-      response({
-        listcollect: Array.from(
-          { length: 20 },
-          (_, i) => `${i + 1}_${i + 1}_未变化_0.52_0.1__0_0_0_0_`
-        ).join('#')
-      }),
-      '20260926'
+  it('filters Mayhem champions without recalculating the server tier or rank', () => {
+    const data = championRanks('1_157_S_58.91_3312904_1.16_3048#2_4_A_56.55_3239842_1.18_0').map(
+      (row) => ({ ...row, change: null })
     )
-    const overview = {
-      mode: 'aram_mayhem' as const,
-      board: 'champions' as const,
-      data
-    }
-    const tanks = projectRankings(overview, 'tank', resources)
-    expect(tanks[0]).toMatchObject({ rank: 11, tier: 'T0' })
-    expect(tanks.map((row) => row.tier)).toEqual([
-      'T0',
-      'T1',
-      'T2',
-      'T3',
-      'T4',
-      'T4',
-      'T4',
-      'T4',
-      'T4',
-      'T4'
-    ])
-  })
 
-  it('retains missing augment resources and both ranking metrics', () => {
-    const { augments } = parseQq101MayhemAugments(
-      response({ augmentlist: '1379_255_0.12_2_-3_0.55_1_2_' })
-    )
-    const rows = projectRankings(
-      {
-        mode: 'aram_mayhem',
-        board: 'augments',
-        data: { date: '', augments }
-      },
-      'all',
-      resources
-    )
-    expect(rows[0]).toMatchObject({
-      ids: [1379],
-      rank: 2,
-      change: 3,
-      winRank: 1,
-      winChange: -2,
-      rarity: undefined
-    })
+    expect(
+      projectRankings({ mode: 'aram_mayhem', board: 'champions', data }, 'mage', resources)
+    ).toMatchObject([{ ids: [4], rank: 2, tier: 'T1' }])
   })
 })

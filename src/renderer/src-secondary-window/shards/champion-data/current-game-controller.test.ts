@@ -912,7 +912,7 @@ describe('current game pages and rune automation', () => {
     const ordinary = f.qq101State.pages.activeId
     expect(ordinary).not.toBe(managed.id)
     f.qq101.reorder([ordinary, managed.id])
-    await f.qq101.updateHero(managed.id, { mode: 'aram_mayhem' })
+    await f.qq101.updateHero(managed.id, { mode: 'aram_mayhem', kind: 'champion', patch: '16.24' })
     await f.qq101.changeHeroMode(managed.id, 'aram_mayhem')
     f.qq101.close(managed.id)
     expect(f.qq101.currentGamePage?.query).toEqual(managed.query)
@@ -921,7 +921,7 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     expect(f.qq101State.pages.activeId).toBe(ordinary)
     expect(f.qq101State.pages.items.find((page) => page.id === ordinary)).toMatchObject({
-      championId: 1
+      entityId: 1
     })
   })
 

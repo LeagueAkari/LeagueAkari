@@ -27,16 +27,15 @@ function createLoader(api: Partial<Qq101DataSource>) {
 
 describe('QQ101 champion data loader', () => {
   it('requests only the selected Mayhem board and forwards the partner filters', async () => {
-    const champions = vi.fn().mockResolvedValue({ date: '20261130', champions: [] })
-    const augments = vi.fn().mockResolvedValue({ date: '20261129', augments: [] })
+    const champions = vi.fn().mockResolvedValue([])
+    const augments = vi.fn().mockResolvedValue([])
     const pairs = vi.fn().mockResolvedValue({ date: '20261129', synergies: [] })
 
     const { loader } = createLoader({
-      getMayhemChampions: champions,
-      getMayhemAugments: augments,
+      mayhem: { champions, augments } as unknown as Qq101DataSource['mayhem'],
       getMayhemPairSynergies: pairs
     })
-    const preferences = { mode: 'aram_mayhem', position: 'all', patch: null, tier: 255 } as const
+    const preferences = { mode: 'aram_mayhem', position: 'all', patch: '16.24', tier: 255 } as const
     const query = { championId: 17, firstRole: 'all', secondRole: 'all' } as const
 
     await loader.loadOverview(preferences, signal)
@@ -44,7 +43,7 @@ describe('QQ101 champion data loader', () => {
     expect(augments).not.toHaveBeenCalled()
     expect(pairs).not.toHaveBeenCalled()
 
-    await loader.loadOverview(preferences, signal, { board: 'augments' })
+    await loader.loadOverview(preferences, signal, { board: 'augments', rarity: 'all' })
     expect(augments).toHaveBeenCalledOnce()
     expect(pairs).not.toHaveBeenCalled()
 
@@ -53,6 +52,40 @@ describe('QQ101 champion data loader', () => {
     expect(champions).toHaveBeenCalledOnce()
     expect(augments).toHaveBeenCalledOnce()
     expect(result).toMatchObject({ board: 'synergies', data: { date: '20261129' } })
+  })
+
+  it('reuses the version probe, keeps explicit versions and refreshes only the requested board', async () => {
+    const champions = vi.fn(async (patch: string) =>
+      patch === '16.24' ? [] : [{ id: 103, rank: patch === '16.23' ? 1 : 3 }]
+    )
+    const getPatches = vi
+      .fn()
+      .mockResolvedValue(['16.24', '16.23', '16.22'].map((name) => ({ name })))
+    const { loader } = createLoader({
+      getPatches,
+      mayhem: { champions } as unknown as Qq101DataSource['mayhem']
+    })
+    const preferences = { mode: 'aram_mayhem', position: 'all', tier: 255, patch: null } as const
+
+    const { query, patches } = await loader.resolveQuery(preferences, signal)
+    expect(query.patch).toBe('16.23')
+    expect(patches).toEqual(['16.24', '16.23'])
+
+    const board = await loader.loadOverview(query, signal)
+    expect(board.data).toMatchObject([{ id: 103, change: 2 }])
+
+    await loader.loadOverview(query, signal)
+    await loader.loadOverview(query, signal, { board: 'champions' }, true)
+    expect(champions.mock.calls.map(([patch]) => patch)).toEqual([
+      '16.24',
+      '16.23',
+      '16.22',
+      '16.23'
+    ])
+
+    const explicit = await loader.resolveQuery({ ...preferences, patch: '16.24' }, signal)
+    expect((await loader.loadOverview(explicit.query, signal)).data).toEqual([])
+    expect(getPatches).toHaveBeenCalledOnce()
   })
 
   it('uses China calendar dates and keeps an empty daily snapshot', async () => {
@@ -69,7 +102,7 @@ describe('QQ101 champion data loader', () => {
     const preferences = { mode: 'aram', position: 'all', patch: null, tier: 255 } as const
     const result = await loader.loadOverview(preferences, signal)
     expect(getAramChampions.mock.calls.map(([date]) => date)).toEqual(['20260926'])
-    expect(result.data.date).toBe('20260926')
+    expect(result.data).toMatchObject({ date: '20260926' })
 
     getAramChampions.mockReset().mockRejectedValue(new Error('invalid schema'))
     await expect(loader.loadOverview(preferences, signal)).rejects.toThrow('invalid schema')

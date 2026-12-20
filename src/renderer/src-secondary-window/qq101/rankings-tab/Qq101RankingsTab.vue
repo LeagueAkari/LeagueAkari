@@ -6,6 +6,7 @@
       :patches="patches"
       v-model:board="board"
       v-model:role="role"
+      v-model:item-type="itemType"
       v-model:rarity="rarity"
       :pair-query="pairQuery"
       @query-pairs="emit('queryPairs', $event)"
@@ -26,29 +27,27 @@
         :board="activeBoard"
         :loading="loading"
         :classic-lanes="classicLanes.status === 'ready' ? classicLanes.data.champions : []"
+        @open="(kind, id) => emit('open', kind, id)"
         @champion="(id, position) => emit('champion', id, position)"
       />
       <div v-else class="absolute inset-0 z-10 flex items-center justify-center p-4">
-        <div class="flex max-w-full flex-col items-center gap-3 text-center" role="status">
-          <template v-if="loading">
-            <NSpin size="large" />
-            <div class="text-la-fg/65 text-sm">{{ t('qq101.loading') }}</div>
-          </template>
-          <template v-else>
-            <div class="text-la-fg/65 text-sm">
-              {{ error?.split('\n')[0] || t('qq101.empty') }}
-            </div>
-            <NButton size="small" secondary @click="emit('refresh')">{{
-              t('qq101.retry')
-            }}</NButton>
-          </template>
+        <div v-if="loading" class="flex flex-col items-center gap-3 text-center" role="status">
+          <NSpin size="large" />
+          <div class="text-la-fg/65 text-sm">{{ t('qq101.loading') }}</div>
         </div>
+        <SectionRequestStatus
+          v-else
+          class="items-center text-center"
+          :status="error ? 'error' : 'empty'"
+          @retry="emit('refresh')"
+        />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { MayhemRarity, MayhemItemType, MayhemKind } from '@shared/data-adapter/qq101/mayhem'
 import Qq101RankingsFilters from './Qq101RankingsFilters.vue'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import type {
@@ -60,9 +59,10 @@ import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
 import type { Qq101PairQuery, Qq101Role } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NSpin } from 'naive-ui'
+import { NSpin } from 'naive-ui'
 import { computed, ref } from 'vue'
 import RankingTable from '../RankingTable.vue'
+import SectionRequestStatus from '../champion-tab/SectionRequestStatus.vue'
 import { projectRankings } from '../rankings'
 
 const {
@@ -88,6 +88,7 @@ const {
 const emit = defineEmits<{
   change: [update: Partial<Qq101ChampionDataPreferences>]
   refresh: []
+  open: [kind: MayhemKind, id: number]
   champion: [id: number, position?: string]
   queryPairs: [query: Qq101PairQuery]
 }>()
@@ -96,7 +97,8 @@ const { t } = useTranslation()
 const resources = useAkariResourceProvider()
 const board = defineModel<RankingBoard>('board', { required: true })
 const role = ref<Qq101Role>('all')
-const rarity = ref('all')
+const rarity = defineModel<MayhemRarity>('rarity', { default: 'all' })
+const itemType = defineModel<MayhemItemType>('itemType', { default: 'all' })
 const activeBoard = computed(() => (preferences.mode === 'aram_mayhem' ? board.value : 'champions'))
 
 const displayOverview = computed(() => {
@@ -114,10 +116,5 @@ const displayOverview = computed(() => {
   return overview
 })
 
-const rows = computed(() =>
-  projectRankings(displayOverview.value, role.value, resources).filter(
-    (row) =>
-      row.kind !== 'augment' || rarity.value === 'all' || (row.rarity ?? 'unknown') === rarity.value
-  )
-)
+const rows = computed(() => projectRankings(displayOverview.value, role.value, resources))
 </script>

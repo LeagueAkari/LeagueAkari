@@ -20,7 +20,10 @@
         @update:value="(position) => emit('change', { position })"
       />
       <Qq101PatchSelect
-        v-if="preferences.mode === 'ranked'"
+        v-if="
+          preferences.mode === 'ranked' ||
+          (preferences.mode === 'aram_mayhem' && board !== 'synergies')
+        "
         :value="preferences.patch"
         :patches="patches"
         class="version-filter"
@@ -35,8 +38,11 @@
       />
       <Qq101RaritySelect
         v-if="preferences.mode === 'aram_mayhem' && board === 'augments'"
-        include-unknown
         v-model:value="rarity"
+      />
+      <Qq101ItemTypeSelect
+        v-if="preferences.mode === 'aram_mayhem' && board === 'items'"
+        v-model:value="itemType"
       />
     </div>
     <div
@@ -82,6 +88,8 @@ import Qq101TierSelect from '../filters/Qq101TierSelect.vue'
 import Qq101PositionSelect from '../filters/Qq101PositionSelect.vue'
 import Qq101PatchSelect from '../filters/Qq101PatchSelect.vue'
 import Qq101RoleSelect from '../filters/Qq101RoleSelect.vue'
+import Qq101ItemTypeSelect from '../filters/Qq101ItemTypeSelect.vue'
+import type { MayhemRarity, MayhemItemType } from '@shared/data-adapter/qq101/mayhem'
 import Qq101RaritySelect from '../filters/Qq101RaritySelect.vue'
 
 const { preferences, patches, pairQuery } = defineProps<{
@@ -95,7 +103,8 @@ const emit = defineEmits<{
 }>()
 const board = defineModel<RankingBoard>('board', { required: true })
 const role = defineModel<Qq101Role>('role', { required: true })
-const rarity = defineModel<string>('rarity', { required: true })
+const itemType = defineModel<MayhemItemType>('itemType', { required: true })
+const rarity = defineModel<MayhemRarity>('rarity', { required: true })
 
 const { t } = useTranslation()
 const modes = ['ranked', 'aram_mayhem', 'aram', 'classic'] as const

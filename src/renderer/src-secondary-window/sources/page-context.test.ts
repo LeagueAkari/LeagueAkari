@@ -58,14 +58,14 @@ it('keeps each page data and actions bound to its ID when the active tab changes
   qq101.pages.items = [
     {
       id: 'first',
-      championId: 1,
+      entityId: 1,
       query: { mode: 'ranked', patch: '16.22', tier: 255, position: 'MIDDLE' },
       view: null,
       modeChange: { status: 'idle' }
     },
     {
       id: 'second',
-      championId: 64,
+      entityId: 64,
       query: { mode: 'ranked', patch: '16.21', tier: 3, position: 'JUNGLE' },
       view: null,
       modeChange: { status: 'idle' }
@@ -143,8 +143,8 @@ it('keeps each page data and actions bound to its ID when the active tab changes
 
   expect(opggContexts[1].championId.value).toBe(1)
   expect(opggContexts[2].championId.value).toBe(64)
-  expect(qq101Contexts.first.pageState.value).toMatchObject({ championId: 1 })
-  expect(qq101Contexts.second.pageState.value).toMatchObject({ championId: 64 })
+  expect(qq101Contexts.first.pageState.value).toMatchObject({ entityId: 1 })
+  expect(qq101Contexts.second.pageState.value).toMatchObject({ entityId: 64 })
 
   await opggContexts[1].openChampion(22)
   await opggContexts[1].apply('runes', 'rune-choice')

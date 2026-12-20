@@ -1,6 +1,7 @@
 import { i18next } from '@renderer-shared/i18n'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
 import type { Qq101RendererContext } from '@secondary-window/qq101/source-context'
+import type { MayhemItemType, MayhemRarity } from '@shared/data-adapter/qq101/mayhem'
 import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 import { formatError } from '@shared/utils/errors'
@@ -12,7 +13,7 @@ import { CHAMPION_DATA_MAIN_NAMESPACE } from '../context'
 import type { ChampionDataCommands } from '../source-contract'
 import type { Qq101ChampionDataLoader } from './data-loader'
 import { Qq101PagesController } from './pages-controller'
-import type { RankingBoard } from './types'
+import type { Qq101MayhemBoard, RankingBoard } from './types'
 
 export class Qq101ChampionDataController {
   readonly pages: Qq101PagesController
@@ -47,6 +48,7 @@ export class Qq101ChampionDataController {
           this.cancel()
           Object.assign(this._state, {
             patches: [],
+            mayhemPatches: [],
             overview: null,
 
             requestedPreferences: null,
@@ -57,14 +59,14 @@ export class Qq101ChampionDataController {
           return
         }
 
-        void this.refresh()
+        void this._load()
       },
       { flush: 'sync', immediate: true }
     )
   }
 
   refresh() {
-    return this._load()
+    return this._load(undefined, true)
   }
 
   changePreferences(update: Partial<Qq101ChampionDataPreferences>) {
@@ -94,14 +96,26 @@ export class Qq101ChampionDataController {
   changeBoard(board: RankingBoard) {
     this._state.board = board
 
-    return this.refresh()
+    return this._load()
+  }
+
+  changeRarity(value: MayhemRarity) {
+    this._state.rarity = value
+
+    return this._load()
+  }
+
+  changeItemType(value: MayhemItemType) {
+    this._state.itemType = value
+
+    return this._load()
   }
 
   queryPairs(query: Qq101PairQuery) {
     this._state.pairQuery = query
     this._state.overview = null
 
-    return this.refresh()
+    return this._load()
   }
 
   async applyRunes(pageId: string, index: number) {
@@ -126,13 +140,30 @@ export class Qq101ChampionDataController {
     this._state.isLoading = false
   }
 
-  private async _load(preferencesUpdate?: Partial<Qq101ChampionDataPreferences>): Promise<boolean> {
+  private get _selection(): Qq101MayhemBoard {
+    const { board, pairQuery, rarity, itemType } = this._state
+    switch (board) {
+      case 'augments':
+        return { board, rarity }
+      case 'items':
+        return { board, itemType }
+      case 'synergies':
+        return { board, query: pairQuery }
+      case 'champions':
+        return { board }
+    }
+  }
+
+  private async _load(
+    preferencesUpdate?: Partial<Qq101ChampionDataPreferences>,
+    refresh = false
+  ): Promise<boolean> {
     if (!this._enabled) {
       return false
     }
 
+    this.pages.cancelPairRequest()
     this._abortController?.abort()
-
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
@@ -146,7 +177,12 @@ export class Qq101ChampionDataController {
     this._state.requestedPreferences = preferences
 
     try {
-      const { query, patches } = await this._loader.resolveQuery(preferences, signal)
+      const selection = this._selection
+      const { query, patches } = await this._loader.resolveQuery(
+        preferences,
+        signal,
+        selection.board
+      )
       if (signal.aborted) {
         return false
       }
@@ -156,21 +192,21 @@ export class Qq101ChampionDataController {
         this._state.patches = patches
       }
 
-      const { board, pairQuery } = this._state
-      const overview = await this._loader.loadOverview(
-        query,
-        signal,
-        board === 'synergies' ? { board, query: pairQuery } : { board }
-      )
+      if (query.mode === 'aram_mayhem' && patches.length) {
+        this._state.mayhemPatches = patches
+      }
+
+      const overview = await this._loader.loadOverview(query, signal, selection, refresh)
 
       if (signal.aborted) {
         return false
       }
 
       // Keep writes ordered too: a superseded IPC call may still be saving to storage.
+      const saved = query.mode === 'aram_mayhem' ? { ...query, patch: null } : query
       const write = this._preferencesWrite.then(async () => {
-        if (!signal.aborted && !isEqual(query, this._context.settings.qq101Preferences)) {
-          await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', query)
+        if (!signal.aborted && !isEqual(saved, this._context.settings.qq101Preferences)) {
+          await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', saved)
         }
       })
       this._preferencesWrite = write.catch(() => {})

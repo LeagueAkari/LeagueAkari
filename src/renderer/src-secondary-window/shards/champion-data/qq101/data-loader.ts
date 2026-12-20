@@ -2,8 +2,10 @@ import { toQq101ClassicPosition, toQq101Position } from '@shared/data-adapter/qq
 import type { Qq101DataSource } from '@shared/data-sources/qq101'
 import type { Qq101RiftQuery } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
+import QuickLRU from 'quick-lru'
 
 import type {
+  MayhemRankData,
   Qq101ChampionDataOverview,
   Qq101MayhemBoard,
   Qq101OverviewQuery,
@@ -11,7 +13,17 @@ import type {
   Qq101RiftSections
 } from './types'
 
+type VersionBoard = Exclude<Qq101MayhemBoard, { board: 'synergies' }>
+
+const MAYHEM_CACHE_MS = 10 * 60 * 1000
+
 export class Qq101ChampionDataLoader {
+  private readonly _boards = new QuickLRU<string, MayhemRankData[]>({
+    maxSize: 24,
+    maxAge: MAYHEM_CACHE_MS
+  })
+  private _versions?: { names: string[]; defaultPatch?: string; expiresAt: number }
+
   constructor(private readonly _api: Qq101DataSource) {}
 
   loadPatches(signal: AbortSignal) {
@@ -20,8 +32,24 @@ export class Qq101ChampionDataLoader {
 
   async resolveQuery(
     preferences: Qq101ChampionDataPreferences,
-    signal: AbortSignal
-  ): Promise<{ query: Qq101OverviewQuery; patches: string[] }> {
+    signal: AbortSignal,
+    board: Qq101MayhemBoard['board'] = 'champions'
+  ): Promise<{
+    query: Qq101OverviewQuery
+    patches: string[]
+  }> {
+    if (preferences.mode === 'aram_mayhem') {
+      if (board === 'synergies') {
+        return { query: { ...preferences, mode: 'aram_mayhem' }, patches: [] }
+      }
+
+      const versions = await this.resolveMayhemPatch(signal, preferences.patch)
+      return {
+        query: { ...preferences, mode: 'aram_mayhem', patch: versions.patch },
+        patches: versions.patches
+      }
+    }
+
     if (preferences.mode !== 'ranked') {
       return { query: { ...preferences, mode: preferences.mode, patch: null }, patches: [] }
     }
@@ -44,16 +72,84 @@ export class Qq101ChampionDataLoader {
     return this._api.getClassicLanes({ signal })
   }
 
-  loadMayhemDetails(championId: number, signal: AbortSignal) {
-    return this._api.getMayhemDetails(championId, { signal })
+  get mayhem() {
+    return this._api.mayhem
   }
 
-  async loadMayhemSummary(championId: number, signal: AbortSignal) {
-    const data = await this._loadDatedChampions(
-      (date) => this._api.getMayhemChampions(date, { signal }),
-      signal
-    )
-    return { ...data, champions: data.champions.filter((row) => row.championId === championId) }
+  async resolveMayhemPatch(signal: AbortSignal, selected?: string | null) {
+    if (!this._versions || this._versions.expiresAt <= Date.now()) {
+      const list = await this.loadPatches(signal)
+      signal.throwIfAborted()
+
+      const names = list.map((p) => p.name).filter((name) => /^\d{1,2}\.\d{1,2}$/.test(name))
+      if (!names.length) {
+        throw new Error('QQ101 patch list is empty')
+      }
+
+      this._versions = { names, expiresAt: Date.now() + MAYHEM_CACHE_MS }
+    }
+
+    const versions = this._versions
+    const patches = versions.names.slice(0, 2)
+    let patch = selected && versions.names.includes(selected) ? selected : versions.defaultPatch
+
+    if (!patch) {
+      // 只在首次选版时探测最近三个英雄榜。
+      for (const candidate of versions.names.slice(0, 3)) {
+        const rows = await this._loadBoard({ board: 'champions' }, candidate, signal)
+        signal.throwIfAborted()
+
+        if (rows.length) {
+          patch = candidate
+          break
+        }
+      }
+
+      patch ??= versions.names[0]
+      versions.defaultPatch = patch
+    }
+
+    if (!patches.includes(patch)) {
+      patches.unshift(patch)
+    }
+
+    return { patch, patches }
+  }
+
+  private async _loadBoard(
+    selection: VersionBoard,
+    patch: string,
+    signal: AbortSignal,
+    refresh = false
+  ) {
+    const key = JSON.stringify([patch, selection])
+    if (refresh) {
+      this._boards.delete(key)
+    }
+
+    const cached = this._boards.get(key)
+    if (cached) {
+      return cached
+    }
+
+    let rows: MayhemRankData[]
+    switch (selection.board) {
+      case 'augments':
+        rows = await this.mayhem.augments(patch, signal, selection.rarity)
+        break
+      case 'items':
+        rows = await this.mayhem.items(patch, signal, selection.itemType)
+        break
+      case 'champions':
+        rows = await this.mayhem.champions(patch, signal)
+        break
+    }
+
+    if (!signal.aborted && rows.length) {
+      this._boards.set(key, rows)
+    }
+
+    return rows
   }
 
   loadRiftSection<K extends Qq101RiftSectionKey>(
@@ -83,7 +179,8 @@ export class Qq101ChampionDataLoader {
   async loadOverview(
     query: Qq101OverviewQuery,
     signal: AbortSignal,
-    selection: Qq101MayhemBoard = { board: 'champions' }
+    selection: Qq101MayhemBoard = { board: 'champions' },
+    refresh = false
   ): Promise<Qq101ChampionDataOverview> {
     if (query.mode === 'ranked') {
       const data = await this._api.getTierList(this._riftQuery(query, query.patch), { signal })
@@ -107,24 +204,37 @@ export class Qq101ChampionDataLoader {
       return { mode: 'classic', data }
     }
 
-    if (selection.board === 'augments') {
-      const data = await this._api.getMayhemAugments({ signal })
-
-      return { mode: 'aram_mayhem', board: 'augments', data }
-    }
-
     if (selection.board === 'synergies') {
       const data = await this._api.getMayhemPairSynergies(selection.query, { signal })
 
       return { mode: 'aram_mayhem', board: 'synergies', data }
     }
 
-    const data = await this._loadDatedChampions(
-      (date) => this._api.getMayhemChampions(date, { signal }),
-      signal
-    )
+    const versions = this._versions?.names ?? []
+    const index = versions.indexOf(query.patch!)
+    const previousPatch = index >= 0 ? versions[index + 1] : undefined
+    const [rows, previous] = await Promise.all([
+      this._loadBoard(selection, query.patch!, signal, refresh),
+      previousPatch
+        ? this._loadBoard(selection, previousPatch, signal).catch((error) => {
+            if (signal.aborted) {
+              throw error
+            }
 
-    return { mode: 'aram_mayhem', board: 'champions', data }
+            return []
+          })
+        : []
+    ])
+
+    const ranks = new Map(previous.map((row) => [row.id, row.rank] as const))
+
+    const data = rows.map((row) => {
+      const before = ranks.get(row.id)
+
+      return { ...row, change: before === undefined ? null : before - row.rank }
+    })
+
+    return { mode: 'aram_mayhem', board: selection.board, data }
   }
 
   private _dateBefore(days: number) {

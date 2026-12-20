@@ -1,43 +1,48 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-1 px-2 pt-1 pb-2">
-    <div class="query-filter-row">
-      <Qq101ModeSelect
-        :disabled="readOnly"
-        :value="view.mode"
-        :modes="['ranked', 'aram_mayhem']"
-        :loading="modeChange.status === 'loading'"
-        @update:value="changeMode($event)"
-      />
-      <template v-if="view.mode === 'ranked'">
-        <Qq101TierSelect
+    <SettingsSectionProvider :viewport="viewport">
+      <div
+        class="query-filter-row"
+        :class="{ 'border-la-line/10 items-center justify-between border-b pb-1': !championId }"
+      >
+        <ChampionSectionNavigation v-if="!championId" source="qq101" compact />
+        <Qq101ModeSelect
+          v-if="championId"
           :disabled="readOnly"
-          :value="view.tier"
-          @update:value="changePreferences({ tier: $event })"
+          :value="view.mode"
+          :modes="['ranked', 'aram_mayhem']"
+          :loading="modeChange.status === 'loading'"
+          @update:value="changeMode($event)"
         />
-        <Qq101PositionSelect
-          :value="view.position"
-          :positions="positions"
-          :disabled="readOnly || positions.length === 0"
-          :loading="view.sections.positions.status === 'loading'"
-          :placeholder="t('qq101.position')"
-          @update:value="changePosition($event)"
-        />
+        <template v-if="view.mode === 'ranked'">
+          <Qq101TierSelect
+            :disabled="readOnly"
+            :value="view.tier"
+            @update:value="changePreferences({ tier: $event })"
+          />
+          <Qq101PositionSelect
+            :value="view.position"
+            :positions="positions"
+            :disabled="readOnly || positions.length === 0"
+            :loading="view.sections.positions.status === 'loading'"
+            :placeholder="t('qq101.position')"
+            @update:value="changePosition($event)"
+          />
+        </template>
         <Qq101PatchSelect
-          class="version-filter"
+          class="version-filter ml-auto"
           :disabled="readOnly"
           :value="view.patch"
           :patches="patches"
           @update:value="changePreferences({ patch: $event })"
         />
-      </template>
-    </div>
-    <SettingsSectionProvider :viewport="viewport">
-      <ChampionSectionNavigation source="qq101" />
+      </div>
+      <ChampionSectionNavigation v-if="championId" source="qq101" />
       <NScrollbar ref="scrollbar" class="min-h-0 flex-1" content-class="flex min-h-full flex-col">
-        <ChampionTabFrame :champion-id="view.championId" content-class="gap-3">
+        <ChampionTabFrame :champion-id="championId" content-class="gap-3">
           <ChampionTabHeader
             v-if="!positionGate"
-            :champion-id="view.championId"
+            :champion-id="championId"
             :tier="
               summary && 'strengthTier' in summary && summary.strengthTier
                 ? Number(summary.strengthTier.slice(1))
@@ -54,7 +59,43 @@
                 : null
             "
           >
+            <template v-if="view.mode === 'aram_mayhem'" #identity>
+              <AugmentDisplay
+                v-if="view.kind === 'augment'"
+                :augment-id="view.entityId"
+                :size="56"
+                class="shrink-0"
+              />
+              <ItemDisplay v-else :item-id="view.entityId" :size="48" class="shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xl font-bold wrap-break-word">
+                  {{
+                    view.kind === 'augment'
+                      ? resources.augments.name(view.entityId)
+                      : (resources.items.display(view.entityId)?.name ?? view.entityId)
+                  }}
+                </div>
+                <div class="text-la-fg/65 mt-1 text-xs">
+                  {{
+                    summary && 'rarity' in summary && summary.rarity
+                      ? t(`qq101.rarities.${summary.rarity}`)
+                      : t(`qq101.columns.${view.kind}`)
+                  }}
+                </div>
+              </div>
+            </template>
             <template v-if="summary">
+              <ChampionTabHeaderStat
+                v-if="'reliable' in summary"
+                :label="t('qq101.columns.reliable')"
+                >{{ summary.reliable > 0 ? '+' : ''
+                }}{{ percent(summary.reliable) }}</ChampionTabHeaderStat
+              >
+              <ChampionTabHeaderStat
+                v-if="'games' in summary && !('banRate' in summary)"
+                :label="t('qq101.details.games')"
+                >{{ formatCount(summary.games) }}</ChampionTabHeaderStat
+              >
               <ChampionTabHeaderStat
                 :label="t('qq101.details.winRate')"
                 :color="getWinRateColor(summary.winRate)"
@@ -71,18 +112,18 @@
             </template>
           </ChampionTabHeader>
           <SectionRequestStatus
-            v-if="view.mode === 'aram_mayhem' && view.summary.status === 'error'"
+            v-if="view.mode === 'aram_mayhem' && view.sections.summary.status === 'error'"
             status="error"
             @retry="retry('summary')"
           />
           <SectionRequestStatus
             v-if="modeChange.status === 'error'"
             status="error"
-            @retry="changeMode('ranked')"
+            @retry="changeMode(view.mode === 'ranked' ? 'aram_mayhem' : 'ranked')"
           />
           <ChampionTabPlaceholder
-            v-if="positionGate"
-            :champion-id="view.championId"
+            v-if="positionGate && championId"
+            :champion-id="championId"
             :loading="positionGate === 'loading'"
             :description="
               t(
@@ -224,6 +265,39 @@
                           </AugmentRarityRadio>
                         </NFlex>
                       </NRadioGroup>
+                      <Qq101StageSelect
+                        v-if="
+                          panel.key === 'heroAugments' &&
+                          view.mode === 'aram_mayhem' &&
+                          view.kind === 'champion'
+                        "
+                        class="w-27!"
+                        :value="view.stage"
+                        :disabled="panel.state.status === 'loading'"
+                        @update:value="changeAugmentStage"
+                      />
+                      <NRadioGroup
+                        v-if="panel.key === 'augmentHeroes'"
+                        v-model:value="gain"
+                        size="small"
+                      >
+                        <NFlex :size="12" class="justify-end">
+                          <NRadio v-for="value in gains" :key="value" :value="value">
+                            {{ t(value === 'all' ? 'qq101.all' : `qq101.details.${value}`) }}
+                          </NRadio>
+                        </NFlex>
+                      </NRadioGroup>
+                      <NRadioGroup
+                        v-if="section.title === 'relations'"
+                        v-model:value="relation"
+                        size="small"
+                      >
+                        <NFlex :size="12" class="justify-end">
+                          <NRadio v-for="value in relations" :key="value" :value="value">
+                            {{ t(`qq101.details.${value}`) }}
+                          </NRadio>
+                        </NFlex>
+                      </NRadioGroup>
                       <ImportItemSetButton
                         v-if="section.itemBuilds && section.rows.length"
                         :action="importItemSet"
@@ -248,6 +322,8 @@
                   <RecommendationList
                     v-else
                     :section="section"
+                    :mayhem="view.mode === 'aram_mayhem'"
+                    @open="openMayhem"
                     :rows="
                       section.rows.slice(
                         0,
@@ -351,8 +427,12 @@
   </div>
 </template>
 <script setup lang="ts">
+import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
+import ItemDisplay from '@renderer-shared/components/widgets/ItemDisplay.vue'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import '@secondary-window/components/query-filter/filter-row.css'
+import Qq101StageSelect from '../filters/Qq101StageSelect.vue'
 import Qq101ModeSelect from '../filters/Qq101ModeSelect.vue'
 import Qq101TierSelect from '../filters/Qq101TierSelect.vue'
 import Qq101PatchSelect from '../filters/Qq101PatchSelect.vue'
@@ -374,7 +454,7 @@ import ChampionTabHeaderStat from '@secondary-window/components/champion-tab/Cha
 import { useQq101Page } from '../context'
 import { useTranslation } from 'i18next-vue'
 import kebabCase from 'lodash/kebabCase'
-import { NButton, NFlex, NRadioGroup, NScrollbar } from 'naive-ui'
+import { NButton, NFlex, NRadio, NRadioGroup, NScrollbar } from 'naive-ui'
 import { computed, ref } from 'vue'
 import RecommendationList from './RecommendationList.vue'
 import WinRateChart from './WinRateChart.vue'
@@ -397,9 +477,11 @@ const {
   changeMode,
   changePreferences,
   changePosition,
+  changeAugmentStage,
   retry,
   applyRunes,
   importItemSet,
+  openMayhem,
   openChampion
 } = useQq101Page()
 
@@ -409,6 +491,11 @@ const lcs = useLeagueClientStore()
 const viewport = useScrollbarViewport('scrollbar')
 
 const view = computed(() => page.value.view!)
+const resources = useAkariResourceProvider()
+const championId = computed(() =>
+  view.value.mode === 'ranked' || view.value.kind === 'champion' ? page.value.entityId : undefined
+)
+
 const modeChange = computed(() => page.value.modeChange)
 const readOnly = computed(() => Boolean(page.value.currentGame))
 
@@ -423,7 +510,7 @@ const summary = computed(() => {
       : null
   }
 
-  return data.summary.status === 'ready' ? data.summary.data.champions[0] : null
+  return data.sections.summary.status === 'ready' ? data.sections.summary.data[0] : null
 })
 
 const positionGate = computed(() => {
@@ -461,7 +548,15 @@ const toggleSection = (key: string, expanded: boolean) => {
 const augmentRarities = ['all', 'kSilver', 'kGold', 'kPrismatic'] as const
 const rarity = ref('all')
 
-const panels = computed(() => detailPanels(view.value, rarity.value))
+const relations = ['allies', 'counters', 'countered'] as const
+const relation = ref<(typeof relations)[number]>('allies')
+
+const gains = ['all', 'positive', 'negative'] as const
+const gain = ref<(typeof gains)[number]>('positive')
+
+const panels = computed(() =>
+  detailPanels(view.value, { quality: rarity.value, relation: relation.value, gain: gain.value })
+)
 
 const positions = computed(() =>
   view.value.mode === 'ranked' && view.value.sections.positions.status === 'ready'

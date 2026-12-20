@@ -12,7 +12,6 @@
       flex-height
       virtual-scroll
       size="small"
-      @update:sorter="handleSort"
     >
       <template #empty><NEmpty :description="t('qq101.empty')" /></template>
     </NDataTable>
@@ -28,6 +27,8 @@ import ChampionLink from '@secondary-window/components/champion-statistics/Champ
 import PositionLabels from '@secondary-window/components/champion-statistics/PositionLabels.vue'
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
 import AugmentDisplay from '@renderer-shared/components/widgets/AugmentDisplay.vue'
+import type { MayhemKind } from '@shared/data-adapter/qq101/mayhem'
+import ItemDisplay from '@renderer-shared/components/widgets/ItemDisplay.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
@@ -37,18 +38,16 @@ import { useElementSize } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import {
   NDataTable,
-  NButton,
   NEllipsis,
   NEmpty,
   NIcon,
   NInput,
-  NPopover,
   NTag,
   type DataTableColumns,
-  type DataTableCreateRowProps,
-  type DataTableSortState
+  type DataTableCreateRowProps
 } from 'naive-ui'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import type { RankingBoard } from '@secondary-window/shards/champion-data/qq101/types'
 import type { RankingRow } from './rankings'
 import TierBadge from '@secondary-window/components/champion-statistics/TierBadge.vue'
 import { useWinRateTheme } from '@secondary-window/components/champion-statistics/theme'
@@ -62,16 +61,24 @@ const {
 } = defineProps<{
   rows: RankingRow[]
   mode: string
-  board: string
+  board: RankingBoard
   loading?: boolean
   classicLanes?: Qq101AkariData<'lanes'>['champions']
 }>()
 
-const INLINE_CHAMPION_LIMIT = 8
+const columnName = {
+  champions: 'champion',
+  items: 'item',
+  augments: 'augment',
+  synergies: 'pair'
+} as const
 
 const resources = useAkariResourceProvider()
 
-const emit = defineEmits<{ champion: [id: number, position?: string] }>()
+const emit = defineEmits<{
+  open: [kind: MayhemKind, id: number]
+  champion: [id: number, position?: string]
+}>()
 
 const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
@@ -86,16 +93,13 @@ const {
   handleCompositionStart,
   handleCompositionEnd
 } = useCompositionAwareInput()
-const sort = ref<DataTableSortState | null>(null)
+const nameOf = (row: RankingRow, id: number) => {
+  if (row.kind === 'item') {
+    return resources.items.display(id)?.name ?? String(id)
+  }
 
-const useWinRank = computed(
-  () => board === 'augments' && sort.value?.columnKey === 'winRate' && sort.value.order
-)
-
-const changeOf = (row: RankingRow) => (useWinRank.value ? (row.winChange ?? null) : row.change)
-
-const nameOf = (row: RankingRow, id: number) =>
-  row.kind === 'augment' ? resources.augments.name(id) : resources.champions.name(id)
+  return row.kind === 'augment' ? resources.augments.name(id) : resources.champions.name(id)
+}
 
 const filteredRows = computed(() => {
   const query = committedValue.value.trim().toLocaleLowerCase()
@@ -110,7 +114,9 @@ const filteredRows = computed(() => {
         [
           nameOf(row, id),
           String(id),
-          ...(row.kind === 'augment' ? [] : resources.champions.searchKeywords(id))
+          ...(row.kind === 'augment' || row.kind === 'item'
+            ? []
+            : resources.champions.searchKeywords(id))
         ].some((name) => name.toLocaleLowerCase().includes(query))
       )
   )
@@ -119,12 +125,10 @@ const filteredRows = computed(() => {
 const percent = (value: number | null | undefined) =>
   value == null ? '—' : `${(value * 100).toFixed(2)}%`
 
-const handleSort = (value: DataTableSortState | DataTableSortState[] | null) => {
-  sort.value = Array.isArray(value) ? (value[0] ?? null) : value
-}
-
 const hasBan = computed(() => mode === 'ranked' || mode === 'classic')
-const hasTier = computed(() => hasBan.value || (mode === 'aram_mayhem' && board === 'champions'))
+const hasTier = computed(
+  () => hasBan.value || board === 'items' || (mode === 'aram_mayhem' && board === 'champions')
+)
 
 const tableWidth = computed(() =>
   compact.value ? (hasTier.value ? 420 : 360) : expanded.value ? 760 : 620
@@ -138,16 +142,22 @@ const positionLabel = (position: string) => ({
 })
 
 const changeLabel = (row: RankingRow) => {
-  const value = changeOf(row)
+  const value = row.change
   return value == null ? '—' : value === 0 ? '−' : `${value > 0 ? '↑' : '↓'} ${Math.abs(value)}`
 }
 
 const rowProps: DataTableCreateRowProps<RankingRow> = (row) =>
-  row.kind === 'champion' && (mode === 'ranked' || mode === 'aram_mayhem')
+  mode === 'ranked' || (mode === 'aram_mayhem' && row.kind !== 'pair')
     ? {
         style: { cursor: 'pointer' },
         onClick: () => {
-          if (!loading) {
+          if (loading) {
+            return
+          }
+
+          if (row.kind === 'augment' || row.kind === 'item') {
+            emit('open', row.kind, row.ids[0])
+          } else {
             emit('champion', row.ids[0], row.position)
           }
         }
@@ -155,77 +165,35 @@ const rowProps: DataTableCreateRowProps<RankingRow> = (row) =>
     : { class: 'readonly-row' }
 
 const renderName = (row: RankingRow) => {
-  if (row.kind === 'augment') {
-    const augmentId = row.ids[0]
-    const change = changeOf(row)
-    const { championIds } = row.info
-    const remaining = championIds.length - INLINE_CHAMPION_LIMIT
+  if (
+    row.kind === 'augment' ||
+    row.kind === 'item' ||
+    (row.kind === 'champion' && row.info.mode === 'aram_mayhem')
+  ) {
+    const { kind, change } = row
+    const id = row.ids[0]
 
     return (
       <div class="flex min-w-0 items-center gap-2">
-        <AugmentDisplay augmentId={augmentId} size={42} class="shrink-0" />
+        {kind === 'augment' ? (
+          <AugmentDisplay augmentId={id} size={32} class="shrink-0" />
+        ) : kind === 'item' ? (
+          <ItemDisplay itemId={id} size={30} class="shrink-0" />
+        ) : (
+          <ChampionIcon championId={id} class="size-8 shrink-0 rounded-xs" />
+        )}
 
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <NEllipsis class="min-w-0">{resources.augments.name(augmentId)}</NEllipsis>
-            {change ? (
-              <NTag
-                size="small"
-                bordered={false}
-                type={change > 0 ? 'success' : 'error'}
-                class="h-4! shrink-0 px-1! text-[10px]! leading-4!"
-              >
-                {changeLabel(row)}
-              </NTag>
-            ) : null}
-          </div>
-
-          {championIds.length > 0 ? (
-            <div class="flex items-center gap-0.5">
-              {championIds.slice(0, INLINE_CHAMPION_LIMIT).map((id) => (
-                <NButton
-                  key={id}
-                  text
-                  class="min-w-0 shrink!"
-                  disabled={loading}
-                  aria-label={resources.champions.name(id)}
-                  onClick={() => emit('champion', id)}
-                >
-                  <ChampionIcon
-                    championId={id}
-                    class="aspect-square h-auto w-5 max-w-full rounded-xs"
-                  />
-                </NButton>
-              ))}
-              {remaining > 0 ? (
-                <NPopover trigger="hover" scrollable class="max-h-64">
-                  {{
-                    trigger: () => (
-                      <NButton
-                        text
-                        class="shrink-0 px-1 text-xs"
-                        aria-label={t('qq101.showAllBestChampions')}
-                      >
-                        +{remaining}
-                      </NButton>
-                    ),
-
-                    default: () => (
-                      <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                        {championIds.map((id) => (
-                          <ChampionLink
-                            key={id}
-                            championId={id}
-                            disabled={loading}
-                            onSelect={() => emit('champion', id)}
-                          />
-                        ))}
-                      </div>
-                    )
-                  }}
-                </NPopover>
-              ) : null}
-            </div>
+        <div class="flex min-w-0 items-center gap-1.5">
+          <NEllipsis class="min-w-0">{nameOf(row, id)}</NEllipsis>
+          {change ? (
+            <NTag
+              size="small"
+              bordered={false}
+              type={change > 0 ? 'success' : 'error'}
+              class="h-4! shrink-0 px-1! text-[10px]! leading-4!"
+            >
+              {changeLabel(row)}
+            </NTag>
           ) : null}
         </div>
       </div>
@@ -299,19 +267,12 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     {
       ...rankColumnPresentation,
       width: board === 'synergies' ? 50 : rankColumnPresentation.width,
-      render: (row, index) =>
-        row.kind === 'augment'
-          ? ((useWinRank.value ? row.winRank : row.rank) ?? '—')
-          : row.kind === 'pair'
-            ? (row.rank ?? '—')
-            : index + 1
+      render: (row, index) => (mode === 'aram_mayhem' ? (row.rank ?? '—') : index + 1)
     },
     {
-      title: t(
-        `qq101.columns.${board === 'augments' ? 'augment' : board === 'synergies' ? 'pair' : 'champion'}`
-      ),
+      title: t(`qq101.columns.${columnName[board]}`),
       key: 'name',
-      minWidth: isPairBoard ? 128 : compact.value ? 142 : 170,
+      minWidth: isPairBoard || board === 'items' ? 128 : compact.value ? 142 : 170,
       filter: true,
       filterMultiple: false,
       filterOptionValue: committedValue.value || null,
@@ -350,7 +311,7 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     result.push({
       title: t('qq101.columns.tier'),
       key: 'tier',
-      width: 64,
+      width: board === 'items' && compact.value ? 56 : 64,
       align: 'center',
       sorter: (a, b) => (a.tier ?? 'Z').localeCompare(b.tier ?? 'Z'),
 
@@ -371,6 +332,17 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     })
   }
 
+  if (board === 'items' || board === 'augments') {
+    result.push({
+      title: t('qq101.columns.reliable'),
+      key: 'reliable',
+      width: compact.value ? 92 : 104,
+      align: 'center',
+      sorter: (a, b) => a.reliable! - b.reliable!,
+      render: (row) => (row.reliable! > 0 ? '+' : '') + percent(row.reliable)
+    })
+  }
+
   for (const metric of [
     'winRate',
     'pickRate',
@@ -381,7 +353,7 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
         ? t(metric === 'winRate' ? 'qq101.columns.duoWinRate' : 'qq101.columns.duoPickRate')
         : t(`qq101.columns.${metric}`),
       key: metric,
-      width: isPairBoard ? 106 : compact.value ? 82 : 96,
+      width: isPairBoard ? 106 : compact.value ? 78 : 96,
       align: 'center',
       sorter: (a, b) => (a[metric] ?? -Infinity) - (b[metric] ?? -Infinity),
 
@@ -393,16 +365,16 @@ const columns = computed<DataTableColumns<RankingRow>>(() => {
     })
   }
 
-  if (board === 'champions' && expanded.value) {
+  if (board === 'champions' && mode !== 'aram_mayhem' && expanded.value) {
     result.push({
       title: t('qq101.columns.change'),
       key: 'change',
       width: 100,
       align: 'right',
-      sorter: (a, b) => (changeOf(a) ?? -Infinity) - (changeOf(b) ?? -Infinity),
+      sorter: (a, b) => (a.change ?? -Infinity) - (b.change ?? -Infinity),
 
       render: (row) => {
-        const value = changeOf(row)
+        const value = row.change
         return <span class={value && value > 0 ? '' : 'opacity-50'}>{changeLabel(row)}</span>
       }
     })

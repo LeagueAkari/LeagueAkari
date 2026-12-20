@@ -18,7 +18,7 @@ const meta = {
       const position = parameters.jungle ? 'JUNGLE' : 'MIDDLE'
       const championId = parameters.jungle ? 64 : 55
       const query: Qq101HeroQuery = parameters.mayhem
-        ? { mode: 'aram_mayhem' }
+        ? { mode: 'aram_mayhem', kind: 'champion', patch: '16.23' }
         : { mode: 'ranked', position, tier: 255, patch: '16.23' }
 
       const view = ref(loadingDetailView(championId, query))
@@ -82,7 +82,7 @@ const meta = {
         pageId,
         pageState: computed(() => ({
           id: pageId.value,
-          championId,
+          entityId: championId,
           query,
           view: view.value,
           modeChange: { status: 'idle' as const }
@@ -93,7 +93,9 @@ const meta = {
         changeMode: noop,
         changePreferences: noop,
         changePosition: noop,
+        changeAugmentStage: noop,
         openChampion: noop,
+        openMayhem: noop,
         applyRunes: noop,
         importItemSet: computed(() => noop)
       })

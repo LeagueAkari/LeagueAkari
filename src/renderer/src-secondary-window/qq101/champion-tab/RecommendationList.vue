@@ -17,7 +17,34 @@
       >
         <div v-if="!isMetric(section.columns[cellIndex])" class="min-w-0">
           <template v-if="cell.kind === 'entities'">
-            <ItemBuildDisplay v-if="cell.entity === 'item'" :item-ids="cell.ids" />
+            <NButton
+              v-if="section.title === 'weapons'"
+              text
+              class="max-w-full text-xs!"
+              @click="emit('open', 'item', cell.ids[0])"
+            >
+              <ItemBuildDisplay :item-ids="cell.ids" />
+              <NEllipsis class="ml-1 min-w-0">
+                {{ resources.items.display(cell.ids[0])?.name ?? `#${cell.ids[0]}` }}
+              </NEllipsis>
+            </NButton>
+            <RecommendationSequence
+              v-else-if="cell.entity === 'item' && mayhem"
+              :items="cell.ids"
+              ordered
+            >
+              <template #default="{ item: id }">
+                <NButton
+                  text
+                  :aria-label="resources.items.display(id)?.name ?? String(id)"
+                  @click="emit('open', 'item', id)"
+                >
+                  <ItemDisplay v-if="resources.items.display(id)" :item-id="id" :size="24" />
+                  <span v-else class="text-xs">#{{ id }}</span>
+                </NButton>
+              </template>
+            </RecommendationSequence>
+            <ItemBuildDisplay v-else-if="cell.entity === 'item'" :item-ids="cell.ids" />
             <SummonerSpellsDisplay v-else-if="cell.entity === 'spell'" :spell-ids="cell.ids" />
             <PerkSelection v-else-if="cell.entity === 'perk'" :perk-ids="cell.ids" />
             <div v-else class="flex min-w-0 flex-wrap items-center gap-1">
@@ -27,7 +54,9 @@
                   :champion-id="id"
                   @select="emit('champion', $event)"
                 />
-                <AugmentLabel v-else :augment-id="id" />
+                <NButton v-else text class="min-w-0" @click="emit('open', 'augment', id)">
+                  <AugmentLabel :augment-id="id" />
+                </NButton>
               </template>
             </div>
           </template>
@@ -46,6 +75,9 @@
             :rank="tierIcons[cell.value]"
             :label="t(`qq101.tiers.${cell.value}`)"
           />
+          <span v-else-if="cell.kind === 'stage'">{{
+            t('qq101.details.stage', { stage: cell.value })
+          }}</span>
           <span v-else-if="cell.kind === 'text'" class="leading-6">{{ cell.text || '—' }}</span>
         </div>
       </template>
@@ -76,6 +108,10 @@ import {
   useTierTheme
 } from '@secondary-window/components/champion-statistics/theme'
 import { useTranslation } from 'i18next-vue'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
+import RecommendationSequence from '@secondary-window/components/champion-statistics/RecommendationSequence.vue'
+import ItemDisplay from '@renderer-shared/components/widgets/ItemDisplay.vue'
+import { NButton, NEllipsis } from 'naive-ui'
 import AugmentLabel from '@secondary-window/components/champion-statistics/AugmentLabel.vue'
 import ChampionLink from '@secondary-window/components/champion-statistics/ChampionLink.vue'
 import ItemBuildDisplay from '@secondary-window/components/champion-statistics/ItemBuildDisplay.vue'
@@ -89,10 +125,11 @@ import FilterLabel from '@secondary-window/components/query-filter/FilterLabel.v
 import { tierIcons } from '../filters/tiers'
 import { computed } from 'vue'
 
-const { section } = defineProps<{ section: DetailTable; rows: DetailCell[][] }>()
+const { section } = defineProps<{ mayhem?: boolean; section: DetailTable; rows: DetailCell[][] }>()
 
-const emit = defineEmits<{ champion: [id: number] }>()
+const emit = defineEmits<{ open: [kind: 'augment' | 'item', id: number]; champion: [id: number] }>()
 
+const resources = useAkariResourceProvider()
 const { t } = useTranslation()
 const { getWinRateColor } = useWinRateTheme()
 const { getTierColors } = useTierTheme()
@@ -106,7 +143,17 @@ const abilities = (row: DetailCell[], index: number) => {
 }
 
 const isMetric = (key: string) =>
-  ['pickRate', 'winRate', 'banRate', 'games', 'rank', 'grade', 'share', 'matchupRate'].includes(key)
+  [
+    'lift',
+    'pickRate',
+    'winRate',
+    'banRate',
+    'games',
+    'rank',
+    'grade',
+    'share',
+    'matchupRate'
+  ].includes(key)
 
 const metricStyle = (key: string, value: string) => {
   if (key === 'winRate') {

@@ -1,10 +1,19 @@
 import type { Qq101RendererContext } from '@secondary-window/qq101/source-context'
 import { formatError } from '@shared/utils/errors'
 import { isAbortError } from '@shared/utils/queue-keeper'
+import { shallowReactive } from 'vue'
 
 import { CHAMPION_DATA_RENDERER_NAMESPACE } from '../context'
 import type { Qq101ChampionDataLoader } from './data-loader'
-import type { Qq101DetailSectionKey, Qq101DetailView, Qq101HeroQuery, Qq101Section } from './types'
+import type {
+  MayhemSectionKey,
+  MayhemView,
+  Qq101DetailSectionKey,
+  Qq101DetailView,
+  Qq101HeroQuery,
+  Qq101RiftSectionKey,
+  Qq101Section
+} from './types'
 
 const SECTION_KEYS = [
   'positions',
@@ -21,16 +30,51 @@ const SECTION_KEYS = [
 ] as const
 
 export function loadingDetailView(
-  championId: number,
+  entityId: number,
   query: Qq101HeroQuery,
-  position = query.mode === 'ranked' ? query.position : null
+  position = query.mode === 'ranked' ? query.position : null,
+  previous?: Qq101DetailView | null
 ): Qq101DetailView {
   if (query.mode === 'aram_mayhem') {
-    return {
-      mode: query.mode,
-      championId,
-      summary: { status: 'idle' },
-      recommendations: { status: 'idle' }
+    const idle = { status: 'idle' } as const
+
+    switch (query.kind) {
+      case 'champion':
+        return {
+          ...query,
+          kind: 'champion',
+          entityId,
+          stage:
+            previous?.mode === 'aram_mayhem' && previous.kind === 'champion'
+              ? previous.stage
+              : 'all',
+          sections: {
+            summary: idle,
+            heroAugments: idle,
+            heroItems: idle,
+            combos: idle,
+            relations: idle,
+            spells: idle,
+            weapons: idle
+          }
+        }
+
+      case 'augment':
+        return {
+          ...query,
+          kind: 'augment',
+          entityId,
+          sections: {
+            summary: idle,
+            augmentHeroes: idle,
+            timing: idle,
+            relatives: idle,
+            confront: idle
+          }
+        }
+
+      case 'item':
+        return { ...query, kind: 'item', entityId, sections: { summary: idle, itemHeroes: idle } }
     }
   }
 
@@ -40,7 +84,7 @@ export function loadingDetailView(
 
   return {
     mode: query.mode,
-    championId,
+    championId: entityId,
     position: position && position !== 'ALL' ? position : null,
     patch: query.patch,
     tier: query.tier,
@@ -89,7 +133,7 @@ export class Qq101DetailsController {
     this._setView(null)
   }
 
-  async select(championId: number, position?: string) {
+  async select(entityId: number, position?: string) {
     const preferences = this._page?.query
 
     if (!preferences || !this._context.canRequest) {
@@ -101,14 +145,17 @@ export class Qq101DetailsController {
     const controller = new AbortController()
     this._abortController = controller
 
-    const view = loadingDetailView(championId, preferences, position)
-    this._setView(view)
-
+    const view = loadingDetailView(entityId, preferences, position, this._page?.view)
     if (view.mode === 'aram_mayhem') {
-      await Promise.all([this.retry('recommendations'), this.retry('summary')])
+      view.sections = shallowReactive(view.sections)
+      this._setView(view)
+
+      const keys = Object.keys(view.sections) as MayhemSectionKey[]
+      await Promise.all(keys.map((key) => this.retry(key)))
       return
     }
 
+    this._setView(view)
     await this.retry('positions', false)
 
     if (controller.signal.aborted) {
@@ -146,46 +193,17 @@ export class Qq101DetailsController {
     }
 
     if (view.mode === 'aram_mayhem') {
-      if (key === 'summary') {
-        if (view.summary.status === 'loading') {
-          return
-        }
-
-        this._setView({ ...view, summary: { status: 'loading' } })
-
-        const summary = await this._run(
-          () => this._loader.loadMayhemSummary(view.championId, signal),
-          key,
-          signal
-        )
-        const current = this._page?.view
-        if (!signal.aborted && current?.mode === 'aram_mayhem') {
-          this._setView({ ...current, summary })
-        }
-
-        return
-      }
-
-      if (key !== 'recommendations' || view.recommendations.status === 'loading') {
-        return
-      }
-
-      this._setView({ ...view, recommendations: { status: 'loading' } })
-
-      const result = await this._run(
-        () => this._loader.loadMayhemDetails(view.championId, signal),
-        key,
-        signal
-      )
-      const current = this._page?.view
-      if (!signal.aborted && current?.mode === 'aram_mayhem') {
-        this._setView({ ...current, recommendations: result })
-      }
+      await this._loadMayhem(view, key as MayhemSectionKey, signal)
 
       return
     }
 
-    if (key === 'recommendations' || key === 'summary' || view.sections[key].status === 'loading') {
+    if (!(key in view.sections)) {
+      return
+    }
+
+    const section = key as Qq101RiftSectionKey
+    if (view.sections[section].status === 'loading') {
       return
     }
 
@@ -209,7 +227,7 @@ export class Qq101DetailsController {
     const result = await this._run(
       () =>
         this._loader.loadRiftSection(
-          key,
+          section,
           {
             patch: view.patch,
             tier: view.tier,
@@ -246,6 +264,52 @@ export class Qq101DetailsController {
     }
   }
 
+  async changeAugmentStage(stage: number | 'all') {
+    const view = this._page?.view
+    if (
+      view?.mode !== 'aram_mayhem' ||
+      view.kind !== 'champion' ||
+      view.sections.heroAugments.status === 'loading'
+    ) {
+      return
+    }
+
+    this._setView({ ...view, stage })
+
+    await this.retry('heroAugments')
+  }
+
+  private async _loadMayhem(view: MayhemView, key: MayhemSectionKey, signal: AbortSignal) {
+    const sections: Partial<Record<MayhemSectionKey, Qq101Section<unknown>>> = view.sections
+    if (sections[key]?.status === 'loading') {
+      return
+    }
+
+    sections[key] = { status: 'loading' }
+
+    const { mayhem } = this._loader
+    const { patch, entityId, kind } = view
+    const result = await this._run<unknown>(
+      () => {
+        if (key === 'summary') {
+          return mayhem.summary(kind, patch, entityId, signal)
+        }
+
+        if (key === 'heroAugments' && view.kind === 'champion') {
+          return mayhem.heroAugments(patch, entityId, signal, view.stage)
+        }
+
+        return mayhem[key](patch, entityId, signal)
+      },
+      key,
+      signal
+    )
+
+    if (!signal.aborted) {
+      sections[key] = result
+    }
+  }
+
   private async _run<T>(
     load: () => Promise<T>,
     key: string,
@@ -263,7 +327,7 @@ export class Qq101DetailsController {
       const page = this._page!
       this._context.logger.warn(
         CHAMPION_DATA_RENDERER_NAMESPACE,
-        `QQ101 ${key} failed for champion ${page.championId}`,
+        `QQ101 ${key} failed for entity ${page.entityId}`,
         page.query,
         message
       )

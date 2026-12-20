@@ -30,7 +30,11 @@
       :preferences="preferences"
       :loaded-preferences="state.loadedPreferences"
       :overview="state.overview"
-      :patches="state.patches"
+      :patches="preferences.mode === 'aram_mayhem' ? state.mayhemPatches : state.patches"
+      :item-type="state.itemType"
+      :rarity="state.rarity"
+      @update:rarity="controller.changeRarity($event)"
+      @update:item-type="controller.changeItemType($event)"
       :loading="state.isLoading"
       :error="state.error"
       :classic-lanes="state.classicLanes"
@@ -40,6 +44,7 @@
       @change="controller.changePreferences($event)"
       @refresh="refreshPage('rankings')"
       @champion="(id, position) => controller.selectChampion(id, position)"
+      @open="(kind, id) => controller.pages.openMayhem(kind, id, state.loadedPreferences!.patch!)"
       @query-pairs="controller.queryPairs($event)"
     />
     <Qq101Page

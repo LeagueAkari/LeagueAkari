@@ -24,7 +24,6 @@ function setup() {
   )
   const loadOverview = vi.fn()
   const loadPatches = vi.fn<Qq101ChampionDataLoader['loadPatches']>()
-  const loadMayhemDetails = vi.fn(async () => ({ date: '20261006', augments: [{ augmentId: 1 }] }))
   const logger = { warn: vi.fn() }
   const controller = new Qq101ChampionDataController(
     {
@@ -43,8 +42,7 @@ function setup() {
       })),
       loadRiftSection,
       loadOverview,
-      loadPatches,
-      loadMayhemDetails
+      loadPatches
     } as unknown as Qq101ChampionDataLoader,
     { setRunes: vi.fn() }
   )
@@ -77,7 +75,7 @@ describe('QQ101 hero browsing', () => {
 
     expect(controller.pages.currentGamePage).toMatchObject({
       id,
-      championId: 1,
+      entityId: 1,
       query: { ...query, patch: '16.20' },
       view: { championId: 1, patch: '16.20' }
     })
@@ -247,7 +245,7 @@ describe('QQ101 hero browsing', () => {
     await controller.selectChampion(86, 'TOP')
     late.resolve({ championId: 103, date: '', positions: [{ position: 'MIDDLE', share: 1 }] })
     await abandoned
-    expect(state.detailView?.championId).toBe(86)
+    expect(state.detailView).toMatchObject({ championId: 86 })
     controller.pages.close(state.pages.activeId)
     expect(state.detailView).toBeNull()
   })

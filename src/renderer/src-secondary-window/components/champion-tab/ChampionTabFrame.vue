@@ -27,11 +27,11 @@ const {
   championId,
   visible = true,
   contentClass = ''
-} = defineProps<{ championId: number; visible?: boolean; contentClass?: string }>()
+} = defineProps<{ championId?: number; visible?: boolean; contentClass?: string }>()
 
 const resources = useAkariResourceProvider()
 const splashLoaded = ref(false)
-const splashPath = computed(() => resources.champions.baseSplash(championId))
+const splashPath = computed(() => (championId ? resources.champions.baseSplash(championId) : null))
 watch(splashPath, () => {
   splashLoaded.value = false
 })

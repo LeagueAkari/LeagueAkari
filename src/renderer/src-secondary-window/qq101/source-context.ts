@@ -11,6 +11,7 @@ import type {
 } from '@secondary-window/shards/champion-data/qq101/types'
 import type { ChampionDataCommands } from '@secondary-window/shards/champion-data/source-contract'
 import { useChampionDataStore } from '@secondary-window/shards/champion-data/store'
+import type { MayhemItemType, MayhemRarity } from '@shared/data-adapter/qq101/mayhem'
 import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
 import { Qq101DataSource } from '@shared/data-sources/qq101'
 import type { Qq101HttpApiAxiosHelper, Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
@@ -46,7 +47,10 @@ export function createQq101SourceState() {
 
     classicLanes: { status: 'idle' } as Qq101Section<Qq101AkariData<'lanes'>>,
     pairQuery: { championId: null, firstRole: 'all', secondRole: 'all' } as Qq101PairQuery,
-    board: 'champions' as RankingBoard
+    rarity: 'all' as MayhemRarity,
+    itemType: 'all' as MayhemItemType,
+    mayhemPatches: [] as string[],
+    board: 'augments' as RankingBoard
   })
 }
 

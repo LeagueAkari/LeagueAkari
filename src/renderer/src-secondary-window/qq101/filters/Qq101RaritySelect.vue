@@ -17,19 +17,15 @@ import { NSelect } from 'naive-ui'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 
-const { includeUnknown } = defineProps<{
-  value: string
-  includeUnknown?: boolean
-}>()
-const emit = defineEmits<FilterSelectEvents<string>>()
+import type { MayhemRarity } from '@shared/data-adapter/qq101/mayhem'
+
+defineProps<{ value: MayhemRarity }>()
+const emit = defineEmits<FilterSelectEvents<MayhemRarity>>()
 
 const { t } = useTranslation()
 
 const options = computed(() => {
-  const values = ['all', 'kSilver', 'kGold', 'kPrismatic']
-  if (includeUnknown) {
-    values.push('unknown')
-  }
+  const values = ['all', 'kSilver', 'kGold', 'kPrismatic'] as const
 
   return values.map((value) => ({
     value,

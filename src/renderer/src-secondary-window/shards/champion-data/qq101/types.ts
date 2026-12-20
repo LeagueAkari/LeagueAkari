@@ -1,13 +1,20 @@
+import type { MayhemItemType, MayhemKind, MayhemRarity } from '@shared/data-adapter/qq101/mayhem'
 import type { Qq101AkariData } from '@shared/data-adapter/qq101/protocol'
+import type { MayhemDataSource } from '@shared/data-sources/qq101/mayhem'
 import type { Qq101PairQuery } from '@shared/http-api-axios-helper/qq101'
 import type { CurrentGamePage } from '@shared/shards/champion-data/automation'
 import type { Qq101ChampionDataPreferences } from '@shared/types/champion-data'
 
 export type Qq101OverviewQuery = Qq101ChampionDataPreferences &
-  ({ mode: 'ranked'; patch: string } | { mode: 'classic' | 'aram' | 'aram_mayhem'; patch: null })
+  (
+    | { mode: 'ranked'; patch: string }
+    | { mode: 'aram_mayhem'; patch: string | null }
+    | { mode: 'classic' | 'aram'; patch: null }
+  )
 
 export type Qq101HeroQuery =
-  { mode: 'ranked'; patch: string; tier: number; position: string | null } | { mode: 'aram_mayhem' }
+  | { mode: 'ranked'; patch: string; tier: number; position: string | null }
+  | { mode: 'aram_mayhem'; patch: string; kind: MayhemKind }
 
 export type Qq101CurrentGameQuery =
   Omit<Extract<Qq101HeroQuery, { mode: 'ranked' }>, 'patch'> | { mode: 'aram_mayhem' }
@@ -15,7 +22,7 @@ export type Qq101CurrentGameQuery =
 export interface Qq101Page {
   currentGame?: CurrentGamePage<Qq101CurrentGameQuery>
   id: string
-  championId: number
+  entityId: number
   query: Qq101HeroQuery | null
   view: Qq101DetailView | null
   modeChange: { status: 'idle' | 'loading' } | { status: 'error'; message: string }
@@ -27,9 +34,36 @@ export type Qq101RankedOverviewData = Qq101AkariData<'ranked'>
 
 export type Qq101ClassicOverviewData = Qq101AkariData<'classic'>
 
-export type Qq101MayhemChampionData = Qq101AkariData<'mayhem'>
+type MayhemData<K extends keyof MayhemDataSource> = Awaited<ReturnType<MayhemDataSource[K]>>
+export type MayhemRankData = MayhemData<'champions' | 'items' | 'augments'>[number]
+export type MayhemRank = MayhemRankData & {
+  change: number | null
+}
 
-export type Qq101MayhemAugmentData = Qq101AkariData<'augments'>
+export type MayhemSectionKey = Exclude<keyof MayhemDataSource, 'champions' | 'items' | 'augments'>
+
+type MayhemSections<K extends MayhemSectionKey> = {
+  [P in K | 'summary']: Qq101Section<MayhemData<P>>
+}
+
+export type MayhemView = {
+  mode: 'aram_mayhem'
+  patch: string
+  entityId: number
+} & (
+  | {
+      kind: 'champion'
+      stage: number | 'all'
+      sections: MayhemSections<
+        'heroAugments' | 'heroItems' | 'combos' | 'relations' | 'spells' | 'weapons'
+      >
+    }
+  | {
+      kind: 'augment'
+      sections: MayhemSections<'augmentHeroes' | 'timing' | 'relatives' | 'confront'>
+    }
+  | { kind: 'item'; sections: MayhemSections<'itemHeroes'> }
+)
 
 export type Qq101MayhemSynergyData = Qq101AkariData<'pairs'>
 
@@ -56,7 +90,7 @@ export interface Qq101RiftSections {
 
 export type Qq101RiftSectionKey = keyof Qq101RiftSections
 
-export type Qq101DetailSectionKey = Qq101RiftSectionKey | 'recommendations' | 'summary'
+export type Qq101DetailSectionKey = Qq101RiftSectionKey | MayhemSectionKey
 
 export type Qq101DetailView =
   | {
@@ -67,22 +101,19 @@ export type Qq101DetailView =
       tier: number
       sections: { [K in Qq101RiftSectionKey]: Qq101Section<Qq101RiftSections[K]> }
     }
-  | {
-      mode: 'aram_mayhem'
-      championId: number
-      summary: Qq101Section<Qq101AkariData<'mayhem'>>
-      recommendations: Qq101Section<Qq101AkariData<'mayhemDetails'>>
-    }
+  | MayhemView
 
 export type Qq101ChampionDataOverview =
   | { mode: 'ranked'; data: Qq101RankedOverviewData }
   | { mode: 'classic'; data: Qq101ClassicOverviewData }
   | { mode: 'aram'; data: Qq101AkariData<'aram'> }
-  | { mode: 'aram_mayhem'; board: 'champions'; data: Qq101MayhemChampionData }
-  | { mode: 'aram_mayhem'; board: 'augments'; data: Qq101MayhemAugmentData }
+  | { mode: 'aram_mayhem'; board: 'champions' | 'augments' | 'items'; data: MayhemRank[] }
   | { mode: 'aram_mayhem'; board: 'synergies'; data: Qq101MayhemSynergyData }
 
 export type Qq101MayhemBoard =
-  { board: 'champions' | 'augments' } | { board: 'synergies'; query: Qq101PairQuery }
+  | { board: 'champions' }
+  | { board: 'augments'; rarity: MayhemRarity }
+  | { board: 'items'; itemType: MayhemItemType }
+  | { board: 'synergies'; query: Qq101PairQuery }
 
 export type RankingBoard = Qq101MayhemBoard['board']

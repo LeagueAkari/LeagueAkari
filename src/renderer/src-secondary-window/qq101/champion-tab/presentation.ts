@@ -1,6 +1,7 @@
 import type {
+  MayhemView,
+  Qq101DetailSectionKey,
   Qq101DetailView,
-  Qq101RiftSectionKey,
   Qq101Section
 } from '@secondary-window/shards/champion-data/qq101/types'
 
@@ -13,6 +14,7 @@ export type DetailCell =
   | { kind: 'abilities'; values: string[] }
   | { kind: 'position'; value: string }
   | { kind: 'tier'; value: number }
+  | { kind: 'stage'; value: number }
   | { kind: 'entities'; entity: EntityKind; ids: number[] }
 
 export interface DetailTable {
@@ -23,7 +25,7 @@ export interface DetailTable {
 }
 
 export interface DetailPanel {
-  key: Qq101RiftSectionKey | 'recommendations'
+  key: Qq101DetailSectionKey
   state: Qq101Section<unknown>
   tables: DetailTable[]
   chart?: DetailChart
@@ -52,6 +54,10 @@ function tier(value: number): DetailCell {
 
 function entities(entity: EntityKind, ids: number[]): DetailCell {
   return { kind: 'entities', entity, ids }
+}
+
+function lift(value: number) {
+  return text(`${value > 0 ? '+' : ''}${(value * 100).toFixed(2)}%`)
 }
 
 function percent(value: number | null) {
@@ -87,161 +93,278 @@ function itemTable(
   }
 }
 
-export function detailPanels(view: Qq101DetailView, quality = 'all'): DetailPanel[] {
-  if (view.mode === 'aram_mayhem') {
-    const state = view.recommendations
-    const data = state.status === 'ready' ? state.data : undefined
+interface PanelFilters {
+  quality: string
+  relation: 'allies' | 'counters' | 'countered'
+  gain: 'positive' | 'negative' | 'all'
+}
 
-    return [
-      {
-        key: 'recommendations',
-        state,
-        tables: [
-          table(
-            'augments',
-            ['augment', 'grade', 'pickRate'],
-            (quality === 'all'
-              ? data?.augments
-              : data?.augmentsByQuality.filter((row) => row.quality === quality)
-            )?.map((r) => [entities('augment', [r.augmentId]), text(r.grade), percent(r.pickRate)])
-          ),
-          ...(['starting', 'boots', 'core', 'items', 'builds'] as const).map((key) =>
-            itemTable(key, data?.[key])
-          ),
-          table(
-            'skillOrder',
-            ['priority', 'levelOrder', 'pickRate', 'winRate'],
-            data?.skillOrders.flatMap((r) =>
-              r.plans.length
-                ? r.plans.map((p) => [
-                    ability(r.abilityCodes),
-                    ability(p.abilityCodes),
-                    ...rates(p)
-                  ])
-                : [[ability(r.abilityCodes), ability([]), ...rates(r)]]
-            )
-          ),
-          table(
-            'synergies',
-            ['champion', 'pickRate', 'winRate'],
-            data?.partners.map((r) => [entities('champion', [r.championId]), ...rates(r)])
-          )
-        ]
-      }
-    ]
+export function detailPanels(view: Qq101DetailView, filters: PanelFilters): DetailPanel[] {
+  if (view.mode === 'ranked') {
+    return riftPanels(view)
   }
 
-  const sections = view.sections
-  const panels: DetailPanel[] = []
-
-  const add = <T extends { date: string }>(
-    key: Qq101RiftSectionKey,
-    state: Qq101Section<T>,
-    project: (data?: T) => DetailTable[]
-  ) => {
-    panels.push({
-      key,
-      state,
-      tables: project(state.status === 'ready' ? state.data : undefined)
-    })
+  switch (view.kind) {
+    case 'champion':
+      return championPanels(view.sections, filters)
+    case 'augment':
+      return augmentPanels(view.sections, filters.gain)
+    case 'item':
+      return itemPanels(view.sections)
   }
+}
 
-  const addChart = <T extends { date: string }>(
-    key: 'trend' | 'durations',
-    state: Qq101Section<T>,
-    project: (data: T) => DetailChart
-  ) => {
-    panels.push({
-      key,
-      state,
-      tables: [],
-      chart: state.status === 'ready' ? project(state.data) : undefined
-    })
+function panel<T>(
+  key: Qq101DetailSectionKey,
+  state: Qq101Section<T>,
+  project: (data?: T) => DetailTable[]
+): DetailPanel {
+  return {
+    key,
+    state,
+    tables: project(state.status === 'ready' ? state.data : undefined)
   }
+}
 
-  add('positions', sections.positions, (d) => [
-    table(
-      'positions',
-      ['position', 'share', 'winRate', 'pickRate', 'banRate'],
-      d?.positions.map((r) => [
-        position(r.position),
-        percent(r.share),
-        percent(r.winRate),
-        percent(r.pickRate),
-        percent(r.banRate)
-      ])
-    )
-  ])
-  panels.push({ key: 'runes', state: sections.runes, tables: [] })
-  add('summonerSpells', sections.summonerSpells, (d) => [
-    table(
-      'summonerSpells',
-      ['spells', 'pickRate', 'winRate'],
-      d?.recommendations.map((r) => [entities('spell', r.summonerSpellIds), ...rates(r)])
-    )
-  ])
-  add('skillOrder', sections.skillOrder, (d) => [
-    table(
-      'skillOrder',
-      ['priority', 'levelOrder', 'pickRate', 'winRate'],
-      d?.options.map((r) => [ability(r.abilityPriority), ability(r.levelOrder), ...rates(r)])
-    )
-  ])
-  add('build', sections.build, (d) =>
-    (['starting', 'boots'] as const).map((key) => itemTable(key, d?.slots[key]))
-  )
-  add('matchups', sections.matchups, (d) =>
-    (['favorable', 'unfavorable'] as const).map((key) =>
+function chartPanel<T>(
+  key: 'trend' | 'durations',
+  state: Qq101Section<T>,
+  project: (data: T) => DetailChart
+): DetailPanel {
+  return {
+    key,
+    state,
+    tables: [],
+    chart: state.status === 'ready' ? project(state.data) : undefined
+  }
+}
+
+function itemPanels(sections: Extract<MayhemView, { kind: 'item' }>['sections']): DetailPanel[] {
+  return [
+    panel('itemHeroes', sections.itemHeroes, (data) => [
       table(
-        key,
-        ['champion', 'winRate', 'matchupRate'],
-        d?.[key].map((r) => [
-          entities('champion', [r.championId]),
-          percent(r.winRate),
-          percent(r.advantage)
+        'heroes',
+        ['champion', 'games', 'pickRate', 'winRate'],
+        data?.map((row) => [
+          entities('champion', [row.championId]),
+          text(formatCount(row.games)),
+          ...rates(row)
         ])
       )
-    )
-  )
-  add('synergies', sections.synergies, (d) => [
-    table(
-      'synergies',
-      ['champion', 'winRate', 'games'],
-      d?.synergies.map((r) => [
-        entities('champion', [r.championId]),
-        percent(r.winRate),
-        text(formatCount(r.games))
+    ])
+  ]
+}
+
+function augmentPanels(
+  sections: Extract<MayhemView, { kind: 'augment' }>['sections'],
+  gain: PanelFilters['gain']
+): DetailPanel[] {
+  return [
+    panel('augmentHeroes', sections.augmentHeroes, (data) => {
+      let rows = data
+      if (gain === 'positive') {
+        rows = data?.filter((row) => row.lift > 0)
+      } else if (gain === 'negative') {
+        rows = data?.filter((row) => row.lift < 0).sort((a, b) => a.lift - b.lift)
+      }
+
+      return [
+        table(
+          'heroes',
+          ['champion', 'games', 'lift', 'winRate'],
+          rows?.map((row) => [
+            entities('champion', [row.championId]),
+            text(formatCount(row.games)),
+            lift(row.lift),
+            percent(row.winRate)
+          ])
+        )
+      ]
+    }),
+
+    panel('timing', sections.timing, (data) => [
+      table(
+        'timing',
+        ['stage', 'grade', 'pickRate', 'winRate'],
+        data?.map((row) => [{ kind: 'stage', value: row.stage }, text(row.grade), ...rates(row)])
+      )
+    ]),
+    ...(['relatives', 'confront'] as const).map((key) =>
+      panel(key, sections[key], (data) => [
+        table(
+          key,
+          ['augment', 'games', 'lift', 'winRate'],
+          data?.map((row) => [
+            entities('augment', [row.augmentId]),
+            text(formatCount(row.games)),
+            lift(row.lift),
+            percent(row.winRate)
+          ])
+        )
       ])
     )
-  ])
-  addChart('trend', sections.trend, (d) => ({
-    kind: 'line',
-    axis: 'patch',
-    points: d.points
-      .toSorted((a, b) => a.patch.localeCompare(b.patch, undefined, { numeric: true }))
-      .map((r) => ({ label: r.patch, winRate: r.winRate }))
-  }))
-  add('tierStats', sections.tierStats, (d) => [
-    table(
-      'tierStats',
-      ['tier', 'winRate', 'pickRate', 'banRate'],
-      d?.tiers.map((r) => [
-        tier(r.tierId),
-        percent(r.winRate),
-        percent(r.pickRate),
-        percent(r.banRate)
-      ])
-    )
-  ])
-  addChart('durations', sections.durations, (d) => ({
-    kind: 'bar',
-    axis: 'duration',
-    points: d.durations
-      .toSorted((a, b) => a.rangeId - b.rangeId)
-      .map((r) => ({ label: r.range, winRate: r.winRate, rank: r.rank }))
-  }))
+  ]
+}
+
+function championPanels(
+  sections: Extract<MayhemView, { kind: 'champion' }>['sections'],
+  { quality, relation }: PanelFilters
+): DetailPanel[] {
+  return [
+    panel('heroAugments', sections.heroAugments, (data) => [
+      table(
+        'augments',
+        ['augment', 'grade', 'lift', 'winRate'],
+        data
+          ?.filter((row) => quality === 'all' || row.rarity === quality)
+          .map((row) => [
+            entities('augment', [row.augmentId]),
+            text(row.grade),
+            lift(row.lift),
+            percent(row.winRate)
+          ])
+      )
+    ]),
+
+    panel('combos', sections.combos, (data) =>
+      (['core', 'boots'] as const).map((key) =>
+        itemTable(
+          key,
+          data?.[key].map((row) => ({ ...row, itemIds: row.ids }))
+        )
+      )
+    ),
+
+    panel('heroItems', sections.heroItems, (data) => [
+      itemTable(
+        'items',
+        data?.map((row) => ({ ...row, itemIds: [row.itemId] }))
+      )
+    ]),
+
+    panel('weapons', sections.weapons, (data) => [
+      table(
+        'weapons',
+        ['items', 'pickRate', 'winRate'],
+        data?.map((row) => [entities('item', [row.itemId]), ...rates(row)])
+      )
+    ]),
+
+    panel('spells', sections.spells, (data) => [
+      table(
+        'summonerSpells',
+        ['spells', 'games', 'pickRate', 'winRate'],
+        data?.map((row) => [
+          entities('spell', row.ids),
+          text(formatCount(row.games)),
+          ...rates(row)
+        ])
+      )
+    ]),
+
+    panel('relations', sections.relations, (data) => [
+      table(
+        'relations',
+        ['champion', 'games', 'lift', 'winRate'],
+        data?.[relation].map((row) => [
+          entities('champion', [row.championId]),
+          text(formatCount(row.games)),
+          lift(row.lift),
+          percent(row.winRate)
+        ])
+      )
+    ])
+  ]
+}
+
+function riftPanels(view: Extract<Qq101DetailView, { mode: 'ranked' }>): DetailPanel[] {
+  const { sections } = view
+  const panels: DetailPanel[] = [
+    panel('positions', sections.positions, (d) => [
+      table(
+        'positions',
+        ['position', 'share', 'winRate', 'pickRate', 'banRate'],
+        d?.positions.map((r) => [
+          position(r.position),
+          percent(r.share),
+          percent(r.winRate),
+          percent(r.pickRate),
+          percent(r.banRate)
+        ])
+      )
+    ]),
+    { key: 'runes', state: sections.runes, tables: [] },
+    panel('summonerSpells', sections.summonerSpells, (d) => [
+      table(
+        'summonerSpells',
+        ['spells', 'pickRate', 'winRate'],
+        d?.recommendations.map((r) => [entities('spell', r.summonerSpellIds), ...rates(r)])
+      )
+    ]),
+    panel('skillOrder', sections.skillOrder, (d) => [
+      table(
+        'skillOrder',
+        ['priority', 'levelOrder', 'pickRate', 'winRate'],
+        d?.options.map((r) => [ability(r.abilityPriority), ability(r.levelOrder), ...rates(r)])
+      )
+    ]),
+    panel('build', sections.build, (d) =>
+      (['starting', 'boots'] as const).map((key) => itemTable(key, d?.slots[key]))
+    ),
+    panel('matchups', sections.matchups, (d) =>
+      (['favorable', 'unfavorable'] as const).map((key) =>
+        table(
+          key,
+          ['champion', 'winRate', 'matchupRate'],
+          d?.[key].map((r) => [
+            entities('champion', [r.championId]),
+            percent(r.winRate),
+            percent(r.advantage)
+          ])
+        )
+      )
+    ),
+    panel('synergies', sections.synergies, (d) => [
+      table(
+        'synergies',
+        ['champion', 'winRate', 'games'],
+        d?.synergies.map((r) => [
+          entities('champion', [r.championId]),
+          percent(r.winRate),
+          text(formatCount(r.games))
+        ])
+      )
+    ]),
+    chartPanel('trend', sections.trend, (d) => ({
+      kind: 'line',
+      axis: 'patch',
+      points: d.points
+        .toSorted((a, b) => a.patch.localeCompare(b.patch, undefined, { numeric: true }))
+        .map((r) => ({ label: r.patch, winRate: r.winRate }))
+    })),
+    panel('tierStats', sections.tierStats, (d) => [
+      table(
+        'tierStats',
+        ['tier', 'winRate', 'pickRate', 'banRate'],
+        d?.tiers.map((r) => [
+          tier(r.tierId),
+          percent(r.winRate),
+          percent(r.pickRate),
+          percent(r.banRate)
+        ])
+      )
+    ]),
+    chartPanel('durations', sections.durations, (d) => ({
+      kind: 'bar',
+      axis: 'duration',
+      points: d.durations
+        .toSorted((a, b) => a.rangeId - b.rangeId)
+        .map((r) => ({ label: r.range, winRate: r.winRate, rank: r.rank }))
+    }))
+  ]
+
   if (view.position === 'JUNGLE') {
-    add('jungle', sections.jungle, () => [])
+    panels.push({ key: 'jungle', state: sections.jungle, tables: [] })
   }
 
   return panels

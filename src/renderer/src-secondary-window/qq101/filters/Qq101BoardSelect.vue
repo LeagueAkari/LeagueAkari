@@ -26,7 +26,7 @@ const emit = defineEmits<FilterSelectEvents<RankingBoard>>()
 const { t } = useTranslation()
 
 const options = computed(() =>
-  (['champions', 'augments', 'synergies'] as const).map((value) => ({
+  (['augments', 'champions', 'synergies', 'items'] as const).map((value) => ({
     value,
     label: t(`qq101.boards.${value}`)
   }))

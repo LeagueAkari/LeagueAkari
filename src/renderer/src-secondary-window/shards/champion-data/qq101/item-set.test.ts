@@ -1,3 +1,4 @@
+import { combinations, heroItems } from '@shared/data-adapter/qq101/mayhem'
 import { expect, it } from 'vitest'
 
 import { loadingDetailView } from './details-controller'
@@ -44,33 +45,25 @@ it('keeps Rift combinations together and later purchases in separate candidate l
   expect(buildQq101ItemSet(view, 'Katarina', translate)).toBeNull()
 })
 
-it('preserves each full Mayhem build and ignores unrelated recommendations', () => {
-  const data = {
-    championId: 55,
-    date: '',
-    starting: [],
-    boots: [],
-    core: [],
-    items: [],
-    builds: [build(3153, 3302), build(3302, 3153)],
-    augments: [],
-    augmentsByQuality: [],
-    skillOrders: [],
-    partners: []
-  }
-  const view: Qq101DetailView = {
-    mode: 'aram_mayhem',
-    championId: 55,
-    summary: { status: 'loading' },
-    recommendations: { status: 'ready', data }
+it('waits for both Mayhem equipment sections and keeps triples together', () => {
+  const view = loadingDetailView(55, { mode: 'aram_mayhem', kind: 'champion', patch: '16.24' })
+  if (view.mode !== 'aram_mayhem' || view.kind !== 'champion') {
+    throw new Error('Expected a Mayhem champion')
   }
 
-  const plan = buildQq101ItemSet(view, 'Katarina', translate)
-  expect(plan?.groups.map((group) => group.itemIds)).toEqual([
-    [3153, 3302],
-    [3302, 3153]
-  ])
+  view.sections.combos = {
+    status: 'ready',
+    data: { core: combinations('3089,4645,6655_1_52.56_0.7_14.12_437075'), boots: [] }
+  }
+  view.sections.heroItems = { status: 'loading' }
 
-  data.builds = []
   expect(buildQq101ItemSet(view, 'Katarina', translate)).toBeNull()
+
+  view.sections.heroItems = {
+    status: 'ready',
+    data: heroItems('123430_56.94_1.0_31074_17695_高样本')
+  }
+  expect(
+    buildQq101ItemSet(view, 'Katarina', translate)?.groups.map((group) => group.itemIds)
+  ).toEqual([[3089, 4645, 6655], [123430]])
 })

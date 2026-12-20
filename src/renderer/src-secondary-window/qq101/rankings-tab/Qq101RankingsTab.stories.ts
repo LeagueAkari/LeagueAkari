@@ -68,25 +68,34 @@ const overviews: Record<Qq101ChampionDataPreferences['mode'], Qq101ChampionDataO
   aram_mayhem: {
     mode: 'aram_mayhem',
     board: 'champions',
-    data: {
-      date: '20260926',
-      champions: base.map((row) => ({ ...row, lowestRankAugmentIds: [] }))
-    }
+    data: base.map((row, index) => ({
+      ...row,
+      id: row.championId,
+      wins: 32400,
+      strengthTier: `T${index % 4}`,
+      change: row.rankChange
+    }))
   }
 }
-const augments = [2132, 1068, 1030, 1379].map((augmentId, index) => ({
-  augmentId,
-  augmentTier: null,
-  pickRate: 0.15 - index * 0.02,
-  pickRank: index + 1,
-  pickRankChange: -1,
-  pickRankImprovement: 1,
-  winRate: 0.54 - index * 0.01,
-  winRank: 4 - index,
-  winRankChange: 2,
-  winRankImprovement: -2,
-  bestChampions: heroes.slice(0, [12, 9, 8, 0][index]).map((championId) => ({ championId }))
+
+const examples = (ids: number[]) =>
+  ids.map((id, index) => ({
+    id,
+    rank: index + 1,
+    winRate: 0.54 - index * 0.01,
+    pickRate: 0.15 - index * 0.02,
+    change: 1,
+    reliable: 0.04,
+    lift: 0.05 - index * 0.01,
+    games: 32000,
+    coverage: 31
+  }))
+
+const augments = examples([2132, 1068, 1030, 1379]).map((row) => ({
+  ...row,
+  rarity: 'kGold' as const
 }))
+const items = examples([6616, 2517, 3100, 3003]).map((row) => ({ ...row, representative: 37 }))
 
 const synergies = heroes
   .flatMap((championId, index) =>
@@ -135,7 +144,11 @@ const meta = {
         }
 
         if (board.value === 'augments') {
-          return { mode, board: 'augments', data: { date: '20260926', augments } }
+          return { mode, board: 'augments', data: augments }
+        }
+
+        if (board.value === 'items') {
+          return { mode, board: 'items', data: items }
         }
 
         const { championId, firstRole, secondRole } = pairQuery.value
@@ -182,7 +195,7 @@ export const InitialLoading: Story = {
   })
 }
 export const Mayhem: Story = {
-  args: { preferences: { mode: 'aram_mayhem', tier: 255, position: 'all', patch: null } }
+  args: { preferences: { mode: 'aram_mayhem', tier: 255, position: 'all', patch: '16.19' } }
 }
 export const Aram: Story = {
   args: { preferences: { mode: 'aram', tier: 255, position: 'all', patch: null } }

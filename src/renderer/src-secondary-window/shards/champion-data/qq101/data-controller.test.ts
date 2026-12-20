@@ -122,6 +122,36 @@ describe('QQ101 ranking requests', () => {
     expect(state.loadedPreferences).toMatchObject({ mode: 'aram', patch: null })
   })
 
+  it('cancels the pending partner hero lookup when leaving the daily board', async () => {
+    const { state, controller, getPatches, loadOverview } = setup()
+    state.board = 'synergies'
+    loadOverview.mockResolvedValueOnce({
+      mode: 'aram_mayhem',
+      board: 'synergies',
+      data: { date: '20261219', synergies: [] }
+    })
+    await controller.changeMode('aram_mayhem')
+    expect(getPatches).not.toHaveBeenCalled()
+
+    const versions = Promise.withResolvers<Awaited<ReturnType<typeof getPatches>>>()
+    getPatches.mockReturnValueOnce(versions.promise)
+
+    const first = controller.selectChampion(103)
+    const second = controller.selectChampion(64)
+    expect(getPatches).toHaveBeenCalledOnce()
+
+    loadOverview.mockResolvedValueOnce({ mode: 'aram', data: { date: '20261219', champions: [] } })
+    await controller.changeMode('aram')
+    expect(getPatches.mock.calls[0][0]?.signal?.aborted).toBe(true)
+
+    versions.reject(new Error('late version lookup failure'))
+    await Promise.all([first, second])
+
+    expect(state.pages.activeId).toBe('rankings')
+    expect(state.error).toBeNull()
+    expect(state.isLoading).toBe(false)
+  })
+
   it('preserves an explicitly selected historical version', async () => {
     const { state, controller, loadOverview } = setup()
     loadOverview.mockResolvedValue({

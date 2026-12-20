@@ -1,7 +1,6 @@
 qq101:
   sampleCount_one: '{{formatted}} game'
   sampleCount_other: '{{formatted}} games'
-  title: Champion rankings
   source: Statistics by League of Legends 101
   mode: Game mode
   modes:
@@ -9,12 +8,13 @@ qq101:
     aram_mayhem: ARAM Mayhem
     aram: ARAM
     classic: Classic
+  itemType: Item type
   boards:
+    items: Item rankings
     champions: Champions
     augments: Augments
     synergies: Best partners
-  board: Ranking
-  showAllBestChampions: Show all recommended champions
+  board: Rankings
   tier: Rank
   patch: Patch
   position: Position
@@ -41,6 +41,8 @@ qq101:
     kPrismatic: Prismatic
     unknown: Unknown rarity
   columns:
+    item: Item
+    reliable: Net gain
     rank: Rank
     champion: Champion
     augment: Augment
@@ -81,6 +83,21 @@ qq101:
     '28': Master+
     '88': Super server
   details:
+    finished: 'Completed items'
+    lift: 'Win Δ'
+    timing: 'Pick timing'
+    heroes: 'Best champions'
+    relations: 'Champion matchups'
+    allies: 'Allies'
+    counters: 'Strong vs.'
+    countered: 'Weak vs.'
+    weapons: 'Weapon of Destiny'
+    confront: 'Augment matchups'
+    relatives: 'Augment combinations'
+    positive: Positive
+    negative: Negative
+    rounds: All rounds
+    stage: 'Pick {{stage}}'
     loadingSection: 'Loading…'
     loadingHero: 'Loading champion data'
     noPositions: 'No position data for this champion at the selected patch and tier'
@@ -88,8 +105,6 @@ qq101:
     back: 'Back to rankings'
     sectionFailed: 'Failed to load'
     waitingPosition: 'Waiting for a valid lane; check or retry Positions'
-    heroStatsNote: 'These are champion-specific recommendations. Ratings and pick rates differ from global augment win rates.'
-    recommendations: 'Mayhem champion guide'
     positions: 'Positions'
     runes: 'Rune pages'
     summonerSpells: 'Summoner spells'
@@ -106,7 +121,6 @@ qq101:
     boots: 'Boots'
     core: 'Core items'
     items: 'Items'
-    builds: 'Full builds'
     favorable: 'Favorable matchups'
     unfavorable: 'Unfavorable matchups'
     champion: 'Champion'

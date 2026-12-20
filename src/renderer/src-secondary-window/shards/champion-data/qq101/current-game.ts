@@ -104,7 +104,7 @@ export function useQq101CurrentGame(
     const page = pages.currentGamePage
     if (
       !page ||
-      page.championId !== desired.championId ||
+      page.entityId !== desired.championId ||
       !_.isEqual(page.currentGame?.requestedQuery, desired.query)
     ) {
       return loadoutStatus('loading')
