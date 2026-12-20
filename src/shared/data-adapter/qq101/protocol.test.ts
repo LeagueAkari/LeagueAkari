@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { augmentRanks, heroItems } from './mayhem'
 import {
   parseQq101AramChampions,
   parseQq101ClassicLanes,
@@ -27,6 +28,21 @@ function envelope(payload: object) {
 }
 
 describe('QQ101 protocol adapter', () => {
+  it('decodes Mayhem percentages, signed lift and item rows with or without fit', () => {
+    expect(
+      augmentRanks('1_3173_-1_4.29_55.79_6.01_0.01_180_1#2_1134_3_8.22_57.91_-1_1.47_7097617_31')
+    ).toMatchObject([
+      { id: 3173, rank: 1, rarity: null },
+      { id: 1134, rank: 2, rarity: 'kPrismatic', lift: -0.01, winRate: 0.5791 }
+    ])
+
+    const rows = heroItems('123430_56.94_1.0_31074_17695_高样本#3003_53.7_3.1_2.0_600_322_高样本')
+    expect(rows).toMatchObject([
+      { pickRate: 0.01, games: 31074 },
+      { pickRate: 0.02, games: 600 }
+    ])
+  })
+
   it('distinguishes a documented empty result from a failed request', () => {
     expect(
       parseQq101TierList({ ...envelope({}), data: { _fieldValues: {}, result: '' } }, '16.22')

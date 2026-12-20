@@ -29,11 +29,17 @@ import type {
 } from '@shared/http-api-axios-helper/qq101'
 import PQueue from 'p-queue'
 
+import { MayhemDataSource } from './mayhem'
+
 /** Fetch QQ101 responses and expose only decoded Akari objects. */
 export class Qq101DataSource {
   private readonly _queue = new PQueue({ concurrency: 4 })
 
-  constructor(private readonly _http: Qq101HttpApiAxiosHelper) {}
+  readonly mayhem: MayhemDataSource
+
+  constructor(private readonly _http: Qq101HttpApiAxiosHelper) {
+    this.mayhem = new MayhemDataSource(_http, this._queue)
+  }
 
   async getPatches(options: Qq101RequestOptions = {}) {
     const response = await this._queue.add(() => this._http.getPatches(options), {

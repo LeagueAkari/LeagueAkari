@@ -3,6 +3,7 @@ import type { Qq101ChampionDataPosition } from '@shared/types/champion-data'
 import type {
   Qq101AugmentQuality,
   Qq101EncodedResponse,
+  Qq101HexPayloads,
   Qq101MayhemCoreItems,
   Qq101MayhemItem,
   Qq101MayhemSkill,
@@ -53,9 +54,9 @@ const KEYSTONE_STYLES: Record<number, number> = {
 }
 
 /** Only the documented empty payload becomes null. Invalid JSON propagates to the caller. */
-function payload<K extends keyof Qq101Payloads>(
+export function payload<K extends keyof (Qq101Payloads & Qq101HexPayloads)>(
   response: Qq101EncodedResponse
-): Qq101Payloads[K] | null {
+): (Qq101Payloads & Qq101HexPayloads)[K] | null {
   if (response.code !== 0) {
     throw new Error(`QQ101 ${response.code}: ${response.msg}`)
   }

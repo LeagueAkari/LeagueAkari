@@ -128,3 +128,31 @@ export interface Qq101MayhemSkill {
   qwe_w: string
   sks: Record<string, { sk: string; sk_s: string; sk_w: string }>
 }
+
+/** QQ101 海克斯站，2026-12-20 核对 16.24 和 16.23。百分数字段以 51.86 表示 51.86%。 */
+export interface Qq101HexPayloads {
+  hex_station_hero_rank: HexList
+  hex_station_augment_rank: HexList
+  hex_station_equip_rank: HexList
+  hex_station_hero_overview: HexList
+  hex_station_augment_overview: HexList
+  hex_station_equip_overview: HexList
+  hex_station_augment_hero_perf: HexList
+  hex_station_equip_hero_rank: HexList
+  hex_station_augment_pick_timing: HexList
+  hex_station_augment_confront: HexList
+  hex_station_hero_summoner_skill: HexList
+  hex_station_hero_equip_perf: HexList & { hero_base_winrate: string }
+  hex_station_hero_shoes_core: DatedPayload & { shoes_details: string; triple_details: string }
+  hex_station_hero_relation: DatedPayload & {
+    ally_details: string
+    counter_details: string
+    countered_details: string
+  }
+  hex_hero_augment_performance: HexDetailList
+  hex_hero_weapon_of_destiny: HexDetailList
+  hex_augments_relative: HexDetailList
+}
+
+type HexList = DatedPayload & { datadetails: string }
+type HexDetailList = DatedPayload & { data_details: string }

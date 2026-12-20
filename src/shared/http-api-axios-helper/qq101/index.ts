@@ -1,4 +1,8 @@
-import type { Qq101EncodedResponse, Qq101PatchesResponse } from '@shared/types/qq101'
+import type {
+  Qq101EncodedResponse,
+  Qq101HexPayloads,
+  Qq101PatchesResponse
+} from '@shared/types/qq101'
 import type { AxiosInstance } from 'axios'
 
 export type Qq101ClassicPosition = 'all' | 'top' | 'jungle' | 'middle' | 'bottom' | 'support'
@@ -77,6 +81,15 @@ export class Qq101HttpApiAxiosHelper {
       },
       options
     )
+  }
+
+  getHex(
+    endpoint: keyof Qq101HexPayloads,
+    patch: string,
+    params: Record<string, string | number>,
+    options: Qq101RequestOptions
+  ) {
+    return this._get(`${MAYHEM_API_PATH}/${endpoint}`, { version_id: patch, ...params }, options)
   }
 
   async getMayhemDetails(championId: number, options: Qq101RequestOptions = {}) {
