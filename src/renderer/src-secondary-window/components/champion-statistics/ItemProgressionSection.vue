@@ -1,9 +1,5 @@
 <template>
-  <SettingsSection
-    v-if="activeStage || $slots.placeholder"
-    class="[&_.settings-section-title]:self-end"
-    :title="title"
-  >
+  <SettingsSection v-if="activeStage || $slots.placeholder" :title="title">
     <template v-if="activeStage" #headerSuffix>
       <div class="flex max-w-full flex-col items-end gap-2">
         <div

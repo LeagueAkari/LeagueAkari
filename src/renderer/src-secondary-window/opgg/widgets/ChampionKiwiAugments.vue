@@ -1,15 +1,13 @@
 <template>
-  <SettingsSection v-if="augments.length" section-id="augments" class="@container">
-    <template #header>
-      <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
-        <span class="settings-section-title row-start-2 whitespace-nowrap">
-          {{ t('opgg.champion.augments') }}
-        </span>
-        <NRadioGroup
-          v-model:value="augmentRarity"
-          size="small"
-          class="col-start-2 row-start-1 max-w-full justify-self-end"
-        >
+  <SettingsSection
+    v-if="augments.length"
+    section-id="augments"
+    class="@container"
+    :title="t('opgg.champion.augments')"
+  >
+    <template #headerSuffix>
+      <div class="flex max-w-full flex-col items-end gap-2">
+        <NRadioGroup v-model:value="augmentRarity" size="small" class="max-w-full">
           <NFlex :size="12" class="justify-end">
             <AugmentRarityRadio
               v-for="group of augments"
@@ -21,9 +19,7 @@
           </NFlex>
         </NRadioGroup>
 
-        <div
-          class="col-start-2 row-start-2 flex flex-wrap items-center justify-end gap-x-3 gap-y-2"
-        >
+        <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           <NCheckbox size="small" v-model:checked="showAdvancedStats">
             {{ t('opgg.champion.showAdvancedStats') }}
           </NCheckbox>

@@ -68,7 +68,7 @@ watch(splashPath, () => {
 .champion-content :deep(.settings-section-header--with-suffix) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
+  align-items: end;
 }
 
 @keyframes champion-content-in {
