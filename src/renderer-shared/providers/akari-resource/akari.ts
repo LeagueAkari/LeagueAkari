@@ -90,6 +90,17 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
     }
   }
 
+  const augmentName = (id: number) => {
+    const augment = extra.kiwiAugmentsMap[id]
+
+    return (
+      leagueClient.gameData.augments[id]?.nameTRA?.trim() ||
+      augment?.name_cn ||
+      augment?.name_en ||
+      id.toString()
+    )
+  }
+
   const augmentTooltipHtml = (id: number) => {
     if (app.settings.locale !== 'zh-CN') {
       return undefined
@@ -365,15 +376,7 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
         return augmentRarities.value
       },
 
-      name(id: number) {
-        const gtimgAugment = extra.kiwiAugmentsMap[id]
-        return (
-          leagueClient.gameData.augments[id]?.nameTRA ||
-          gtimgAugment?.name_cn ||
-          gtimgAugment?.name_en ||
-          id.toString()
-        )
-      },
+      name: augmentName,
 
       display(id: number): AugmentDisplayResource | null {
         const augment = leagueClient.gameData.augments[id]
@@ -382,7 +385,7 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
         if (augment?.nameTRA && augment.augmentSmallIconPath && augment.rarity) {
           return {
             id,
-            name: augment.nameTRA,
+            name: augmentName(id),
             iconPath: augment.augmentSmallIconPath,
             rarity: augment.rarity,
             tooltipHtml: augmentTooltipHtml(id)
