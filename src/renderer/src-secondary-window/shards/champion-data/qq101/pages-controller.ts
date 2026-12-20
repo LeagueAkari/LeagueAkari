@@ -16,10 +16,9 @@ import type {
 } from './types'
 
 export class Qq101PagesController {
-  private _pairRequest: AbortController | null = null
   private _pageSequence = 0
   private readonly _details = new Map<string, Qq101DetailsController>()
-  private readonly _modeChanges = new Map<string, AbortController>()
+  private readonly _versionRequests = new Map<string, AbortController>()
 
   constructor(
     private readonly _context: Qq101RendererContext,
@@ -62,84 +61,111 @@ export class Qq101PagesController {
       view: null,
       modeChange: { status: 'idle' }
     }
+
     if (previous) {
       this._replace(page)
     } else {
+      this._createDetails(id)
       this._state.pages.items = [page, ...this._state.pages.items]
       this.activate(id)
     }
 
-    return this._loadCurrentGamePage()
+    return this._loadHeroMode(page, query)
   }
 
-  private async _loadCurrentGamePage() {
-    const page = this.currentGamePage
-    if (!page?.currentGame || !this._enabled) {
+  async changeHeroMode(id: string, mode: 'ranked' | 'aram_mayhem') {
+    const page = this._state.pages.items.find((p) => p.id === id)
+    if (!page || page.currentGame) {
       return
     }
 
-    this._details.get(page.id)?.close()
-    this._modeChanges.get(page.id)?.abort()
+    if (mode === 'aram_mayhem') {
+      return this._loadHeroMode(page, { mode })
+    }
 
-    if (page.currentGame.unavailableReason) {
-      return
+    const query = { mode, tier: 255, position: null } as const
+    const patch = this._state.patches[0]
+
+    if (patch) {
+      return this.updateHero(id, { ...query, patch })
+    }
+
+    return this._loadHeroMode(page, query)
+  }
+
+  private async _loadHeroMode(page: Qq101Page, requested: Qq101CurrentGameQuery) {
+    const { id, entityId, currentGame } = page
+    this.cancelVersionRequest(id)
+
+    let view = page.view
+    if (currentGame) {
+      this._details.get(id)?.close()
+
+      if (currentGame.unavailableReason || !this._enabled) {
+        return
+      }
+
+      view = page.query ? loadingDetailView(entityId, page.query, undefined, page.view) : null
     }
 
     const request = new AbortController()
-    this._modeChanges.set(page.id, request)
+    this._versionRequests.set(id, request)
+    this._replace({ ...page, view, modeChange: { status: 'loading' } })
 
-    const pendingView = page.query
-      ? loadingDetailView(page.entityId, page.query, undefined, page.view)
-      : null
-
-    this._replace({ ...page, view: pendingView, modeChange: { status: 'loading' } })
+    const { signal } = request
+    let query: Qq101HeroQuery
 
     try {
-      const requestedQuery = page.currentGame.requestedQuery
-      let query: Qq101HeroQuery
+      if (requested.mode === 'ranked') {
+        const patches = await this._loader.loadPatches(signal)
+        signal.throwIfAborted()
 
-      if (requestedQuery.mode === 'ranked') {
-        const patches = await this._loader.loadPatches(request.signal)
-        if (request.signal.aborted) {
-          return
-        }
-
-        if (!patches[0]) {
+        if (!patches.length) {
           throw new Error('QQ101 patch list is empty')
         }
 
-        this._state.patches = patches.map((patch) => patch.name)
-        query = { ...requestedQuery, patch: patches[0].name }
+        this._state.patches = patches.map((p) => p.name)
+        query = { ...requested, patch: patches[0].name }
       } else {
-        const { patch, patches } = await this._loader.resolveMayhemPatch(request.signal)
-        if (request.signal.aborted) {
-          return
-        }
+        const { patch, patches } = await this._loader.resolveMayhemPatch(signal)
+        signal.throwIfAborted()
 
         this._state.mayhemPatches = patches
         query = { mode: 'aram_mayhem', kind: 'champion', patch }
       }
-
-      this._replace({ ...page, query, view: pendingView, modeChange: { status: 'idle' } })
-
-      await this._createDetails(page.id).select(page.entityId)
     } catch (error) {
-      if (request.signal.aborted || isAbortError(error)) {
+      if (signal.aborted || isAbortError(error)) {
         return
       }
 
-      const current = this.currentGamePage
-      if (current?.id === page.id) {
-        const message = formatError(error)
-        this._context.logger.warn(
-          CHAMPION_DATA_RENDERER_NAMESPACE,
-          `QQ101 current game page failed for champion ${page.entityId}`,
-          page.currentGame.requestedQuery,
-          message
-        )
-        this._replace({ ...current, view: null, modeChange: { status: 'error', message } })
+      const message = formatError(error)
+      this._context.logger.warn(
+        CHAMPION_DATA_RENDERER_NAMESPACE,
+        `QQ101 hero mode failed for champion ${entityId}`,
+        requested,
+        message
+      )
+
+      const current = this._state.pages.items.find((p) => p.id === id)!
+      this._replace({
+        ...current,
+        view: currentGame ? null : current.view,
+        modeChange: { status: 'error', message }
+      })
+
+      return
+    } finally {
+      if (!signal.aborted) {
+        this._versionRequests.delete(id)
       }
     }
+
+    if (!currentGame) {
+      return this.updateHero(id, query)
+    }
+
+    this._replace({ ...page, query, view, modeChange: { status: 'idle' } })
+    await this._details.get(id)?.select(entityId)
   }
 
   removeCurrentGamePage() {
@@ -151,7 +177,7 @@ export class Qq101PagesController {
 
   activate(id: string) {
     if (id === 'rankings' || this._state.pages.items.some((p) => p.id === id)) {
-      this.cancelPairRequest()
+      this.cancelVersionRequest('rankings')
       this._state.pages.activeId = id
     }
   }
@@ -166,76 +192,70 @@ export class Qq101PagesController {
     }
 
     const origin = this._state.pages.items.find((p) => p.id === originId)
-    const preferences = this._state.loadedPreferences
-    let query: Qq101HeroQuery
+    const query = origin?.query ?? this._state.loadedPreferences
 
-    if (origin?.query) {
-      query =
-        origin.query.mode === 'ranked'
-          ? { ...origin.query, position: position ?? null }
-          : { ...origin.query, kind: 'champion' }
-    } else if (preferences?.mode === 'aram_mayhem') {
-      if (!preferences.patch) {
-        return this._openFromPairs(championId)
-      }
-
-      query = { mode: 'aram_mayhem', patch: preferences.patch, kind: 'champion' }
-    } else if (preferences?.mode === 'ranked') {
-      query = {
+    if (query?.mode === 'ranked') {
+      return this._open(championId, {
         mode: 'ranked',
-        patch: preferences.patch,
-        tier: preferences.tier,
+        patch: query.patch,
+        tier: query.tier,
         position: position ?? null
-      }
-    } else {
+      })
+    }
+
+    if (query?.mode !== 'aram_mayhem') {
       return
     }
 
-    return this._open(championId, query)
-  }
-
-  cancelPairRequest() {
-    if (this._pairRequest) {
-      this._pairRequest.abort()
-      this._pairRequest = null
-      this._state.isLoading = false
+    if (query.patch) {
+      return this.openMayhem('champion', championId, query.patch)
     }
-  }
 
-  private async _openFromPairs(championId: number) {
+    // 搭档日榜本身没有版本，首次打开英雄时才选版。
     if (this._state.isLoading) {
       return
     }
 
+    const request = new AbortController()
+    this._versionRequests.set('rankings', request)
     this._state.isLoading = true
-    this._pairRequest = new AbortController()
-    const { signal } = this._pairRequest
 
     let version
     try {
-      version = await this._loader.resolveMayhemPatch(signal)
+      version = await this._loader.resolveMayhemPatch(request.signal)
     } catch (error) {
-      if (!signal.aborted) {
-        const message = formatError(error)
-        this._context.logger.warn('QQ101 partner hero version failed', message)
-        this._state.error = message
+      if (!request.signal.aborted) {
+        this._state.error = formatError(error)
+        this._context.logger.warn('QQ101 partner hero version failed', this._state.error)
       }
 
       return
     } finally {
-      if (!signal.aborted) {
-        this._pairRequest = null
+      if (!request.signal.aborted) {
+        this._versionRequests.delete('rankings')
         this._state.isLoading = false
       }
     }
 
-    if (signal.aborted) {
+    if (!request.signal.aborted) {
+      this._state.mayhemPatches = version.patches
+
+      return this.openMayhem('champion', championId, version.patch)
+    }
+  }
+
+  cancelVersionRequest(id: string) {
+    const request = this._versionRequests.get(id)
+    if (!request) {
       return
     }
 
-    this._state.mayhemPatches = version.patches
+    request.abort()
+    this._versionRequests.delete(id)
 
-    return this.openMayhem('champion', championId, version.patch)
+    if (id === 'rankings') {
+      this._state.isLoading = false
+    }
   }
 
   openMayhem(kind: MayhemKind, entityId: number, patch: string) {
@@ -284,7 +304,8 @@ export class Qq101PagesController {
       return
     }
 
-    this._modeChanges.get(id)?.abort()
+    this.cancelVersionRequest(id)
+
     const position =
       page.query && isEqual(page.query, query) && page.view?.mode === 'ranked'
         ? page.view.position
@@ -294,73 +315,10 @@ export class Qq101PagesController {
     await this._details.get(id)?.select(page.entityId, position ?? undefined)
   }
 
-  async changeHeroMode(id: string, mode: 'ranked' | 'aram_mayhem') {
-    const page = this._state.pages.items.find((p) => p.id === id)
-    if (!page || page.currentGame) {
-      return
-    }
-
-    const rankedQuery = { mode: 'ranked', tier: 255, position: null } as const
-    const cachedPatch = this._state.patches[0]
-    if (mode === 'ranked' && cachedPatch) {
-      return this.updateHero(id, { ...rankedQuery, patch: cachedPatch })
-    }
-
-    this._modeChanges.get(id)?.abort()
-
-    const controller = new AbortController()
-    this._modeChanges.set(id, controller)
-    this._replace({ ...page, modeChange: { status: 'loading' } })
-
-    try {
-      if (mode === 'aram_mayhem') {
-        const { patch, patches } = await this._loader.resolveMayhemPatch(controller.signal)
-        if (controller.signal.aborted) {
-          return
-        }
-
-        this._state.mayhemPatches = patches
-        this._modeChanges.delete(id)
-
-        return this.updateHero(id, { mode, patch, kind: 'champion' })
-      }
-
-      const patches = await this._loader.loadPatches(controller.signal)
-      if (controller.signal.aborted) {
-        return
-      }
-
-      if (!patches[0]) {
-        throw new Error('QQ101 patch list is empty')
-      }
-
-      this._state.patches = patches.map((p) => p.name)
-      this._modeChanges.delete(id)
-
-      return this.updateHero(id, { ...rankedQuery, patch: patches[0].name })
-    } catch (error) {
-      if (controller.signal.aborted || isAbortError(error)) {
-        return
-      }
-
-      const message = formatError(error)
-      this._context.logger.warn('QQ101 hero mode change failed', message)
-
-      const current = this._state.pages.items.find((p) => p.id === id)
-      if (current) {
-        this._replace({ ...current, modeChange: { status: 'error', message } })
-      }
-    }
-  }
-
   getRecommendedRunes() {
     const page = this.currentGamePage
-    const section = page?.view?.mode === 'ranked' ? page.view.sections.runes : null
-    if (!page || section?.status !== 'ready') {
-      return undefined
-    }
 
-    return this.getRuneSelection(page.id, 0)?.runes
+    return page ? this.getRuneSelection(page.id, 0)?.runes : undefined
   }
 
   getRuneSelection(id: string, index: number) {
@@ -400,7 +358,7 @@ export class Qq101PagesController {
   async refresh(id = this._state.pages.activeId) {
     const page = this._state.pages.items.find((p) => p.id === id)
     if (page?.currentGame) {
-      return this._loadCurrentGamePage()
+      return this._loadHeroMode(page, page.currentGame.requestedQuery)
     }
 
     if (page?.query) {
@@ -425,8 +383,7 @@ export class Qq101PagesController {
     this._details.get(id)?.close()
     this._details.delete(id)
 
-    this._modeChanges.get(id)?.abort()
-    this._modeChanges.delete(id)
+    this.cancelVersionRequest(id)
 
     this._state.pages.items = this._state.pages.items.filter((p) => p.id !== id)
 
@@ -453,9 +410,7 @@ export class Qq101PagesController {
   }
 
   clear() {
-    this.cancelPairRequest()
-
-    for (const page of [...this._state.pages.items]) {
+    for (const page of this._state.pages.items) {
       this._removePage(page.id)
     }
 

@@ -34,32 +34,27 @@ export class Qq101ChampionDataController {
     return this._context.state
   }
 
-  private get _enabled() {
-    return this._context.canRequest
-  }
-
   setup() {
     onScopeDispose(() => this.cancel())
 
     watch(
-      () => this._enabled,
+      () => this._context.canRequest,
       (enabled) => {
-        if (!enabled) {
-          this.cancel()
-          Object.assign(this._state, {
-            patches: [],
-            mayhemPatches: [],
-            overview: null,
-
-            requestedPreferences: null,
-            loadedPreferences: null,
-            error: null
-          })
-
+        if (enabled) {
+          void this._load()
           return
         }
 
-        void this._load()
+        this.cancel()
+
+        Object.assign(this._state, {
+          patches: [],
+          mayhemPatches: [],
+          overview: null,
+          requestedPreferences: null,
+          loadedPreferences: null,
+          error: null
+        })
       },
       { flush: 'sync', immediate: true }
     )
@@ -142,6 +137,7 @@ export class Qq101ChampionDataController {
 
   private get _selection(): Qq101MayhemBoard {
     const { board, pairQuery, rarity, itemType } = this._state
+
     switch (board) {
       case 'augments':
         return { board, rarity }
@@ -158,113 +154,98 @@ export class Qq101ChampionDataController {
     preferencesUpdate?: Partial<Qq101ChampionDataPreferences>,
     refresh = false
   ): Promise<boolean> {
-    if (!this._enabled) {
+    if (!this._context.canRequest) {
       return false
     }
 
-    this.pages.cancelPairRequest()
+    this.pages.cancelVersionRequest('rankings')
+
     this._abortController?.abort()
     this._abortController = new AbortController()
     const { signal } = this._abortController
 
-    this._state.isLoading = true
-    this._state.error = null
-
+    const { state, settings, ipc } = this._context
+    const selection = this._selection
     const preferences = {
-      ...(this._state.requestedPreferences ?? this._context.settings.qq101Preferences),
+      ...(state.requestedPreferences ?? settings.qq101Preferences),
       ...preferencesUpdate
     }
-    this._state.requestedPreferences = preferences
+
+    state.isLoading = true
+    state.error = null
+    state.requestedPreferences = preferences
 
     try {
-      const selection = this._selection
       const { query, patches } = await this._loader.resolveQuery(
         preferences,
         signal,
         selection.board
       )
-      if (signal.aborted) {
-        return false
-      }
+      signal.throwIfAborted()
 
-      this._state.requestedPreferences = query
+      state.requestedPreferences = query
+
       if (query.mode === 'ranked') {
-        this._state.patches = patches
-      }
-
-      if (query.mode === 'aram_mayhem' && patches.length) {
-        this._state.mayhemPatches = patches
+        state.patches = patches
+      } else if (query.mode === 'aram_mayhem' && patches.length) {
+        state.mayhemPatches = patches
       }
 
       const overview = await this._loader.loadOverview(query, signal, selection, refresh)
+      signal.throwIfAborted()
 
-      if (signal.aborted) {
-        return false
-      }
-
-      // Keep writes ordered too: a superseded IPC call may still be saving to storage.
+      // 已发出的设置写入无法取消，等它完成后再保存最新查询。
       const saved = query.mode === 'aram_mayhem' ? { ...query, patch: null } : query
       const write = this._preferencesWrite.then(async () => {
-        if (!signal.aborted && !isEqual(saved, this._context.settings.qq101Preferences)) {
-          await this._context.ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', saved)
+        if (!signal.aborted && !isEqual(saved, settings.qq101Preferences)) {
+          await ipc.call(CHAMPION_DATA_MAIN_NAMESPACE, 'setQq101Preferences', saved)
         }
       })
       this._preferencesWrite = write.catch(() => {})
+
       await write
+      signal.throwIfAborted()
 
-      if (signal.aborted) {
-        return false
-      }
+      state.overview = overview
+      state.loadedPreferences = query
 
-      Object.assign(this._state, {
-        overview,
-
-        loadedPreferences: query,
-        requestedPreferences: query,
-        error: null
-      })
-
-      if (preferences.mode === 'classic') {
-        // The ranking refresh already exposes loading. Keep the last lane labels
-        // visible until their replacement arrives instead of collapsing every row.
-        if (this._state.classicLanes.status !== 'ready') {
-          this._state.classicLanes = { status: 'loading' }
-        }
-
-        try {
-          const data = await this._loader.loadClassicLanes(signal)
-
-          if (!signal.aborted) {
-            this._state.classicLanes = data.champions.length
-              ? { status: 'ready', data }
-              : { status: 'empty' }
-          }
-        } catch (error) {
-          if (!signal.aborted && !isAbortError(error)) {
-            const message = formatError(error)
-            this._state.classicLanes = { status: 'error', message }
-
-            this._context.logger.warn('QQ101 classic lanes failed', message)
-          }
-        }
+      if (query.mode === 'classic') {
+        await this._loadClassicLanes(signal)
       }
 
       return !signal.aborted
     } catch (error) {
-      if (signal.aborted || isAbortError(error)) {
-        return false
+      if (!signal.aborted && !isAbortError(error)) {
+        state.error = formatError(error)
+        this._context.logger.warn('QQ101 champion data request failed', state.error)
       }
-
-      const message = formatError(error)
-      this._state.error = message
-
-      this._context.logger.warn('QQ101 champion data request failed', message)
 
       return false
     } finally {
       if (!signal.aborted) {
         this._abortController = null
-        this._state.isLoading = false
+        state.isLoading = false
+      }
+    }
+  }
+
+  private async _loadClassicLanes(signal: AbortSignal) {
+    const { state, logger } = this._context
+    if (state.classicLanes.status !== 'ready') {
+      state.classicLanes = { status: 'loading' }
+    }
+
+    try {
+      const data = await this._loader.loadClassicLanes(signal)
+      if (!signal.aborted) {
+        state.classicLanes = data.champions.length ? { status: 'ready', data } : { status: 'empty' }
+      }
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) {
+        const message = formatError(error)
+        state.classicLanes = { status: 'error', message }
+
+        logger.warn('QQ101 classic lanes failed', message)
       }
     }
   }

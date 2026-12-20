@@ -22,6 +22,7 @@ export class Qq101ChampionDataLoader {
     maxSize: 24,
     maxAge: MAYHEM_CACHE_MS
   })
+
   private _versions?: { names: string[]; defaultPatch?: string; expiresAt: number }
 
   constructor(private readonly _api: Qq101DataSource) {}
@@ -38,34 +39,29 @@ export class Qq101ChampionDataLoader {
     query: Qq101OverviewQuery
     patches: string[]
   }> {
-    if (preferences.mode === 'aram_mayhem') {
+    const { mode, patch: selected } = preferences
+
+    if (mode === 'aram_mayhem') {
       if (board === 'synergies') {
-        return { query: { ...preferences, mode: 'aram_mayhem' }, patches: [] }
+        return { query: { ...preferences, mode }, patches: [] }
       }
 
-      const versions = await this.resolveMayhemPatch(signal, preferences.patch)
-      return {
-        query: { ...preferences, mode: 'aram_mayhem', patch: versions.patch },
-        patches: versions.patches
-      }
+      const { patch, patches } = await this.resolveMayhemPatch(signal, selected)
+
+      return { query: { ...preferences, mode, patch }, patches }
     }
 
-    if (preferences.mode !== 'ranked') {
-      return { query: { ...preferences, mode: preferences.mode, patch: null }, patches: [] }
+    if (mode !== 'ranked') {
+      return { query: { ...preferences, mode, patch: null }, patches: [] }
     }
 
-    const patches = (await this.loadPatches(signal)).map((patch) => patch.name)
-
-    const patch =
-      preferences.patch !== null && patches.includes(preferences.patch)
-        ? preferences.patch
-        : patches[0]
-
+    const patches = (await this.loadPatches(signal)).map((p) => p.name)
+    const patch = selected && patches.includes(selected) ? selected : patches[0]
     if (!patch) {
       throw new Error('QQ101 patch list is empty')
     }
 
-    return { query: { ...preferences, mode: 'ranked', patch }, patches }
+    return { query: { ...preferences, mode, patch }, patches }
   }
 
   loadClassicLanes(signal: AbortSignal) {
@@ -182,39 +178,44 @@ export class Qq101ChampionDataLoader {
     selection: Qq101MayhemBoard = { board: 'champions' },
     refresh = false
   ): Promise<Qq101ChampionDataOverview> {
-    if (query.mode === 'ranked') {
-      const data = await this._api.getTierList(this._riftQuery(query, query.patch), { signal })
+    const { mode, patch, position, tier } = query
 
-      return { mode: 'ranked', data }
-    }
-
-    if (query.mode === 'aram') {
-      const data = await this._loadDatedChampions(
-        (date) => this._api.getAramChampions(date, { signal }),
-        signal
+    if (mode === 'ranked') {
+      const data = await this._api.getTierList(
+        { patch, tier, position: toQq101Position(position) },
+        { signal }
       )
-      return { mode: 'aram', data }
+
+      return { mode, data }
     }
 
-    if (query.mode === 'classic') {
-      const data = await this._api.getClassicTierList(toQq101ClassicPosition(query.position), {
-        signal
-      })
+    if (mode === 'aram') {
+      // 日榜按北京时间的昨天查询。
+      const date = new Date(Date.now() + (8 - 24) * 60 * 60 * 1000).toISOString().slice(0, 10)
+      const data = await this._api.getAramChampions(date.replaceAll('-', ''), { signal })
+      signal.throwIfAborted()
 
-      return { mode: 'classic', data }
+      return { mode, data }
+    }
+
+    if (mode === 'classic') {
+      const data = await this._api.getClassicTierList(toQq101ClassicPosition(position), { signal })
+
+      return { mode, data }
     }
 
     if (selection.board === 'synergies') {
       const data = await this._api.getMayhemPairSynergies(selection.query, { signal })
 
-      return { mode: 'aram_mayhem', board: 'synergies', data }
+      return { mode, board: 'synergies', data }
     }
 
     const versions = this._versions?.names ?? []
-    const index = versions.indexOf(query.patch!)
+    const index = versions.indexOf(patch!)
     const previousPatch = index >= 0 ? versions[index + 1] : undefined
+
     const [rows, previous] = await Promise.all([
-      this._loadBoard(selection, query.patch!, signal, refresh),
+      this._loadBoard(selection, patch!, signal, refresh),
       previousPatch
         ? this._loadBoard(selection, previousPatch, signal).catch((error) => {
             if (signal.aborted) {
@@ -234,32 +235,6 @@ export class Qq101ChampionDataLoader {
       return { ...row, change: before === undefined ? null : before - row.rank }
     })
 
-    return { mode: 'aram_mayhem', board: selection.board, data }
-  }
-
-  private _dateBefore(days: number) {
-    // QQ101 daily snapshots use China's calendar day, independent of OS timezone.
-    return new Date(Date.now() + 8 * 60 * 60 * 1000 - days * 86400000)
-      .toISOString()
-      .slice(0, 10)
-      .replaceAll('-', '')
-  }
-
-  private async _loadDatedChampions<T extends { champions: unknown[] }>(
-    load: (date: string) => Promise<T>,
-    signal: AbortSignal
-  ) {
-    const data = await load(this._dateBefore(1))
-    signal.throwIfAborted()
-
-    return data
-  }
-
-  private _riftQuery(preferences: Qq101ChampionDataPreferences, patch: string): Qq101RiftQuery {
-    return {
-      patch,
-      tier: preferences.tier,
-      position: toQq101Position(preferences.position)
-    }
+    return { mode, board: selection.board, data }
   }
 }

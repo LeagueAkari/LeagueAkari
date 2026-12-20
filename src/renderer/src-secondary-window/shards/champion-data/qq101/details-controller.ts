@@ -7,7 +7,6 @@ import { CHAMPION_DATA_RENDERER_NAMESPACE } from '../context'
 import type { Qq101ChampionDataLoader } from './data-loader'
 import type {
   MayhemSectionKey,
-  MayhemView,
   Qq101DetailSectionKey,
   Qq101DetailView,
   Qq101HeroQuery,
@@ -15,29 +14,15 @@ import type {
   Qq101Section
 } from './types'
 
-const SECTION_KEYS = [
-  'positions',
-  'matchups',
-  'synergies',
-  'summonerSpells',
-  'skillOrder',
-  'build',
-  'runes',
-  'trend',
-  'tierStats',
-  'durations',
-  'jungle'
-] as const
-
 export function loadingDetailView(
   entityId: number,
   query: Qq101HeroQuery,
   position = query.mode === 'ranked' ? query.position : null,
   previous?: Qq101DetailView | null
 ): Qq101DetailView {
-  if (query.mode === 'aram_mayhem') {
-    const idle = { status: 'idle' } as const
+  const idle = { status: 'idle' } as const
 
+  if (query.mode === 'aram_mayhem') {
     switch (query.kind) {
       case 'champion':
         return {
@@ -78,17 +63,23 @@ export function loadingDetailView(
     }
   }
 
-  const sections = Object.fromEntries(
-    SECTION_KEYS.map((key) => [key, { status: 'idle' }])
-  ) as Extract<Qq101DetailView, { mode: 'ranked' }>['sections']
-
   return {
-    mode: query.mode,
+    ...query,
     championId: entityId,
     position: position && position !== 'ALL' ? position : null,
-    patch: query.patch,
-    tier: query.tier,
-    sections
+    sections: {
+      positions: idle,
+      matchups: idle,
+      synergies: idle,
+      summonerSpells: idle,
+      skillOrder: idle,
+      build: idle,
+      runes: idle,
+      trend: idle,
+      tierStats: idle,
+      durations: idle,
+      jungle: idle
+    }
   }
 }
 
@@ -97,16 +88,9 @@ function hasContent(value: unknown): boolean {
     return value.length > 0
   }
 
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-
-  return Object.values(value).some((entry) =>
-    Array.isArray(entry) ? entry.length > 0 : typeof entry === 'object' && hasContent(entry)
-  )
+  return value !== null && typeof value === 'object' && Object.values(value).some(hasContent)
 }
 
-/** Owns the selected hero's request lifetime, independently from the ranking query. */
 export class Qq101DetailsController {
   private _abortController: AbortController | null = null
 
@@ -134,134 +118,30 @@ export class Qq101DetailsController {
   }
 
   async select(entityId: number, position?: string) {
-    const preferences = this._page?.query
-
-    if (!preferences || !this._context.canRequest) {
+    const page = this._page
+    if (!page?.query || !this._context.canRequest) {
       return
     }
 
     this._abortController?.abort()
+    this._abortController = new AbortController()
 
-    const controller = new AbortController()
-    this._abortController = controller
-
-    const view = loadingDetailView(entityId, preferences, position, this._page?.view)
-    if (view.mode === 'aram_mayhem') {
-      view.sections = shallowReactive(view.sections)
-      this._setView(view)
-
-      const keys = Object.keys(view.sections) as MayhemSectionKey[]
-      await Promise.all(keys.map((key) => this.retry(key)))
-      return
-    }
+    const view = loadingDetailView(entityId, page.query, position, page.view)
+    view.sections = shallowReactive(view.sections)
 
     this._setView(view)
-    await this.retry('positions', false)
 
-    if (controller.signal.aborted) {
-      return
+    if (view.mode === 'ranked') {
+      await this.retry('positions', true)
+    } else {
+      await this._loadSections(view)
     }
-
-    const current = this._page?.view
-    if (current?.mode !== 'ranked' || !current.position) {
-      return
-    }
-
-    await this._loadSections()
   }
 
-  async changePosition(position: string) {
-    const view = this._page?.view
-    if (view?.mode !== 'ranked') {
-      return
-    }
+  private async _loadSections(view: Qq101DetailView) {
+    const keys = Object.keys(view.sections) as Qq101DetailSectionKey[]
 
-    await this.select(view.championId, position)
-  }
-
-  private async _loadSections() {
-    await Promise.all(
-      SECTION_KEYS.filter((key) => key !== 'positions').map((key) => this.retry(key))
-    )
-  }
-
-  async retry(key: Qq101DetailSectionKey, unlock = true) {
-    const view = this._page?.view
-    const signal = this._abortController?.signal
-    if (!view || !signal || signal.aborted) {
-      return
-    }
-
-    if (view.mode === 'aram_mayhem') {
-      await this._loadMayhem(view, key as MayhemSectionKey, signal)
-
-      return
-    }
-
-    if (!(key in view.sections)) {
-      return
-    }
-
-    const section = key as Qq101RiftSectionKey
-    if (view.sections[section].status === 'loading') {
-      return
-    }
-
-    if (key !== 'positions' && !view.position) {
-      return
-    }
-
-    if (key === 'jungle' && view.position !== 'JUNGLE') {
-      this._setView({
-        ...view,
-        sections: { ...view.sections, jungle: { status: 'empty' } }
-      })
-      return
-    }
-
-    this._setView({
-      ...view,
-      sections: { ...view.sections, [key]: { status: 'loading' } }
-    })
-
-    const result = await this._run(
-      () =>
-        this._loader.loadRiftSection(
-          section,
-          {
-            patch: view.patch,
-            tier: view.tier,
-            position: view.position ?? 'ALL'
-          },
-          view.championId,
-          signal
-        ),
-      key,
-      signal
-    )
-
-    const current = this._page?.view
-    if (signal.aborted || current?.mode !== 'ranked') {
-      return
-    }
-
-    let position = current.position
-    if (
-      key === 'positions' &&
-      !position &&
-      result.status === 'ready' &&
-      'positions' in result.data
-    ) {
-      const positions = [...result.data.positions].sort((a, b) => (b.share ?? -1) - (a.share ?? -1))
-      position = positions[0]?.position ?? null
-    }
-
-    this._setView({ ...current, position, sections: { ...current.sections, [key]: result } })
-
-    // A successful lane retry also starts the sections that were waiting on it.
-    if (unlock && !current.position && position) {
-      await this._loadSections()
-    }
+    await Promise.all(keys.filter((key) => key !== 'positions').map((key) => this.retry(key)))
   }
 
   async changeAugmentStage(stage: number | 'all') {
@@ -279,52 +159,51 @@ export class Qq101DetailsController {
     await this.retry('heroAugments')
   }
 
-  private async _loadMayhem(view: MayhemView, key: MayhemSectionKey, signal: AbortSignal) {
-    const sections: Partial<Record<MayhemSectionKey, Qq101Section<unknown>>> = view.sections
-    if (sections[key]?.status === 'loading') {
+  async retry(key: Qq101DetailSectionKey, initial = false) {
+    const page = this._page
+    const view = page?.view
+    const signal = this._abortController?.signal
+
+    if (!view || !signal || signal.aborted) {
       return
+    }
+
+    const sections: Partial<Record<Qq101DetailSectionKey, Qq101Section<unknown>>> = view.sections
+    if (!sections[key] || sections[key].status === 'loading') {
+      return
+    }
+
+    if (view.mode === 'ranked') {
+      if (key !== 'positions' && !view.position) {
+        return
+      }
+
+      if (key === 'jungle' && view.position !== 'JUNGLE') {
+        sections.jungle = { status: 'empty' }
+        return
+      }
     }
 
     sections[key] = { status: 'loading' }
 
-    const { mayhem } = this._loader
-    const { patch, entityId, kind } = view
-    const result = await this._run<unknown>(
-      () => {
-        if (key === 'summary') {
-          return mayhem.summary(kind, patch, entityId, signal)
-        }
-
-        if (key === 'heroAugments' && view.kind === 'champion') {
-          return mayhem.heroAugments(patch, entityId, signal, view.stage)
-        }
-
-        return mayhem[key](patch, entityId, signal)
-      },
-      key,
-      signal
-    )
-
-    if (!signal.aborted) {
-      sections[key] = result
-    }
-  }
-
-  private async _run<T>(
-    load: () => Promise<T>,
-    key: string,
-    signal: AbortSignal
-  ): Promise<Qq101Section<T>> {
     try {
-      const data = await load()
-      return hasContent(data) ? { status: 'ready', data } : { status: 'empty' }
+      const data = await this._loadSection(view, key, signal)
+      if (signal.aborted) {
+        return
+      }
+
+      sections[key] = hasContent(data) ? { status: 'ready', data } : { status: 'empty' }
     } catch (error) {
-      if (signal.aborted || isAbortError(error)) {
-        return { status: 'idle' }
+      if (signal.aborted) {
+        return
+      }
+
+      if (isAbortError(error)) {
+        sections[key] = { status: 'idle' }
+        return
       }
 
       const message = formatError(error)
-      const page = this._page!
       this._context.logger.warn(
         CHAMPION_DATA_RENDERER_NAMESPACE,
         `QQ101 ${key} failed for entity ${page.entityId}`,
@@ -332,7 +211,56 @@ export class Qq101DetailsController {
         message
       )
 
-      return { status: 'error', message }
+      sections[key] = { status: 'error', message }
     }
+
+    if (view.mode !== 'ranked' || key !== 'positions') {
+      return
+    }
+
+    if (view.position) {
+      if (initial) {
+        await this._loadSections(view)
+      }
+
+      return
+    }
+
+    const { positions } = view.sections
+    if (positions.status !== 'ready') {
+      return
+    }
+
+    const lanes = positions.data.positions.toSorted((a, b) => (b.share ?? -1) - (a.share ?? -1))
+    const position = lanes[0]?.position
+    if (position) {
+      this._setView({ ...view, position })
+      await this._loadSections(view)
+    }
+  }
+
+  private _loadSection(view: Qq101DetailView, key: Qq101DetailSectionKey, signal: AbortSignal) {
+    if (view.mode === 'ranked') {
+      return this._loader.loadRiftSection(
+        key as Qq101RiftSectionKey,
+        { patch: view.patch, tier: view.tier, position: view.position ?? 'ALL' },
+        view.championId,
+        signal
+      )
+    }
+
+    const section = key as MayhemSectionKey
+    const { mayhem } = this._loader
+    const { patch, entityId } = view
+
+    if (section === 'summary') {
+      return mayhem.summary(view.kind, patch, entityId, signal)
+    }
+
+    if (section === 'heroAugments' && view.kind === 'champion') {
+      return mayhem.heroAugments(patch, entityId, signal, view.stage)
+    }
+
+    return mayhem[section](patch, entityId, signal)
   }
 }
