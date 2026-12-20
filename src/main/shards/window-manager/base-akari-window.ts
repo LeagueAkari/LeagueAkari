@@ -355,7 +355,11 @@ export abstract class BaseAkariWindow<
         this._hasMountedInCurrentLoad = true
       }
       if (domBlank === null) {
-        // 页面卡到 JS 都跑不了，交给 unresponsive 看门狗
+        // Hidden/minimized windows may throttle or reject JS probes; only treat
+        // repeated probe failures on a visible window as a stuck/lost renderer.
+        if (paintCheckable) {
+          this._noteBlankPaint(reason, 'dom-probe-failed')
+        }
         return
       }
       if (!paintCheckable) {
@@ -900,6 +904,7 @@ export abstract class BaseAkariWindow<
       if (this._window !== createdWindow) {
         return
       }
+      this._logger.info(`BrowserWindow minimize (${this._namespace})`)
       runInAction(() => (this.state.status = 'minimized'))
     })
 
@@ -907,6 +912,7 @@ export abstract class BaseAkariWindow<
       if (this._window !== createdWindow) {
         return
       }
+      this._logger.info(`BrowserWindow restore (${this._namespace})`)
       runInAction(() => (this.state.status = this._window?.isMaximized() ? 'maximized' : 'normal'))
       // 从最小化恢复不触发 show，单独巡检一次（主窗口常这样白着回来）
       this._window?.webContents.invalidate()

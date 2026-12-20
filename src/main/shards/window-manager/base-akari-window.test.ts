@@ -492,6 +492,28 @@ describe('BaseAkariWindow blank-paint recovery review fixes', () => {
     expect(window.window).not.toBe(nativeWindow)
   })
 
+  it('recreates directly after repeated DOM probe failures on a visible window', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.show()
+    nativeWindow.webContents.executeJavaScript.mockRejectedValue(new Error('probe failed'))
+    await window.checkBlank()
+    expect(nativeWindow.destroyed).toBe(false)
+    await window.checkBlank()
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    expect(nativeWindow.destroyed).toBe(true)
+    expect(window.window).not.toBe(nativeWindow)
+  })
+
+  it('ignores DOM probe failures while hidden', async () => {
+    const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
+    nativeWindow.hide()
+    nativeWindow.webContents.executeJavaScript.mockRejectedValue(new Error('probe failed'))
+    await window.checkBlank()
+    await window.checkBlank()
+    expect(nativeWindow.webContents.reload).not.toHaveBeenCalled()
+    expect(nativeWindow.destroyed).toBe(false)
+  })
+
   it('restores normal bounds after maximized recreation and unmaximize', async () => {
     const { window, nativeWindow } = await launchPersistentWindow(new Map(), {})
     nativeWindow.show()

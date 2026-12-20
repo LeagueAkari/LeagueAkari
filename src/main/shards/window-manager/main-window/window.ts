@@ -52,12 +52,6 @@ export class AkariMainWindow extends BaseAkariWindow<MainWindowState, MainWindow
         fullscreenable: false,
         maximizable: true,
         titleBarStyle: 'hidden',
-        webPreferences: {
-          // Keep the main window rendering while minimized/in tray so Chromium
-          // does not discard its compositor surface; on restore capturePage
-          // then hangs and the window stays white (observed 2026-12-19).
-          backgroundThrottling: false
-        },
         trafficLightPosition: {
           x: 4,
           y: 12
