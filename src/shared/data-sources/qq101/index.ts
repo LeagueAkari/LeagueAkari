@@ -6,9 +6,6 @@ import {
   parseQq101Durations,
   parseQq101JungleRoutes,
   parseQq101Matchups,
-  parseQq101MayhemAugments,
-  parseQq101MayhemChampions,
-  parseQq101MayhemDetails,
   parseQq101MayhemPairSynergies,
   parseQq101Patches,
   parseQq101Positions,
@@ -68,14 +65,6 @@ export class Qq101DataSource {
     )
 
     return parseQq101JungleRoutes(response.data, championId)
-  }
-
-  async getMayhemDetails(championId: number, options: Qq101RequestOptions = {}) {
-    const response = await this._queue.add(() => this._http.getMayhemDetails(championId, options), {
-      signal: options.signal
-    })
-
-    return parseQq101MayhemDetails(response.data, championId)
   }
 
   async getTierList(query: Qq101RiftQuery, options: Qq101RequestOptions = {}) {
@@ -189,28 +178,12 @@ export class Qq101DataSource {
     return parseQq101Durations(response.data, championId)
   }
 
-  async getMayhemChampions(date: string, options: Qq101RequestOptions = {}) {
-    const response = await this._queue.add(() => this._http.getMayhemChampions(date, options), {
-      signal: options.signal
-    })
-
-    return parseQq101MayhemChampions(response.data, date)
-  }
-
   async getAramChampions(date: string, options: Qq101RequestOptions = {}) {
     const response = await this._queue.add(() => this._http.getAramChampions(date, options), {
       signal: options.signal
     })
 
     return parseQq101AramChampions(response.data, date)
-  }
-
-  async getMayhemAugments(options: Qq101RequestOptions = {}) {
-    const response = await this._queue.add(() => this._http.getMayhemAugments(options), {
-      signal: options.signal
-    })
-
-    return parseQq101MayhemAugments(response.data)
   }
 
   async getMayhemPairSynergies(query: Qq101PairQuery, options: Qq101RequestOptions = {}) {

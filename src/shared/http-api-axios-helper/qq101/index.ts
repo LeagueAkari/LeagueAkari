@@ -92,10 +92,6 @@ export class Qq101HttpApiAxiosHelper {
     return this._get(`${MAYHEM_API_PATH}/${endpoint}`, { version_id: patch, ...params }, options)
   }
 
-  async getMayhemDetails(championId: number, options: Qq101RequestOptions = {}) {
-    return this._get(`${MAYHEM_API_PATH}/fuwen_hero_rank`, { championid: championId }, options)
-  }
-
   async getTierList(query: Qq101RiftQuery, options: Qq101RequestOptions = {}) {
     return this._get(
       RIFT_API_PATH,
@@ -168,20 +164,8 @@ export class Qq101HttpApiAxiosHelper {
     return this._get(`${RIFT_API_PATH}_duration`, this._riftParams(query, championId), options)
   }
 
-  async getMayhemChampions(date: string, options: Qq101RequestOptions = {}) {
-    return this._get(`${MAYHEM_API_PATH}/fuwen_aram_hero_rank_v2`, { dtstatdate: date }, options)
-  }
-
   async getAramChampions(date: string, options: Qq101RequestOptions = {}) {
     return this._get(`${MAYHEM_API_PATH}/aram_hero_overview`, { dtstatdate: date }, options)
-  }
-
-  async getMayhemAugments(options: Qq101RequestOptions = {}) {
-    return this._get(
-      `${MAYHEM_API_PATH}/fuwen_aram_rune_rank_v2`,
-      { augmentid_level: 255 },
-      options
-    )
   }
 
   async getMayhemPairSynergies(query: Qq101PairQuery, options: Qq101RequestOptions = {}) {

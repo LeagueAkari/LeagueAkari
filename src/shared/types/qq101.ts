@@ -37,8 +37,6 @@ export interface Qq101EncodedResponse extends Qq101Response<Qq101EncodedData> {
 
 export type Qq101Position = 'TOP' | 'JUNGLE' | 'MIDDLE' | 'BOTTOM' | 'SUPPORT'
 export type Qq101RuneStyleCode = 'jm' | 'zz' | 'zj' | 'ws' | 'qd' | 'jj'
-export type Qq101AugmentQuality = '255' | 'kSilver' | 'kGold' | 'kPrismatic'
-
 interface DatedPayload {
   dtstatdate: string
 }
@@ -86,47 +84,15 @@ export interface Qq101Payloads {
   }
   durations: DatedPayload & { data_details: string }
   aram: {
-    /** R6993 / R15380: # rows. Rates are ratios, not percentages. Mayhem adds augment IDs in column 11. */
+    /** R6993: # rows. Rates are ratios, not percentages. */
     listcollect: string
   }
-  augments: DatedPayload & { augmentlist: string }
   pairs: DatedPayload & { championid_data: string }
   lanes: DatedPayload & { hero_lane_list: string }
   jungle: DatedPayload & {
     /** R18782: $ groups, CAMP*TEAM:[rank_camps_games_pick%_win%#...]. */
     data_details: string
   }
-  mayhemDetails: DatedPayload & {
-    augment_json_irank: string
-    augment_json: string
-    itemout: string
-    itemshoes: string
-    itemone_json: string
-    itemcore_json: string
-    itemover_rec: string
-    championid_json: string
-    skill_json: string
-  }
-}
-
-/** R15318 nested JSON, last verified: 2026-11-15. Rates are basis points. */
-export interface Qq101MayhemItem {
-  itemone: string
-  winrate: number
-  showrate: number
-}
-
-export interface Qq101MayhemCoreItems {
-  itemcore: string
-  winrate: number
-  showrate: number
-}
-
-export interface Qq101MayhemSkill {
-  qwe: string
-  qwe_s: string
-  qwe_w: string
-  sks: Record<string, { sk: string; sk_s: string; sk_w: string }>
 }
 
 /** QQ101 海克斯站，2026-12-20 核对 16.24 和 16.23。百分数字段以 51.86 表示 51.86%。 */

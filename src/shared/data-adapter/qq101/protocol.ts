@@ -1,12 +1,8 @@
 import type { Qq101ClassicPosition } from '@shared/http-api-axios-helper/qq101'
 import type { Qq101ChampionDataPosition } from '@shared/types/champion-data'
 import type {
-  Qq101AugmentQuality,
   Qq101EncodedResponse,
   Qq101HexPayloads,
-  Qq101MayhemCoreItems,
-  Qq101MayhemItem,
-  Qq101MayhemSkill,
   Qq101PatchesResponse,
   Qq101Payloads,
   Qq101Position,
@@ -382,39 +378,6 @@ export function parseQq101AramChampions(response: Qq101EncodedResponse, date: st
   return { date, champions: rows(data === null ? '' : data.listcollect).map(aramChampion) }
 }
 
-export function parseQq101MayhemChampions(response: Qq101EncodedResponse, date: string) {
-  const data = payload<'aram'>(response)
-
-  return {
-    date,
-    champions: rows(data === null ? '' : data.listcollect).map((row) => ({
-      ...aramChampion(row),
-      lowestRankAugmentIds: ids(row[10])
-    }))
-  }
-}
-
-export function parseQq101MayhemAugments(response: Qq101EncodedResponse) {
-  const data = payload<'augments'>(response)
-
-  return {
-    date: data === null ? '' : data.dtstatdate,
-    augments: rows(data === null ? '' : data.augmentlist).map((row) => ({
-      augmentId: Number(row[0]),
-      augmentTier: row[1] === '255' ? null : Number(row[1]),
-      pickRate: Number(row[2]),
-      pickRank: Number(row[3]),
-      pickRankChange: Number(row[4]),
-      pickRankImprovement: -Number(row[4]),
-      winRate: Number(row[5]),
-      winRank: Number(row[6]),
-      winRankChange: Number(row[7]),
-      winRankImprovement: -Number(row[7]),
-      bestChampions: ids(row[8]).map((championId) => ({ championId }))
-    }))
-  }
-}
-
 export function parseQq101MayhemPairSynergies(response: Qq101EncodedResponse) {
   const data = payload<'pairs'>(response)
 
@@ -467,92 +430,6 @@ export function parseQq101JungleRoutes(response: Qq101EncodedResponse, championI
   }
 }
 
-export function parseQq101MayhemDetails(response: Qq101EncodedResponse, championId: number) {
-  const data = payload<'mayhemDetails'>(response)
-  const augments = (value: string, graded: boolean) =>
-    split(value, '&').flatMap((group) => {
-      const [quality, entries] = group.split(':')
-
-      return rows(entries, '|').map(([rank, champion, augmentId, , pickRate, grade]) => ({
-        rank: Number(rank),
-        championId: Number(champion),
-        augmentId: Number(augmentId),
-        quality: quality === '255' ? null : (quality as Exclude<Qq101AugmentQuality, '255'>),
-        pickRate: Number(pickRate),
-        grade: graded ? grade : null
-      }))
-    })
-  const items = (value: string) =>
-    rows(value, '$').map(([itemIds, pickRate, winRate]) => ({
-      itemIds: ids(itemIds),
-      pickRate: Number(pickRate),
-      winRate: Number(winRate)
-    }))
-  const itemEntries: Record<string, Qq101MayhemItem> =
-    data === null ? {} : JSON.parse(data.itemone_json)
-  const coreEntries: Record<string, Qq101MayhemCoreItems> =
-    data === null ? {} : JSON.parse(data.itemcore_json)
-  const skillEntries: Record<string, Qq101MayhemSkill> =
-    data === null ? {} : JSON.parse(data.skill_json)
-
-  return {
-    championId,
-    date: data === null ? '' : data.dtstatdate,
-    augments: augments(data === null ? '' : data.augment_json_irank, true),
-    augmentsByQuality: augments(data === null ? '' : data.augment_json, false),
-    starting: items(data === null ? '' : data.itemout),
-    boots: items(data === null ? '' : data.itemshoes),
-    items: Object.entries(itemEntries)
-      .map(([rank, row]) => ({
-        rank: Number(rank),
-        itemIds: ids(row.itemone, '&'),
-        pickRate: row.showrate / 10000,
-        winRate: row.winrate / 10000
-      }))
-      .sort((a, b) => a.rank - b.rank),
-    core: Object.entries(coreEntries)
-      .map(([rank, row]) => ({
-        rank: Number(rank),
-        itemIds: ids(row.itemcore, '&'),
-        pickRate: row.showrate / 10000,
-        winRate: row.winrate / 10000
-      }))
-      .sort((a, b) => a.rank - b.rank),
-    builds: rows(data === null ? '' : data.itemover_rec, '_', ';').map(
-      ([rank, itemIds, pickRate, winRate]) => ({
-        rank: Number(rank),
-        itemIds: ids(itemIds),
-        pickRate: Number(pickRate),
-        winRate: Number(winRate)
-      })
-    ),
-    partners: rows(data === null ? '' : data.championid_json, '|').map(
-      ([id, winRate, pickRate, rank]) => ({
-        championId: Number(id),
-        winRate: Number(winRate),
-        pickRate: Number(pickRate),
-        rank: Number(rank)
-      })
-    ),
-    skillOrders: Object.entries(skillEntries)
-      .map(([rank, row]) => ({
-        rank: Number(rank),
-        abilityCodes: ids(row.qwe, '&'),
-        pickRate: Number(row.qwe_s) / 10000,
-        winRate: Number(row.qwe_w) / 10000,
-        plans: Object.entries(row.sks)
-          .map(([rank, plan]) => ({
-            rank: Number(rank),
-            abilityCodes: ids(plan.sk, '&'),
-            pickRate: Number(plan.sk_s) / 10000,
-            winRate: Number(plan.sk_w) / 10000
-          }))
-          .sort((a, b) => a.rank - b.rank)
-      }))
-      .sort((a, b) => a.rank - b.rank)
-  }
-}
-
 export interface Qq101AkariDataMap {
   patches: ReturnType<typeof parseQq101Patches>
   ranked: ReturnType<typeof parseQq101TierList>
@@ -568,12 +445,9 @@ export interface Qq101AkariDataMap {
   positions: ReturnType<typeof parseQq101Positions>
   durations: ReturnType<typeof parseQq101Durations>
   aram: ReturnType<typeof parseQq101AramChampions>
-  mayhem: ReturnType<typeof parseQq101MayhemChampions>
-  augments: ReturnType<typeof parseQq101MayhemAugments>
   pairs: ReturnType<typeof parseQq101MayhemPairSynergies>
   lanes: ReturnType<typeof parseQq101ClassicLanes>
   jungle: ReturnType<typeof parseQq101JungleRoutes>
-  mayhemDetails: ReturnType<typeof parseQq101MayhemDetails>
 }
 
 export type Qq101AkariData<K extends keyof Qq101AkariDataMap> = Qq101AkariDataMap[K]

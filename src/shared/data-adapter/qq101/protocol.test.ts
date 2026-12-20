@@ -7,9 +7,6 @@ import {
   parseQq101ClassicTierList,
   parseQq101JungleRoutes,
   parseQq101Matchups,
-  parseQq101MayhemAugments,
-  parseQq101MayhemChampions,
-  parseQq101MayhemDetails,
   parseQq101MayhemPairSynergies,
   parseQq101Runes,
   parseQq101TierList
@@ -94,31 +91,6 @@ describe('QQ101 protocol adapter', () => {
     expect(result.champions[1]).toMatchObject({ rankChange: -1, winRate: 0.5215 })
   })
 
-  it('reads the current augment field, signed changes and response date without inventing rarity', () => {
-    const response = envelope({
-      dtstatdate: '20260925',
-      augmentlist: '1004_255_0.2774_45_-1_0.5767_20_-1_13,4,41,901,223,81'
-    })
-    const result = parseQq101MayhemAugments(response)
-
-    expect(result.date).toBe('20260925')
-    expect(result.augments).toEqual([
-      {
-        augmentId: 1004,
-        augmentTier: null,
-        pickRate: 0.2774,
-        pickRank: 45,
-        pickRankChange: -1,
-        pickRankImprovement: 1,
-        winRate: 0.5767,
-        winRank: 20,
-        winRankChange: -1,
-        winRankImprovement: 1,
-        bestChampions: [13, 4, 41, 901, 223, 81].map((championId) => ({ championId }))
-      }
-    ])
-  })
-
   it('parses ARAM ratios and partner stats without treating them as percentages', () => {
     const result = parseQq101AramChampions(
       envelope({
@@ -146,23 +118,6 @@ describe('QQ101 protocol adapter', () => {
       damageTakenShare: 0.1639
     })
     expect(result.champions[0]).not.toHaveProperty('lowestRankAugmentIds')
-  })
-
-  it('retains Mayhem-specific augment recommendations and rank changes', () => {
-    const result = parseQq101MayhemChampions(
-      envelope({
-        listcollect:
-          '157_1_下降1_0.5723_0.1073_17,0.0588,0.6166,1_298.6129_0.6094_0.2049_0.1873_1077,1336,1058'
-      }),
-      '20260925'
-    )
-
-    expect(result.champions[0]).toMatchObject({
-      championId: 157,
-      rankChange: -1,
-      winRate: 0.5723,
-      lowestRankAugmentIds: [1077, 1336, 1058]
-    })
   })
 
   it('parses the live ranked record shape into ratios and numeric IDs', () => {
@@ -276,32 +231,6 @@ describe('QQ101 protocol adapter', () => {
       [2, 0.6],
       [10, 0.5]
     ])
-  })
-
-  it('parses hero-specific augment and item units without substituting global statistics', () => {
-    const result = parseQq101MayhemDetails(
-      envelope({
-        dtstatdate: '20260925',
-        augment_json_irank: '255:1|103|2132|255|0.1658|S',
-        itemone_json: JSON.stringify({ '1': { itemone: '228002', winrate: 5186, showrate: 7750 } }),
-        itemout: '1056,2003,2003$0.4$0.52',
-        augment_json: '',
-        itemshoes: '',
-        itemcore_json: '{}',
-        skill_json: '{}',
-        itemover_rec: '',
-        championid_json: ''
-      }),
-      103
-    )!
-    expect(result.augments[0]).toMatchObject({
-      augmentId: 2132,
-      pickRate: 0.1658,
-      grade: 'S',
-      quality: null
-    })
-    expect(result.items[0]).toMatchObject({ itemIds: [228002], winRate: 0.5186, pickRate: 0.775 })
-    expect(result.starting[0].itemIds).toEqual([1056, 2003, 2003])
   })
 })
 
