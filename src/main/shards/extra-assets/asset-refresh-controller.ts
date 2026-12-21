@@ -106,6 +106,32 @@ export class ExtraAssetsRefreshController {
     }
   }
 
+  /**
+   * 拉取官方周免名单（大乱斗 fightHero + 峡谷 freeHero，同一数据源一次拉取），
+   * 供渲染进程在页面加载时自动同步，失败时返回 null。
+   */
+  async refreshWeekFreeChampions(): Promise<{ aram: number[]; rift: number[] } | null> {
+    const { logger, weekFreeApi } = this._context
+
+    try {
+      logger.info('LOL QQ: updating week free champion lists')
+      const lists = await weekFreeApi.getWeekFreeChampionIds()
+
+      if (!lists.aram.length && !lists.rift.length) {
+        logger.warn('LOL QQ: week free champion lists are empty')
+        return null
+      }
+
+      logger.info(
+        `LOL QQ: updated week free champion lists (aram ${lists.aram.length}, rift ${lists.rift.length})`
+      )
+      return lists
+    } catch (error) {
+      logger.warn('LOL QQ: failed to update week free champion lists', error)
+      return null
+    }
+  }
+
   private async _updateGtimgKiwiAugments() {
     const signal = this._gtimgAbortController?.signal
     if (!signal) {
