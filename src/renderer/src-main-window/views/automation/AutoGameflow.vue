@@ -359,12 +359,92 @@
             </div>
           </SettingsRow>
         </SettingsSection>
+
+        <SettingsSection
+          setting-id="automation.gameflow.auto-position"
+          :title="t('automation.gameflow.sections.autoPosition')"
+        >
+          <SettingsRow
+            setting-id="automation.gameflow.auto-position.enabled"
+            :label="t('automation.gameflow.common.enabled')"
+            :label-description="t('automation.gameflow.autoSelectPositionEnabled.description')"
+            :label-width="260"
+          >
+            <NSwitch
+              :value="store.settings.autoSelectPositionEnabled"
+              @update:value="(val) => shard.setAutoSelectPositionEnabled(val)"
+              size="small"
+            />
+          </SettingsRow>
+          <SettingsRow
+            setting-id="automation.gameflow.auto-position.preferences"
+            :label="t('automation.gameflow.autoPositionPreferences.label')"
+            :label-description="t('automation.gameflow.autoPositionPreferences.description')"
+            :disabled="!store.settings.autoSelectPositionEnabled"
+            control-full-line
+          >
+            <div class="w-full">
+              <div
+                class="text-la-fg/60 border-la-line/10 grid grid-cols-[minmax(120px,1fr)_minmax(130px,160px)_minmax(130px,160px)] items-center gap-x-3 border-b pb-1.5 text-xs"
+              >
+                <div>{{ t('automation.gameflow.autoPositionPreferences.columns.queue') }}</div>
+                <div>{{ t('automation.gameflow.autoPositionPreferences.columns.first') }}</div>
+                <div>{{ t('automation.gameflow.autoPositionPreferences.columns.second') }}</div>
+              </div>
+              <div
+                v-for="row of positionQueueRows"
+                :key="row.queueKey"
+                class="border-la-line/5 dark:border-la-line/10 grid grid-cols-[minmax(120px,1fr)_minmax(130px,160px)_minmax(130px,160px)] items-center gap-x-3 border-b py-2 last:border-b-0"
+              >
+                <NCheckbox
+                  size="small"
+                  class="text-[13px]"
+                  :disabled="!store.settings.autoSelectPositionEnabled"
+                  :checked="row.rule.enabled"
+                  @update:checked="(val) => handleTogglePositionQueue(row.queueKey, val)"
+                >
+                  {{ row.label }}
+                </NCheckbox>
+                <NSelect
+                  size="small"
+                  :disabled="!store.settings.autoSelectPositionEnabled || !row.rule.enabled"
+                  :value="row.rule.firstPreference"
+                  :options="positionPreferenceOptions"
+                  :render-label="renderPositionLabel"
+                  @update:value="
+                    (val) => handleChangePositionPreference(row.queueKey, 'firstPreference', val)
+                  "
+                />
+                <NSelect
+                  size="small"
+                  :disabled="
+                    !store.settings.autoSelectPositionEnabled ||
+                    !row.rule.enabled ||
+                    row.rule.firstPreference === 'FILL'
+                  "
+                  :value="row.rule.firstPreference === 'FILL' ? null : row.rule.secondPreference"
+                  :placeholder="
+                    row.rule.firstPreference === 'FILL'
+                      ? t('automation.gameflow.autoPositionPreferences.secondNotNeeded')
+                      : undefined
+                  "
+                  :options="positionPreferenceOptions"
+                  :render-label="renderPositionLabel"
+                  @update:value="
+                    (val) => handleChangePositionPreference(row.queueKey, 'secondPreference', val)
+                  "
+                />
+              </div>
+            </div>
+          </SettingsRow>
+        </SettingsSection>
       </div>
     </NScrollbar>
   </div>
 </template>
 
 <script setup lang="ts">
+import PositionIcon from '@renderer-shared/components/icons/position-icons/PositionIcon.vue'
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import TooltipWithIcon from '@renderer-shared/components/TooltipWithIcon.vue'
@@ -372,6 +452,13 @@ import aramTeamSideMessageImage from '@renderer-shared/assets/automation/aram-te
 import { useInstance } from '@renderer-shared/shards'
 import { AutoGameflowRenderer } from '@renderer-shared/shards/auto-gameflow'
 import { useAutoGameflowStore } from '@renderer-shared/shards/auto-gameflow/store'
+import {
+  LOBBY_POSITION_PREFERENCE_QUEUE_KEYS,
+  LOBBY_POSITION_PREFERENCE_VALUES,
+  type LobbyPositionPreference,
+  type LobbyPositionPreferenceQueueKey,
+  updateAutoPositionPreferencePair
+} from '@shared/shards/auto-gameflow'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
 import {
   NButton,
@@ -382,9 +469,11 @@ import {
   NRadio,
   NRadioGroup,
   NScrollbar,
-  NSwitch
+  NSelect,
+  NSwitch,
+  type SelectOption
 } from 'naive-ui'
-import { computed } from 'vue'
+import { computed, h } from 'vue'
 
 const store = useAutoGameflowStore()
 const shard = useInstance(AutoGameflowRenderer)
@@ -495,5 +584,68 @@ const handleChangeInvitationStrategy = (queueType: string, strategy: string) => 
   const newObj = { ...store.settings.invitationHandlingStrategies }
   newObj[queueType] = strategy
   shard.setInvitationHandlingStrategies(newObj)
+}
+
+const positionPreferenceOptions = computed<SelectOption[]>(() => {
+  return LOBBY_POSITION_PREFERENCE_VALUES.map((position) => ({
+    value: position,
+    label:
+      position === 'FILL'
+        ? t('automation.gameflow.autoPositionPreferences.positions.FILL')
+        : t(`positions.${position}`, { ns: 'common' })
+  }))
+})
+
+const positionQueueRows = computed(() => {
+  return LOBBY_POSITION_PREFERENCE_QUEUE_KEYS.map((queueKey) => {
+    const label =
+      queueKey === 'rankedSolo'
+        ? t('queueTypes.RANKED_SOLO_5x5', { ns: 'common' })
+        : queueKey === 'rankedFlex'
+          ? t('queueTypes.RANKED_FLEX_SR', { ns: 'common' })
+          : t('automation.gameflow.autoPositionPreferences.queues.normalDraft')
+
+    return {
+      queueKey,
+      label,
+      rule: store.settings.autoPositionPreferences[queueKey]
+    }
+  })
+})
+
+const renderPositionLabel = (option: SelectOption) => {
+  const value = String(option.value)
+
+  return h('div', { class: 'flex items-center gap-1.5' }, [
+    h(PositionIcon, { position: value, class: 'shrink-0 text-sm' }),
+    h('span', { class: 'truncate' }, String(option.label))
+  ])
+}
+
+const handleTogglePositionQueue = (queueKey: LobbyPositionPreferenceQueueKey, enabled: boolean) => {
+  const current = store.settings.autoPositionPreferences
+  shard.setAutoPositionPreferences({
+    ...current,
+    [queueKey]: {
+      ...current[queueKey],
+      enabled
+    }
+  })
+}
+
+const handleChangePositionPreference = (
+  queueKey: LobbyPositionPreferenceQueueKey,
+  field: 'firstPreference' | 'secondPreference',
+  value: LobbyPositionPreference | null
+) => {
+  if (!value) {
+    return
+  }
+
+  const current = store.settings.autoPositionPreferences
+  shard.setAutoPositionPreferences({
+    ...current,
+    [queueKey]: updateAutoPositionPreferencePair(current[queueKey], field, value)
+  })
 }
 </script>

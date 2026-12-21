@@ -1,3 +1,4 @@
+import { createDefaultAutoPositionPreferences } from '@shared/shards/auto-gameflow'
 import {
   createDefaultInGameSendCustomTemplateItems,
   createDefaultInGameSendFixedTextPresetItems,
@@ -12,6 +13,7 @@ import {
   championRunesV2PresetSchema,
   summonerSpellsPresetSchema
 } from '../auto-champ-config/setting-schemas'
+import { autoPositionPreferencesSchema } from '../auto-gameflow/setting-schemas'
 import {
   autoSelectBanConfigSchema,
   autoSelectPickConfigSchema
@@ -29,6 +31,11 @@ describe('registered complex setting schemas', () => {
   it.each([
     ['auto champion runes', championRunesV2PresetSchema, {}],
     ['auto champion spells', summonerSpellsPresetSchema, {}],
+    [
+      'auto gameflow position preferences',
+      autoPositionPreferencesSchema,
+      createDefaultAutoPositionPreferences()
+    ],
     ['auto select pick config', autoSelectPickConfigSchema, {}],
     ['auto select ban config', autoSelectBanConfigSchema, {}],
     [

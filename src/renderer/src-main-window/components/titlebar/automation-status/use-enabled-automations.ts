@@ -83,6 +83,17 @@ export function useEnabledAutomations() {
       label: t('titlebar.automation.items.aramTeamSide'),
       targetId: 'automation.gameflow.aram-team-side.enabled'
     })
+    const enabledPositionQueueCount = Object.values(
+      autoGameflow.settings.autoPositionPreferences
+    ).filter((rule) => rule.enabled).length
+    add(autoGameflow.settings.autoSelectPositionEnabled, {
+      id: 'auto-position',
+      label: t('titlebar.automation.items.autoSelectPosition'),
+      detail: t('titlebar.automation.configuredModes', {
+        count: enabledPositionQueueCount
+      }),
+      targetId: 'automation.gameflow.auto-position.enabled'
+    })
 
     const autoSelectOptions = {
       groups: autoSelect.groups,

@@ -18,6 +18,7 @@ automation:
       leader: 房主转交
       invitations: 房间邀请
       aramTeamSide: 地图位置信息
+      autoPosition: 自动预选位置
     autoAcceptEnabled:
       label: 自动接受对局开启
       description: 当匹配到玩家时，自动确认
@@ -97,6 +98,21 @@ automation:
       label: 发送地图位置信息队友可见
       checkboxLabel: 队友可见
       description: “发送地图位置信息”的内容将对队伍内成员可见。
+    autoSelectPositionEnabled:
+      label: 自动预选位置开启
+      description: 进入支持预选位置的房间后，自动设置一次主选与副选位置；后续在房间内手动修改时不会覆盖
+    autoPositionPreferences:
+      label: 各模式预选位置
+      description: 可分别为单双排位、灵活排位等模式启用并配置主选与副选位置
+      columns:
+        queue: 游戏模式
+        first: 主选位置
+        second: 副选位置
+      queues:
+        normalDraft: 匹配征召
+      positions:
+        FILL: 补位
+      secondNotNeeded: 无需选择
   champSelect:
     title: 自动英雄选择和禁用
     temporarilyDisabled:

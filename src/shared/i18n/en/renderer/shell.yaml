@@ -118,6 +118,7 @@ titlebar:
       autoSkipLeader: Automatic lobby leadership transfer
       autoHandleInvitations: Automatic lobby invitation handling
       aramTeamSide: Automatic map-side message
+      autoSelectPosition: Automatic lobby position preferences
       autoPickBan: Automatic champion selection and banning
       autoTrade: Automatic champion trade handling
       autoChampConfig: Automatic champion setup
