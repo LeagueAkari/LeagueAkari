@@ -58,7 +58,8 @@ export class AutoGameflowPositionPreferencesController {
           lobby ? lobby.gameConfig.queueId : null,
           lobby ? lobby.gameConfig.showPositionSelector : false,
           lobby ? lobby.gameConfig.showQuickPlaySlotSelection : false,
-          lobby ? lobby.gameConfig.isCustom : false
+          lobby ? lobby.gameConfig.isCustom : false,
+          lobby ? Boolean(lobby.localMember) : false
         ] as const
       },
       async ([
@@ -68,7 +69,8 @@ export class AutoGameflowPositionPreferencesController {
         queueId,
         showPositionSelector,
         showQuickPlaySlotSelection,
-        isCustom
+        isCustom,
+        hasLocalMember
       ]) => {
         if (!enabled) {
           this._appliedLobbyKey = null
@@ -91,6 +93,10 @@ export class AutoGameflowPositionPreferencesController {
 
         if (!showPositionSelector || showQuickPlaySlotSelection || isCustom) {
           this._appliedLobbyKey = null
+          return
+        }
+
+        if (!hasLocalMember) {
           return
         }
 

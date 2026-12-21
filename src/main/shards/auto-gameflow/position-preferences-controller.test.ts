@@ -19,7 +19,7 @@ interface TestLobbyState {
     showQuickPlaySlotSelection: boolean
     isCustom: boolean
   }
-  localMember: {
+  localMember?: {
     firstPositionPreference: string
     secondPositionPreference: string
   }
@@ -33,19 +33,22 @@ function createLobby(overrides?: {
   isCustom?: boolean
   firstPositionPreference?: string
   secondPositionPreference?: string
+  omitLocalMember?: boolean
 }): TestLobbyState {
   return {
-    partyId: overrides?.partyId ?? 'party-1',
+    partyId: overrides?.partyId !== undefined ? overrides.partyId : 'party-1',
     gameConfig: {
       queueId: overrides?.queueId ?? 420,
       showPositionSelector: overrides?.showPositionSelector ?? true,
       showQuickPlaySlotSelection: overrides?.showQuickPlaySlotSelection ?? false,
       isCustom: overrides?.isCustom ?? false
     },
-    localMember: {
-      firstPositionPreference: overrides?.firstPositionPreference ?? 'UNSELECTED',
-      secondPositionPreference: overrides?.secondPositionPreference ?? 'UNSELECTED'
-    }
+    localMember: overrides?.omitLocalMember
+      ? undefined
+      : {
+          firstPositionPreference: overrides?.firstPositionPreference ?? 'UNSELECTED',
+          secondPositionPreference: overrides?.secondPositionPreference ?? 'UNSELECTED'
+        }
   }
 }
 
@@ -141,15 +144,31 @@ function createTestContext(overrides?: {
 }
 
 describe('lobby position preference helpers', () => {
-  it('resolves supported position selector queue ids', () => {
+  it('creates independent default preference objects with ranked queues enabled and normalDraft disabled', () => {
+    const first = createDefaultAutoPositionPreferences()
+    const second = createDefaultAutoPositionPreferences()
+
+    expect(first).toEqual({
+      rankedSolo: { enabled: true, firstPreference: 'FILL', secondPreference: 'FILL' },
+      rankedFlex: { enabled: true, firstPreference: 'FILL', secondPreference: 'FILL' },
+      normalDraft: { enabled: false, firstPreference: 'FILL', secondPreference: 'FILL' }
+    })
+
+    first.rankedSolo.firstPreference = 'JUNGLE'
+    expect(second.rankedSolo.firstPreference).toBe('FILL')
+  })
+
+  it('resolves supported position selector queue ids and rejects unsupported queues', () => {
     expect(resolveLobbyPositionPreferenceQueueKey(420)).toBe('rankedSolo')
     expect(resolveLobbyPositionPreferenceQueueKey(440)).toBe('rankedFlex')
     expect(resolveLobbyPositionPreferenceQueueKey(400)).toBe('normalDraft')
-    expect(resolveLobbyPositionPreferenceQueueKey(450)).toBeNull()
-    expect(resolveLobbyPositionPreferenceQueueKey(490)).toBeNull()
+
+    for (const unsupportedQueueId of [0, -1, 430, 450, 480, 490, 900, 1700]) {
+      expect(resolveLobbyPositionPreferenceQueueKey(unsupportedQueueId)).toBeNull()
+    }
   })
 
-  it('resolves wire payloads including FILL and rejects duplicate lanes', () => {
+  it('resolves wire payloads including FILL and rejects all duplicate non-FILL lanes', () => {
     expect(
       resolveLobbyPositionPreferencePayload({
         firstPreference: 'JUNGLE',
@@ -182,35 +201,64 @@ describe('lobby position preference helpers', () => {
 
     expect(
       resolveLobbyPositionPreferencePayload({
-        firstPreference: 'TOP',
-        secondPreference: 'TOP'
+        firstPreference: 'FILL',
+        secondPreference: 'FILL'
       })
-    ).toBeNull()
+    ).toEqual({
+      firstPreference: 'FILL',
+      secondPreference: 'UNSELECTED'
+    })
+
+    for (const lane of ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'] as const) {
+      expect(
+        resolveLobbyPositionPreferencePayload({
+          firstPreference: lane,
+          secondPreference: lane
+        })
+      ).toBeNull()
+    }
   })
 
-  it('swaps conflicting primary and secondary lanes cleanly', () => {
+  it('swaps conflicting primary and secondary lanes cleanly without mutating the input', () => {
+    const initial = {
+      enabled: true,
+      firstPreference: 'JUNGLE' as const,
+      secondPreference: 'TOP' as const
+    }
+
+    expect(updateAutoPositionPreferencePair(initial, 'firstPreference', 'TOP')).toEqual({
+      enabled: true,
+      firstPreference: 'TOP',
+      secondPreference: 'JUNGLE'
+    })
+    expect(initial).toEqual({
+      enabled: true,
+      firstPreference: 'JUNGLE',
+      secondPreference: 'TOP'
+    })
+
+    expect(updateAutoPositionPreferencePair(initial, 'secondPreference', 'JUNGLE')).toEqual({
+      enabled: true,
+      firstPreference: 'TOP',
+      secondPreference: 'JUNGLE'
+    })
+
+    expect(updateAutoPositionPreferencePair(initial, 'firstPreference', 'FILL')).toEqual({
+      enabled: true,
+      firstPreference: 'FILL',
+      secondPreference: 'TOP'
+    })
+
     expect(
       updateAutoPositionPreferencePair(
-        { enabled: true, firstPreference: 'JUNGLE', secondPreference: 'TOP' },
+        { enabled: true, firstPreference: 'FILL', secondPreference: 'TOP' },
         'firstPreference',
         'TOP'
       )
     ).toEqual({
       enabled: true,
       firstPreference: 'TOP',
-      secondPreference: 'JUNGLE'
-    })
-
-    expect(
-      updateAutoPositionPreferencePair(
-        { enabled: true, firstPreference: 'JUNGLE', secondPreference: 'TOP' },
-        'secondPreference',
-        'JUNGLE'
-      )
-    ).toEqual({
-      enabled: true,
-      firstPreference: 'TOP',
-      secondPreference: 'JUNGLE'
+      secondPreference: 'FILL'
     })
 
     expect(
@@ -235,6 +283,18 @@ describe('lobby position preference helpers', () => {
       enabled: true,
       firstPreference: 'TOP',
       secondPreference: 'FILL'
+    })
+
+    expect(
+      updateAutoPositionPreferencePair(
+        { enabled: true, firstPreference: 'TOP', secondPreference: 'TOP' },
+        'secondPreference',
+        'TOP'
+      )
+    ).toEqual({
+      enabled: true,
+      firstPreference: 'FILL',
+      secondPreference: 'TOP'
     })
   })
 })
@@ -274,7 +334,74 @@ describe('AutoGameflowPositionPreferencesController', () => {
     expect(harness.setPositionPreferences).toHaveBeenCalledWith('FILL', 'UNSELECTED')
   })
 
-  it('does not overwrite manual position changes in the same lobby', () => {
+  it('applies Normal Draft (400) preferences when explicitly enabled', () => {
+    const preferences = createDefaultAutoPositionPreferences()
+    preferences.normalDraft = {
+      enabled: true,
+      firstPreference: 'MIDDLE',
+      secondPreference: 'UTILITY'
+    }
+
+    const harness = createTestContext({
+      preferences,
+      lobby: createLobby({ queueId: 400 })
+    })
+    cleanups.push(harness.dispose)
+
+    const controller = new AutoGameflowPositionPreferencesController(harness.context)
+    controller.watch()
+
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
+    expect(harness.setPositionPreferences).toHaveBeenCalledWith('MIDDLE', 'UTILITY')
+  })
+
+  it('waits until both Lobby phase and lobby payload with localMember are ready', () => {
+    // Ordering 1: Lobby phase first, then lobby without localMember, then full lobby
+    const harnessA = createTestContext({
+      phase: 'Lobby',
+      lobby: null
+    })
+    cleanups.push(harnessA.dispose)
+
+    const controllerA = new AutoGameflowPositionPreferencesController(harnessA.context)
+    controllerA.watch()
+
+    expect(harnessA.setPositionPreferences).not.toHaveBeenCalled()
+
+    runInAction(() => {
+      harnessA.leagueClientData.lobby.lobby = createLobby({
+        queueId: 420,
+        omitLocalMember: true
+      })
+    })
+    expect(harnessA.setPositionPreferences).not.toHaveBeenCalled()
+
+    runInAction(() => {
+      harnessA.leagueClientData.lobby.lobby = createLobby({ queueId: 420 })
+    })
+    expect(harnessA.setPositionPreferences).toHaveBeenCalledTimes(1)
+    expect(harnessA.setPositionPreferences).toHaveBeenCalledWith('JUNGLE', 'TOP')
+
+    // Ordering 2: lobby arrives while phase is still None, then phase switches to Lobby
+    const harnessB = createTestContext({
+      phase: 'None',
+      lobby: createLobby({ queueId: 420 })
+    })
+    cleanups.push(harnessB.dispose)
+
+    const controllerB = new AutoGameflowPositionPreferencesController(harnessB.context)
+    controllerB.watch()
+
+    expect(harnessB.setPositionPreferences).not.toHaveBeenCalled()
+
+    runInAction(() => {
+      harnessB.leagueClientData.gameflow.phase = 'Lobby'
+    })
+    expect(harnessB.setPositionPreferences).toHaveBeenCalledTimes(1)
+    expect(harnessB.setPositionPreferences).toHaveBeenCalledWith('JUNGLE', 'TOP')
+  })
+
+  it('never overwrites manual position changes in the same lobby, including after matchmaking cancel or champ-select dodge', () => {
     const harness = createTestContext({
       lobby: createLobby({ partyId: 'party-1', queueId: 420 })
     })
@@ -285,7 +412,7 @@ describe('AutoGameflowPositionPreferencesController', () => {
 
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
 
-    // Simulate user manually switching from JUNGLE/TOP to BOTTOM/TOP
+    // User manually changes JUNGLE/TOP -> BOTTOM/TOP
     runInAction(() => {
       harness.leagueClientData.lobby.lobby = createLobby({
         partyId: 'party-1',
@@ -294,21 +421,27 @@ describe('AutoGameflowPositionPreferencesController', () => {
         secondPositionPreference: 'TOP'
       })
     })
-
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
 
-    // Simulate starting matchmaking and cancelling back to the same lobby
+    // Matchmaking -> cancel back to Lobby
     runInAction(() => {
       harness.leagueClientData.gameflow.phase = 'Matchmaking'
     })
     runInAction(() => {
       harness.leagueClientData.gameflow.phase = 'Lobby'
     })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
 
+    // Matchmaking -> ReadyCheck -> ChampSelect -> someone dodges back to the same Lobby
+    for (const nextPhase of ['Matchmaking', 'ReadyCheck', 'ChampSelect', 'Lobby']) {
+      runInAction(() => {
+        harness.leagueClientData.gameflow.phase = nextPhase
+      })
+    }
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
   })
 
-  it('applies new queue preferences when switching from Ranked Solo to Ranked Flex in the same party', () => {
+  it('applies new queue preferences when switching modes inside the same party', () => {
     const harness = createTestContext({
       lobby: createLobby({ partyId: 'party-1', queueId: 420 })
     })
@@ -320,6 +453,7 @@ describe('AutoGameflowPositionPreferencesController', () => {
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
     expect(harness.setPositionPreferences).toHaveBeenLastCalledWith('JUNGLE', 'TOP')
 
+    // Switch 420 -> 440
     runInAction(() => {
       harness.leagueClientData.lobby.lobby = createLobby({
         partyId: 'party-1',
@@ -328,9 +462,48 @@ describe('AutoGameflowPositionPreferencesController', () => {
         secondPositionPreference: 'TOP'
       })
     })
-
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(2)
     expect(harness.setPositionPreferences).toHaveBeenLastCalledWith('FILL', 'UNSELECTED')
+
+    // Switch 440 -> ARAM (450, no position selector) -> back to 420
+    runInAction(() => {
+      harness.leagueClientData.lobby.lobby = createLobby({
+        partyId: 'party-1',
+        queueId: 450,
+        showPositionSelector: false
+      })
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(2)
+
+    runInAction(() => {
+      harness.leagueClientData.lobby.lobby = createLobby({
+        partyId: 'party-1',
+        queueId: 420,
+        firstPositionPreference: 'BOTTOM',
+        secondPositionPreference: 'TOP'
+      })
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(3)
+    expect(harness.setPositionPreferences).toHaveBeenLastCalledWith('JUNGLE', 'TOP')
+
+    // Switch 420 -> disabled queue (400) -> back to 420
+    runInAction(() => {
+      harness.leagueClientData.lobby.lobby = createLobby({
+        partyId: 'party-1',
+        queueId: 400
+      })
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(3)
+
+    runInAction(() => {
+      harness.leagueClientData.lobby.lobby = createLobby({
+        partyId: 'party-1',
+        queueId: 420,
+        firstPositionPreference: 'BOTTOM',
+        secondPositionPreference: 'TOP'
+      })
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(4)
   })
 
   it('applies again after leaving a lobby or finishing a match and returning to lobby', () => {
@@ -356,7 +529,6 @@ describe('AutoGameflowPositionPreferencesController', () => {
         secondPositionPreference: 'TOP'
       })
     })
-
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(2)
 
     // Play a match and return to lobby with the same partyId
@@ -372,18 +544,13 @@ describe('AutoGameflowPositionPreferencesController', () => {
         secondPositionPreference: 'TOP'
       })
     })
-
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(3)
   })
 
-  it('skips sending when localMember already has matching preferences and still respects manual edits', () => {
+  it('applies when enabling the master toggle in a lobby, and does not overwrite on mid-lobby preference edits', () => {
     const harness = createTestContext({
-      lobby: createLobby({
-        partyId: 'party-1',
-        queueId: 420,
-        firstPositionPreference: 'JUNGLE',
-        secondPositionPreference: 'TOP'
-      })
+      enabled: false,
+      lobby: createLobby({ partyId: 'party-1', queueId: 420 })
     })
     cleanups.push(harness.dispose)
 
@@ -392,40 +559,124 @@ describe('AutoGameflowPositionPreferencesController', () => {
 
     expect(harness.setPositionPreferences).not.toHaveBeenCalled()
 
-    // User then changes position manually in the same lobby
+    // Turning master toggle on applies once for the current lobby
+    runInAction(() => {
+      harness.settings.autoSelectPositionEnabled = true
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
+    expect(harness.setPositionPreferences).toHaveBeenLastCalledWith('JUNGLE', 'TOP')
+
+    // Editing configured positions while already applied in this lobby does not re-fire
+    runInAction(() => {
+      harness.settings.autoPositionPreferences = {
+        ...harness.settings.autoPositionPreferences,
+        rankedSolo: {
+          enabled: true,
+          firstPreference: 'MIDDLE',
+          secondPreference: 'BOTTOM'
+        }
+      }
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
+
+    // Turning off then back on resets the session guard and applies the latest config
+    runInAction(() => {
+      harness.settings.autoSelectPositionEnabled = false
+    })
+    runInAction(() => {
+      harness.settings.autoSelectPositionEnabled = true
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(2)
+    expect(harness.setPositionPreferences).toHaveBeenLastCalledWith('MIDDLE', 'BOTTOM')
+  })
+
+  it('skips sending when localMember already matches preferences (case-insensitive & FILL variants) and still preserves later manual edits', () => {
+    const matchingCases = [
+      {
+        queueId: 420,
+        firstPositionPreference: 'JUNGLE',
+        secondPositionPreference: 'TOP'
+      },
+      {
+        queueId: 420,
+        firstPositionPreference: 'jungle',
+        secondPositionPreference: 'top'
+      },
+      {
+        queueId: 440,
+        firstPositionPreference: 'FILL',
+        secondPositionPreference: 'UNSELECTED'
+      },
+      {
+        queueId: 440,
+        firstPositionPreference: 'FILL',
+        secondPositionPreference: ''
+      },
+      {
+        queueId: 440,
+        firstPositionPreference: 'fill',
+        secondPositionPreference: 'fill'
+      }
+    ]
+
+    for (const testCase of matchingCases) {
+      const harness = createTestContext({
+        lobby: createLobby({
+          partyId: 'party-1',
+          ...testCase
+        })
+      })
+      cleanups.push(harness.dispose)
+
+      const controller = new AutoGameflowPositionPreferencesController(harness.context)
+      controller.watch()
+
+      expect(harness.setPositionPreferences).not.toHaveBeenCalled()
+
+      // Subsequent manual edit in the same lobby is still not overwritten
+      runInAction(() => {
+        harness.leagueClientData.lobby.lobby = createLobby({
+          partyId: 'party-1',
+          queueId: testCase.queueId,
+          firstPositionPreference: 'BOTTOM',
+          secondPositionPreference: 'UTILITY'
+        })
+      })
+
+      expect(harness.setPositionPreferences).not.toHaveBeenCalled()
+    }
+  })
+
+  it('handles an empty partyId cleanly and still enforces one-shot deduplication', () => {
+    const harness = createTestContext({
+      lobby: createLobby({ partyId: '', queueId: 420 })
+    })
+    cleanups.push(harness.dispose)
+
+    const controller = new AutoGameflowPositionPreferencesController(harness.context)
+    controller.watch()
+
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
+
     runInAction(() => {
       harness.leagueClientData.lobby.lobby = createLobby({
-        partyId: 'party-1',
+        partyId: '',
         queueId: 420,
         firstPositionPreference: 'BOTTOM',
         secondPositionPreference: 'TOP'
       })
     })
 
-    expect(harness.setPositionPreferences).not.toHaveBeenCalled()
-  })
-
-  it('skips sending when FILL is already selected on localMember', () => {
-    const harness = createTestContext({
-      lobby: createLobby({
-        partyId: 'party-1',
-        queueId: 440,
-        firstPositionPreference: 'FILL',
-        secondPositionPreference: 'UNSELECTED'
-      })
-    })
-    cleanups.push(harness.dispose)
-
-    const controller = new AutoGameflowPositionPreferencesController(harness.context)
-    controller.watch()
-
-    expect(harness.setPositionPreferences).not.toHaveBeenCalled()
+    expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
   })
 
   it('skips ineligible lobbies and disabled settings or rules', () => {
     const cases = [
       { enabled: false, lobby: createLobby({ queueId: 420 }) },
+      { enabled: true, phase: null, lobby: createLobby({ queueId: 420 }) },
+      { enabled: true, phase: 'None', lobby: createLobby({ queueId: 420 }) },
       { enabled: true, phase: 'Matchmaking', lobby: createLobby({ queueId: 420 }) },
+      { enabled: true, phase: 'ChampSelect', lobby: createLobby({ queueId: 420 }) },
       { enabled: true, lobby: createLobby({ queueId: 400 }) }, // normalDraft disabled by default
       { enabled: true, lobby: createLobby({ queueId: 450 }) }, // ARAM unsupported
       { enabled: true, lobby: createLobby({ queueId: 420, showPositionSelector: false }) },

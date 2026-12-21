@@ -14,6 +14,7 @@ import { computed } from 'vue'
 
 import {
   countConfiguredChampions,
+  countEnabledAutoPositionQueues,
   getEnabledAutoSelectGroups,
   getPreferredAutoSelectGroupId
 } from './automation-status-model'
@@ -83,9 +84,9 @@ export function useEnabledAutomations() {
       label: t('titlebar.automation.items.aramTeamSide'),
       targetId: 'automation.gameflow.aram-team-side.enabled'
     })
-    const enabledPositionQueueCount = Object.values(
+    const enabledPositionQueueCount = countEnabledAutoPositionQueues(
       autoGameflow.settings.autoPositionPreferences
-    ).filter((rule) => rule.enabled).length
+    )
     add(autoGameflow.settings.autoSelectPositionEnabled, {
       id: 'auto-position',
       label: t('titlebar.automation.items.autoSelectPosition'),

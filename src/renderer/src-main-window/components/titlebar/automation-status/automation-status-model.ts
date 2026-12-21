@@ -1,5 +1,6 @@
 import type { AkariAutoSelectGroup } from '@shared/shards/akari-api'
 import { isAutoSelectGroupSupportedOnSgpServer } from '@shared/shards/akari-api'
+import type { AutoPositionPreferences } from '@shared/shards/auto-gameflow'
 import type { BanChampionConfig, PickChampionConfig } from '@shared/shards/auto-select'
 
 export type AutoSelectAutomationKind = 'pick-or-ban' | 'trade'
@@ -68,4 +69,8 @@ export function countConfiguredChampions(...presets: readonly object[]) {
   }
 
   return championIds.size
+}
+
+export function countEnabledAutoPositionQueues(preferences: AutoPositionPreferences) {
+  return Object.values(preferences).filter((rule) => rule.enabled).length
 }

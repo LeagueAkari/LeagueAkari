@@ -89,4 +89,22 @@ describe('registered complex setting schemas', () => {
 
     expect(inGameSendRatingPresetOptionsSchema.parse(value)).not.toHaveProperty('futureOption')
   })
+
+  it('validates auto gameflow position preferences strictly', () => {
+    const validWithExtra = {
+      ...createDefaultAutoPositionPreferences(),
+      extraQueue: { enabled: true, firstPreference: 'TOP', secondPreference: 'JUNGLE' }
+    }
+
+    expect(autoPositionPreferencesSchema.parse(validWithExtra)).not.toHaveProperty('extraQueue')
+
+    const invalidPosition = {
+      ...createDefaultAutoPositionPreferences(),
+      rankedSolo: { enabled: true, firstPreference: 'UNSELECTED', secondPreference: 'TOP' }
+    }
+    expect(autoPositionPreferencesSchema.safeParse(invalidPosition).success).toBe(false)
+
+    const { normalDraft: _omitted, ...missingQueue } = createDefaultAutoPositionPreferences()
+    expect(autoPositionPreferencesSchema.safeParse(missingQueue).success).toBe(false)
+  })
 })

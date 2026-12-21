@@ -1,8 +1,10 @@
+import { createDefaultAutoPositionPreferences } from '@shared/shards/auto-gameflow'
 import { describe, expect, test } from 'vitest'
 
 import {
   type EnabledAutoSelectGroupsOptions,
   countConfiguredChampions,
+  countEnabledAutoPositionQueues,
   getEnabledAutoSelectGroups,
   getPreferredAutoSelectGroupId
 } from './automation-status-model'
@@ -59,5 +61,18 @@ describe('automation status model', () => {
         { 1: { ranked: { spell1Id: 4 } }, 2: { aram: { spell1Id: 6 } } }
       )
     ).toBe(2)
+  })
+
+  test('counts enabled auto position queues', () => {
+    const preferences = createDefaultAutoPositionPreferences()
+    expect(countEnabledAutoPositionQueues(preferences)).toBe(2)
+
+    preferences.normalDraft.enabled = true
+    expect(countEnabledAutoPositionQueues(preferences)).toBe(3)
+
+    preferences.rankedSolo.enabled = false
+    preferences.rankedFlex.enabled = false
+    preferences.normalDraft.enabled = false
+    expect(countEnabledAutoPositionQueues(preferences)).toBe(0)
   })
 })
