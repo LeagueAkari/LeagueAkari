@@ -456,8 +456,7 @@ import {
   LOBBY_POSITION_PREFERENCE_QUEUE_KEYS,
   LOBBY_POSITION_PREFERENCE_VALUES,
   type LobbyPositionPreference,
-  type LobbyPositionPreferenceQueueKey,
-  updateAutoPositionPreferencePair
+  type LobbyPositionPreferenceQueueKey
 } from '@shared/shards/auto-gameflow'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
 import {
@@ -623,14 +622,7 @@ const renderPositionLabel = (option: SelectOption) => {
 }
 
 const handleTogglePositionQueue = (queueKey: LobbyPositionPreferenceQueueKey, enabled: boolean) => {
-  const current = store.settings.autoPositionPreferences
-  shard.setAutoPositionPreferences({
-    ...current,
-    [queueKey]: {
-      ...current[queueKey],
-      enabled
-    }
-  })
+  return shard.updateAutoPositionPreference({ queueKey, field: 'enabled', value: enabled })
 }
 
 const handleChangePositionPreference = (
@@ -642,10 +634,6 @@ const handleChangePositionPreference = (
     return
   }
 
-  const current = store.settings.autoPositionPreferences
-  shard.setAutoPositionPreferences({
-    ...current,
-    [queueKey]: updateAutoPositionPreferencePair(current[queueKey], field, value)
-  })
+  return shard.updateAutoPositionPreference({ queueKey, field, value })
 }
 </script>

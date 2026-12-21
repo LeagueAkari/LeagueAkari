@@ -100,10 +100,10 @@ automation:
       description: The content of "Send Team Side Information" will be visible to team.
     autoSelectPositionEnabled:
       label: Auto Position Preferences Enabled
-      description: Automatically sets your primary and secondary position preferences once when entering a lobby with position selection. Manual changes made afterward will not be overwritten.
+      description: Sets your positions once when you enter a supported lobby or turn this feature on. Keeps later manual changes. If selection fails, automatic matchmaking pauses for this lobby.
     autoPositionPreferences:
       label: Position Preferences by Mode
-      description: Enable and configure primary and secondary positions independently for queues such as Ranked Solo/Duo and Ranked Flex.
+      description: Set primary and secondary positions for each queue. Changes made in a lobby take effect the next time you join a lobby or switch queues.
       columns:
         queue: Queue
         first: Primary

@@ -100,10 +100,10 @@ automation:
       description: “发送地图位置信息”的内容将对队伍内成员可见。
     autoSelectPositionEnabled:
       label: 自动预选位置开启
-      description: 进入支持预选位置的房间后，自动设置一次主选与副选位置；后续在房间内手动修改时不会覆盖
+      description: 进房或开启此功能时预选一次，保留后续手动调整。预选失败时，本房间的自动匹配会暂停。
     autoPositionPreferences:
       label: 各模式预选位置
-      description: 可分别为单双排位、灵活排位等模式启用并配置主选与副选位置
+      description: 各模式可单独设置主选和副选位置。在房间内修改以下设置，下次进房或切换模式时生效。
       columns:
         queue: 游戏模式
         first: 主选位置

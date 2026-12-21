@@ -1,5 +1,5 @@
 import { Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
-import type { AutoPositionPreferences } from '@shared/shards/auto-gameflow'
+import type { AutoPositionPreferenceUpdate } from '@shared/shards/auto-gameflow'
 
 import { AkariIpcRenderer } from '../ipc'
 import { PiniaMobxUtilsRenderer } from '../pinia-mobx-utils'
@@ -165,11 +165,11 @@ export class AutoGameflowRenderer implements IAkariShardInitDispose {
     )
   }
 
-  setAutoPositionPreferences(preferences: AutoPositionPreferences) {
-    return this._settingUtils.set(
+  updateAutoPositionPreference(update: AutoPositionPreferenceUpdate) {
+    return this._ipc.call<void>(
       AUTO_GAMEFLOW_MAIN_NAMESPACE,
-      'autoPositionPreferences',
-      preferences
+      'updateAutoPositionPreference',
+      update
     )
   }
 

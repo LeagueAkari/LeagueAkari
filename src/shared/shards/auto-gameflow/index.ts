@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 export type AutoHonorStrategy =
   | 'prefer-lobby-member'
   | 'only-lobby-member'
@@ -45,6 +47,21 @@ export type AutoPositionPreferences = Record<
   LobbyPositionPreferenceQueueKey,
   AutoPositionPreferenceRule
 >
+
+export const autoPositionPreferenceUpdateSchema = z.discriminatedUnion('field', [
+  z.object({
+    queueKey: z.enum(LOBBY_POSITION_PREFERENCE_QUEUE_KEYS),
+    field: z.literal('enabled'),
+    value: z.boolean()
+  }),
+  z.object({
+    queueKey: z.enum(LOBBY_POSITION_PREFERENCE_QUEUE_KEYS),
+    field: z.enum(['firstPreference', 'secondPreference']),
+    value: z.enum(LOBBY_POSITION_PREFERENCE_VALUES)
+  })
+])
+
+export type AutoPositionPreferenceUpdate = z.infer<typeof autoPositionPreferenceUpdateSchema>
 
 export interface LobbyPositionPreferencePayload {
   firstPreference: LobbyWirePositionPreference

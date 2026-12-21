@@ -9,7 +9,10 @@ import { makeAutoObservable, observableStruct, reaction, runInAction } from 'mob
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { AutoGameflowMainContext } from './context'
+import { AutoGameflowMatchmakingController } from './matchmaking-controller'
 import { AutoGameflowPositionPreferencesController } from './position-preferences-controller'
+
+vi.mock('@main/i18n', () => ({ i18next: { t: (key: string) => key } }))
 
 interface TestLobbyState {
   partyId: string
@@ -20,6 +23,7 @@ interface TestLobbyState {
     isCustom: boolean
   }
   localMember?: {
+    puuid: string
     firstPositionPreference: string
     secondPositionPreference: string
   }
@@ -27,6 +31,7 @@ interface TestLobbyState {
 
 function createLobby(overrides?: {
   partyId?: string
+  puuid?: string
   queueId?: number
   showPositionSelector?: boolean
   showQuickPlaySlotSelection?: boolean
@@ -46,6 +51,7 @@ function createLobby(overrides?: {
     localMember: overrides?.omitLocalMember
       ? undefined
       : {
+          puuid: overrides?.puuid ?? 'player-1',
           firstPositionPreference: overrides?.firstPositionPreference ?? 'UNSELECTED',
           secondPositionPreference: overrides?.secondPositionPreference ?? 'UNSELECTED'
         }
@@ -53,6 +59,7 @@ function createLobby(overrides?: {
 }
 
 function createTestContext(overrides?: {
+  connected?: boolean
   enabled?: boolean
   preferences?: AutoPositionPreferences
   phase?: string | null
@@ -60,6 +67,7 @@ function createTestContext(overrides?: {
 }) {
   const disposers: Array<() => void> = []
   const setPositionPreferences = vi.fn().mockResolvedValue(undefined)
+  const searchMatch = vi.fn().mockResolvedValue(undefined)
   const info = vi.fn()
   const warn = vi.fn()
   const debug = vi.fn()
@@ -78,6 +86,8 @@ function createTestContext(overrides?: {
 
   const settings = makeAutoObservable(
     {
+      autoMatchmakingEnabled: true,
+      autoMatchmakingDelaySeconds: 0,
       autoSelectPositionEnabled: overrides?.enabled ?? true,
       autoPositionPreferences: overrides?.preferences ?? defaultPreferences
     },
@@ -86,8 +96,11 @@ function createTestContext(overrides?: {
     }
   )
 
+  const connection = makeAutoObservable({ isConnected: overrides?.connected ?? true })
   const leagueClientData = makeAutoObservable(
     {
+      chat: { conversations: {} },
+      matchmaking: { search: null },
       gameflow: {
         phase: overrides?.phase !== undefined ? overrides.phase : 'Lobby'
       },
@@ -99,10 +112,17 @@ function createTestContext(overrides?: {
   )
 
   const context = {
+    state: {
+      activityStartStatus: 'can-start-activity',
+      setSearchMatchAt: vi.fn(),
+      clearAutoSearchMatch: vi.fn()
+    },
     leagueClient: {
+      state: connection,
       data: leagueClientData,
       api: {
         lobby: {
+          searchMatch,
           setPositionPreferences
         }
       }
@@ -129,6 +149,8 @@ function createTestContext(overrides?: {
 
   return {
     context,
+    connection,
+    searchMatch,
     setPositionPreferences,
     info,
     warn,
@@ -441,6 +463,155 @@ describe('AutoGameflowPositionPreferencesController', () => {
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
   })
 
+  it('waits for the HTTP connection even if the lobby and phase arrived first', () => {
+    const harness = createTestContext({ connected: false })
+    cleanups.push(harness.dispose)
+
+    new AutoGameflowPositionPreferencesController(harness.context).watch()
+    expect(harness.setPositionPreferences).not.toHaveBeenCalled()
+
+    runInAction(() => {
+      harness.connection.isConnected = true
+    })
+    expect(harness.setPositionPreferences).toHaveBeenCalledExactlyOnceWith('JUNGLE', 'TOP')
+  })
+
+  it('preserves manual changes across a reconnect but distinguishes a different player or a real exit', () => {
+    const harness = createTestContext()
+    cleanups.push(harness.dispose)
+    const { connection, leagueClientData, setPositionPreferences } = harness
+    new AutoGameflowPositionPreferencesController(harness.context).watch()
+
+    const manual = createLobby({
+      firstPositionPreference: 'MIDDLE',
+      secondPositionPreference: 'BOTTOM'
+    })
+    runInAction(() => {
+      leagueClientData.lobby.lobby = manual
+    })
+    runInAction(() => {
+      connection.isConnected = false
+      leagueClientData.gameflow.phase = null
+      leagueClientData.lobby.lobby = null
+    })
+    runInAction(() => {
+      connection.isConnected = true
+    })
+    runInAction(() => {
+      leagueClientData.gameflow.phase = 'Lobby'
+    })
+    runInAction(() => {
+      leagueClientData.lobby.lobby = manual
+    })
+    expect(setPositionPreferences).toHaveBeenCalledTimes(1)
+
+    runInAction(() => {
+      leagueClientData.lobby.lobby = null
+    })
+    runInAction(() => {
+      leagueClientData.lobby.lobby = manual
+    })
+    expect(setPositionPreferences).toHaveBeenCalledTimes(2)
+
+    runInAction(() => {
+      leagueClientData.lobby.lobby = createLobby({ puuid: 'player-2' })
+    })
+    expect(setPositionPreferences).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([true, false])(
+    'keeps the entry decision across queue toggles and cancels (enabled at entry: %s)',
+    (enabled) => {
+      const preferences = createDefaultAutoPositionPreferences()
+      preferences.rankedSolo.enabled = enabled
+      const harness = createTestContext({ preferences })
+      cleanups.push(harness.dispose)
+      const { settings, leagueClientData } = harness
+      new AutoGameflowPositionPreferencesController(harness.context).watch()
+
+      const cancelMatchmaking = () => {
+        runInAction(() => {
+          leagueClientData.gameflow.phase = 'Matchmaking'
+        })
+        runInAction(() => {
+          leagueClientData.gameflow.phase = 'Lobby'
+        })
+      }
+
+      runInAction(() => {
+        leagueClientData.lobby.lobby = createLobby({
+          firstPositionPreference: 'MIDDLE',
+          secondPositionPreference: 'BOTTOM'
+        })
+        settings.autoPositionPreferences = {
+          ...preferences,
+          rankedSolo: { ...preferences.rankedSolo, enabled: false }
+        }
+      })
+      cancelMatchmaking()
+      runInAction(() => {
+        settings.autoPositionPreferences = {
+          ...preferences,
+          rankedSolo: { ...preferences.rankedSolo, enabled: true }
+        }
+      })
+      cancelMatchmaking()
+      expect(harness.setPositionPreferences).toHaveBeenCalledTimes(enabled ? 1 : 0)
+    }
+  )
+
+  it('waits for the current lobby selection before starting zero-delay matchmaking', async () => {
+    vi.useFakeTimers()
+    cleanups.push(() => vi.useRealTimers())
+    const harness = createTestContext({ phase: null })
+    cleanups.push(harness.dispose)
+    const first = Promise.withResolvers<void>()
+    const second = Promise.withResolvers<void>()
+    harness.setPositionPreferences
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+
+    const positions = new AutoGameflowPositionPreferencesController(harness.context)
+    positions.watch()
+    new AutoGameflowMatchmakingController(harness.context, positions).watch()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(harness.searchMatch).not.toHaveBeenCalled()
+
+    runInAction(() => {
+      harness.leagueClientData.gameflow.phase = 'Lobby'
+    })
+    runInAction(() => {
+      harness.leagueClientData.lobby.lobby = createLobby({ partyId: 'party-2' })
+    })
+    first.resolve()
+    await first.promise
+    await vi.advanceTimersByTimeAsync(0)
+    expect(harness.searchMatch).not.toHaveBeenCalled()
+
+    second.resolve()
+    await second.promise
+    await vi.advanceTimersByTimeAsync(0)
+    expect(harness.searchMatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps an in-flight write ahead of matchmaking even if the master toggle is turned off', async () => {
+    const harness = createTestContext()
+    cleanups.push(harness.dispose)
+    const write = Promise.withResolvers<void>()
+    harness.setPositionPreferences.mockReturnValueOnce(write.promise)
+    const positions = new AutoGameflowPositionPreferencesController(harness.context)
+    positions.watch()
+
+    runInAction(() => {
+      harness.settings.autoSelectPositionEnabled = false
+    })
+    expect(positions.readyForMatchmaking).toBe(false)
+
+    write.resolve()
+    await write.promise
+    expect(positions.readyForMatchmaking).toBe(true)
+  })
+
   it('applies new queue preferences when switching modes inside the same party', () => {
     const harness = createTestContext({
       lobby: createLobby({ partyId: 'party-1', queueId: 420 })
@@ -731,5 +902,6 @@ describe('AutoGameflowPositionPreferencesController', () => {
 
     expect(harness.setPositionPreferences).toHaveBeenCalledTimes(1)
     expect(harness.warn).toHaveBeenCalledTimes(1)
+    expect(controller.readyForMatchmaking).toBe(false)
   })
 })

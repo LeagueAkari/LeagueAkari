@@ -172,12 +172,15 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
     }
 
     this._actionController = new AutoGameflowActionController(this._context)
-    this._matchmaking = new AutoGameflowMatchmakingController(this._context)
+    this._positionPreferences = new AutoGameflowPositionPreferencesController(this._context)
+    this._matchmaking = new AutoGameflowMatchmakingController(
+      this._context,
+      this._positionPreferences
+    )
     this._lobbyFlow = new AutoGameflowLobbyFlowController(this._context, this._actionController)
     this._invitations = new AutoGameflowInvitationController(this._context)
     this._honorController = new AutoGameflowHonorController(this._context, this._actionController)
     this._aramTeamSide = new AutoGameflowAramTeamSideController(this._context)
-    this._positionPreferences = new AutoGameflowPositionPreferencesController(this._context)
     this._ipcHandlers = new AutoGameflowIpcHandlers(
       this._context,
       this._actionController,
@@ -245,9 +248,9 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
     this._honorController.watch()
     this._lobbyFlow.watch()
     this._invitations.watch()
+    this._positionPreferences.watch()
     this._matchmaking.watch()
     this._aramTeamSide.watch()
-    this._positionPreferences.watch()
     this._watchLogging()
   }
 
