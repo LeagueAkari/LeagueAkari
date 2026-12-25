@@ -85,8 +85,9 @@ const preview: Preview = {
         const colorTheme = computed(() => appCommon.colorTheme)
         const locale = computed(() => (context.globals.locale === 'zh-CN' ? 'zh-CN' : 'en'))
         const naiveUiTheme = computed(() => getNaiveUiTheme(colorTheme.value))
+        const compactMessages = !context.title.startsWith('Main Window/')
         const naiveUiThemeOverrides = computed(() =>
-          getNaiveUiThemeOverrides(appCommon.resolvedTheme.palette)
+          getNaiveUiThemeOverrides(appCommon.resolvedTheme.palette, compactMessages)
         )
         const naiveUiLocale = computed(() => getNaiveUiLocale(locale.value))
         const storyPanelMaxWidth = computed(() => {

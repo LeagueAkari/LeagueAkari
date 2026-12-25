@@ -39,12 +39,11 @@ interface PopupColors {
   '--la-tooltip-text'?: string
 }
 
-export function popupOverrides(colors: PopupColors, compact = true) {
+export function popupOverrides(colors: PopupColors) {
   const messageColor = colors['--la-message-bg']
 
   return {
     Message: {
-      ...(compact && compactMessage),
       color: messageColor,
       colorInfo: messageColor,
       colorSuccess: messageColor,

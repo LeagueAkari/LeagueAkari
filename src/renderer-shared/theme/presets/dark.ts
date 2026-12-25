@@ -72,6 +72,6 @@ export const dark: ThemePreset = {
     Notification: { color: '#313131fa' },
     Popover: { color: popoverColor },
     Dropdown: { color: popoverColor },
-    ...popupOverrides(colors, false)
+    ...popupOverrides(colors)
   }
 }

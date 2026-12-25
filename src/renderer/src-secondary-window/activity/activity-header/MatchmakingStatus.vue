@@ -27,7 +27,7 @@
           size="tiny"
           @click="navigateToTarget('automation.gameflow.auto-matchmaking.rematch-fixed-duration')"
         >
-          <span>
+          <span class="leading-tight">
             <TranslationComponent :translation="t('activity.header.queueLimit')">
               <template #time
                 ><StatusValue>{{ readout.limit }}</StatusValue></template

@@ -24,12 +24,12 @@ export function getNaiveUiLocale(locale: string) {
 
 export function getNaiveUiThemeOverrides(
   palette: ThemePalette,
-  fitSmallSize = false
+  compactMessages = false
 ): GlobalThemeOverrides {
   return merge(
     {},
     baseOverrides,
     themePresets[palette].overrides,
-    fitSmallSize ? { Message: compactMessage } : undefined
+    compactMessages ? { Message: compactMessage } : undefined
   )
 }
