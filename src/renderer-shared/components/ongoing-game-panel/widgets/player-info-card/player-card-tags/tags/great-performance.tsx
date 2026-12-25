@@ -29,7 +29,7 @@ export const GREAT_PERFORMANCE_TAG: PlayerCardTagDefinition = {
       ),
       popover: {
         content: (
-          <div class="max-w-60 text-xs">
+          <div class="w-64 text-xs">
             <div>
               {score.extraordinary
                 ? ctx.t('ongoingGame.playerCard.akariLoved.extraordinaryPopover')
