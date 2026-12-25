@@ -29,7 +29,7 @@
             :key="group.groupId"
             @click="currentGroupId = group.groupId"
           >
-            <LcuImage class="mr-2 h-4 w-4" :src="group.iconPath" />
+            <LcuImage class="mr-2 h-4 w-4" :src="groupIconPath(group.iconPath)" />
             <span class="flex-1 truncate">
               {{ group.name[app.settings.locale === 'en' ? 'en' : 'zh-CN'] }}
             </span>
@@ -444,6 +444,8 @@ import {
 } from 'naive-ui'
 import { computed, nextTick, ref, watch } from 'vue'
 
+import { useMapAssets } from '@main-window/composables/useMapAssets'
+
 import {
   AUTO_SELECT_NAVIGATION_STEP_KEY,
   type AutoSelectNavigationPayload
@@ -456,6 +458,18 @@ const app = useAppCommonStore()
 const as = useInstance(AutoSelectRenderer)
 const as2 = useAutoSelectStore()
 const sgp = useSgpStore()
+const mapAssets = useMapAssets()
+
+const groupIconPath = (path: string) => {
+  // Older group configs point to a removed asset. Use the icon shipped with this client.
+  if (path.endsWith('/GameModeAssets/Cherry/img/game-select-icon-hover.png')) {
+    return Object.values(mapAssets.value ?? {})
+      .flat()
+      .find((entry) => entry.gameMode === 'CHERRY')?.assets?.['game-select-icon-hover']
+  }
+
+  return path
+}
 
 const currentGroupId = ref('ranked')
 const banPick = ref('pick')
