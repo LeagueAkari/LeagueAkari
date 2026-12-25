@@ -218,7 +218,14 @@ export function createAkariResourceProvider(): AkariResourceProviderValue {
           return [classic.name, classic.title, classic.alias, classic.baseAlias]
         }
 
-        return extra.heroListMap[id]?.keywords.split(',') ?? []
+        const hero = extra.heroListMap[id]
+        const keywords = hero?.keywords.split(',') ?? []
+        const alias = leagueClient.gameData.champions[id]?.alias || hero?.alias
+        if (alias && !keywords.includes(alias)) {
+          keywords.push(alias)
+        }
+
+        return keywords
       },
 
       aramBalance(id: number) {

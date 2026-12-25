@@ -9,7 +9,6 @@
           :quaternary="positionModel !== position"
           :type="positionModel === position ? 'primary' : 'default'"
           :focusable="false"
-          :aria-label="positionFilterLabel(position)"
           :aria-pressed="positionModel === position"
           @click="togglePosition(position)"
         >
@@ -35,11 +34,6 @@ const { t } = useTranslation()
 
 const positionLabel = (position: OrderedChampionPosition) =>
   t(`positions.${position}`, { ns: 'common' })
-
-const positionFilterLabel = (position: OrderedChampionPosition) =>
-  t('automation.orderedChampionList.positionFilter', {
-    position: positionLabel(position)
-  })
 
 const togglePosition = (position: OrderedChampionPosition) => {
   positionModel.value = positionModel.value === position ? null : position

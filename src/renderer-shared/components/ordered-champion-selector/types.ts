@@ -6,10 +6,9 @@ export interface OrderedChampionOption {
   id: number
   name: string
   positions?: OrderedChampionPosition[]
+  muted?: boolean
   unavailable?: boolean
 }
-
-export type OrderedChampionMatcher = (pattern: string, champion: OrderedChampionOption) => boolean
 
 export interface OrderedChampionRowOption extends OrderedChampionOption {
   fallback?: boolean

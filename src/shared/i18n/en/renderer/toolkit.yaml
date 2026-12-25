@@ -92,6 +92,61 @@ toolkit:
     claim-tools: Claim Tools
     friend-tools: Friend Tools
     loot-tools: Loot Tools
+    purchase-tools: Purchase Tools
+  purchase:
+    title: Buy Champions
+    refresh: Refresh
+    selectPreset: Select a preset
+    discardTitle: Discard unsaved changes?
+    discardConfirm: Switching presets will discard your changes to “{{name}}”.
+    discard: Discard and switch
+    create: New
+    createTitle: New preset
+    name: Preset name
+    duplicate: This preset name is already in use
+    delete: Delete
+    deleteConfirm: Delete the preset “{{name}}”?
+    import: Import
+    export: Export
+    imported: Preset imported
+    invalidFile: Select a valid champion purchase preset file
+    unsupportedVersion: This preset uses format version {{version}}. Only version {{supported}} is supported
+    readFailed: Check your storage and try loading local settings again
+    saveFailed: Could not save the preset
+    save: Save
+    saveAs: Save as preset
+    cancel: Cancel
+    skipFree: Skip free champions
+    freeHint: Skip champions available through the free rotation, account perks, or rentals
+    budget: Budget
+    noLimit: No limit
+    filter:
+      all: All champions
+      missing: Unowned
+      affordable: Affordable
+      owned: Owned
+      free: Free to play
+    owned: Owned
+    free: Free to play
+    skipped: Skipped (free)
+    shortfall:
+      budget: Your budget doesn't cover all champions
+      balance: Your balance doesn't cover all champions
+    buy: Buy
+    order_one: Buying {{count}} champion
+    order_other: Buying {{count}} champions
+    remaining: '{before} → {after}'
+    confirm: Spend {cost}
+    buying: Buying
+    stop: Stop purchases
+    stopping: Stopping
+    stopped: Stopped further purchases
+    purchased_one: Bought {{count}} champion for {amount} BE
+    purchased_other: Bought {{count}} champions for {amount} BE
+    disconnected: Client disconnected
+    loadFailed: Could not load the store or inventory. Try refreshing
+    balanceFailed: Could not update the balance. Showing the last known balance
+    failed: Purchase failed. Stopped further purchases
   championBench:
     title: Champion Bench
     notInBenchMode: Not currently in a random mode

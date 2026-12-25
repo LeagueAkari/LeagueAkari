@@ -27,7 +27,6 @@
           v-model="champions"
           :champions="championOptions"
           :loading="championCatalogLoading"
-          :match-champion="matchChampion"
         />
       </div>
     </NModal>
@@ -107,7 +106,6 @@
 </template>
 
 <script lang="ts" setup>
-import { useChampionNameMatch } from '@main-window/composables/useChampionNameMatch'
 import { useSelfHostedLcuDataStore } from '@main-window/shards/self-hosted-lcu-data/store'
 import {
   ORDERED_CHAMPION_POSITIONS,
@@ -182,7 +180,6 @@ const hiddenChampionCount = computed(() => champions.value.length - visibleChamp
 const lcs = useLeagueClientStore()
 const selfHostedLcuData = useSelfHostedLcuDataStore()
 const resources = useAkariResourceProvider()
-const { match: isChampionNameMatch } = useChampionNameMatch()
 
 const championCatalogLoading = computed(
   () => lcs.isConnected && Object.keys(lcs.gameData.champions).length === 0
@@ -265,7 +262,4 @@ const championOptions = computed<OrderedChampionOption[]>(() => {
       return a.name.localeCompare(b.name, 'zh-Hans-CN')
     })
 })
-
-const matchChampion = (pattern: string, champion: OrderedChampionOption) =>
-  isChampionNameMatch(pattern, champion.name, champion.id)
 </script>

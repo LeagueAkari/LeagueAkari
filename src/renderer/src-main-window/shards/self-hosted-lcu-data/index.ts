@@ -1,6 +1,7 @@
 import { SetupInAppScopeRenderer } from '@renderer-shared/shards/setup-in-app-scope'
 import { Dep, Shard } from '@shared/akari-shard'
 
+import { watchBlueEssenceUpdate } from './blue-essence-watcher'
 import { SELF_HOSTED_LCU_DATA_RENDERER_NAMESPACE } from './context'
 import { watchFriendsUpdate } from './friends-watcher'
 import { watchQueuesUpdate } from './queues-watcher'
@@ -18,6 +19,7 @@ export class SelfHostedLcuDataRenderer {
   constructor(
     @Dep(SetupInAppScopeRenderer) private readonly _setupInAppScope: SetupInAppScopeRenderer
   ) {
+    this._setupInAppScope.addSetupFn(() => watchBlueEssenceUpdate())
     this._setupInAppScope.addSetupFn(() => watchFriendsUpdate())
     this._setupInAppScope.addSetupFn(() => watchQueuesUpdate())
     this._setupInAppScope.addSetupFn(() => watchRecommendedChampionPositionsUpdate())

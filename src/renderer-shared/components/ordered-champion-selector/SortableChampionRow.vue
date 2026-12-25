@@ -16,8 +16,6 @@
       ref="handle"
       type="button"
       class="focus-visible:outline-akari-500 text-la-fg/35 m-0 inline-flex size-6 shrink-0 cursor-grab items-center justify-center rounded border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-35"
-      :aria-label="t('automation.orderedChampionList.dragHandle', { champion: championLabel })"
-      :title="t('automation.orderedChampionList.dragHandle', { champion: championLabel })"
       :disabled="disabled"
     >
       <NIcon size="16"><ReOrderDotsVertical20Regular /></NIcon>
@@ -39,14 +37,17 @@
       :champion-id="champion.id"
       :stretched="false"
       class="size-6 shrink-0 rounded"
+      :class="{ 'opacity-60': muted }"
     />
 
     <span
       class="text-la-fg/78 dark:text-la-fg/82 min-w-0 flex-1 truncate text-xs font-medium"
-      :class="{ '[font-variant-numeric:tabular-nums]': champion.fallback }"
+      :class="{ '[font-variant-numeric:tabular-nums]': champion.fallback, 'opacity-60': muted }"
     >
       {{ championLabel }}
     </span>
+
+    <slot />
 
     <NButton
       quaternary
@@ -54,7 +55,6 @@
       size="tiny"
       class="shrink-0 opacity-45 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
       :disabled="disabled"
-      :aria-label="t('automation.orderedChampionList.remove', { champion: championLabel })"
       @click.stop="emit('remove')"
     >
       <template #icon>
@@ -70,9 +70,8 @@
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { Dismiss20Regular, ReOrderDotsVertical20Regular } from '@vicons/fluent'
 import { useSortable } from '@dnd-kit/vue/sortable'
-import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon } from 'naive-ui'
-import { computed, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 
 import type { OrderedChampionRowOption } from './types'
 
@@ -80,6 +79,8 @@ const props = withDefaults(
   defineProps<{
     champion: OrderedChampionRowOption
     index: number
+    muted?: boolean
+    active?: boolean
     disabled?: boolean
   }>(),
   {
@@ -91,9 +92,20 @@ const emit = defineEmits<{
   remove: []
 }>()
 
-const { t } = useTranslation()
 const element = useTemplateRef<HTMLElement>('element')
 const handle = useTemplateRef<HTMLElement>('handle')
+
+watch(
+  [element, () => props.active],
+  ([row, active]) => {
+    if (active && row) {
+      const options = { container: 'nearest', block: 'nearest' } as const
+      row.scrollIntoView(options)
+    }
+  },
+  { flush: 'post' }
+)
+
 const championLabel = computed(() =>
   props.champion.fallback ? props.champion.id.toString() : props.champion.name
 )

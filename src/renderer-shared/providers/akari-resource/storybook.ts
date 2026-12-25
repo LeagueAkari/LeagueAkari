@@ -297,8 +297,9 @@ export function createStorybookAkariResourceProvider(
         return championBaseSplashUri(champion.alias)
       },
 
-      searchKeywords() {
-        return []
+      searchKeywords(id) {
+        const alias = state.value.champions.get(id)?.alias
+        return alias ? [alias] : []
       },
 
       aramBalance() {

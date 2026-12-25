@@ -23,7 +23,7 @@ import {
   rankColumnPresentation,
   statisticCellClass
 } from '@secondary-window/components/champion-statistics/table-presentation'
-import { useChampionNameMatch } from '@main-window/composables/useChampionNameMatch'
+import { useChampionNameMatch } from '@renderer-shared/composables/useChampionNameMatch'
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
 import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'

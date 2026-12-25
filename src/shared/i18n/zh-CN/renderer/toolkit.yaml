@@ -92,6 +92,59 @@ toolkit:
     claim-tools: 领取工具
     friend-tools: 好友工具
     loot-tools: 战利品工具
+    purchase-tools: 购买工具
+  purchase:
+    title: 英雄购买
+    refresh: 刷新
+    selectPreset: 选择预设
+    discardTitle: 放弃未保存的修改？
+    discardConfirm: 切换后将丢失对「{{name}}」的修改
+    discard: 放弃并切换
+    create: 新建
+    createTitle: 新建预设
+    name: 预设名称
+    duplicate: 预设名称已存在
+    delete: 删除
+    deleteConfirm: 删除预设「{{name}}」？
+    import: 导入
+    export: 导出
+    imported: 已导入预设
+    invalidFile: 请选择有效的英雄购买预设文件
+    unsupportedVersion: 预设格式版本为 {{version}}，当前仅支持版本 {{supported}}
+    readFailed: 无法读取本地设置，请检查存储状态
+    saveFailed: 未能保存预设
+    save: 保存
+    saveAs: 另存为预设
+    cancel: 取消
+    skipFree: 跳过免费英雄
+    freeHint: 购买时会跳过因周免、账号福利或租用而暂时可用的英雄
+    budget: 单次预算
+    noLimit: 不限
+    filter:
+      all: 全部英雄
+      missing: 未拥有
+      affordable: 当前可购买
+      owned: 已拥有
+      free: 免费可用
+    owned: 已拥有
+    free: 免费可用
+    skipped: 免费跳过
+    shortfall:
+      budget: 预算不足以购买所有英雄
+      balance: 余额不足以购买所有英雄
+    buy: 购买
+    order: 将购买 {{count}} 个英雄
+    remaining: '{before} → {after}'
+    confirm: 花费 {cost}
+    buying: 购买中
+    stop: 停止后续购买
+    stopping: 正在停止
+    stopped: 已停止后续购买
+    purchased: 已购买 {{count}} 名英雄，花费 {amount} 蓝色精萃
+    disconnected: 当前未连接客户端
+    loadFailed: 无法读取商店或库存，请稍后刷新
+    balanceFailed: 余额更新失败，当前显示上次读取的余额
+    failed: 购买失败，已停止后续购买
   championBench:
     title: 英雄选择台
     notInBenchMode: 当前不在随机模式中

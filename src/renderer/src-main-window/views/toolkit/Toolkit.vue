@@ -10,7 +10,7 @@
 
 <script setup lang="ts">
 import { GiftFilled, MessageFilled, SettingFilled, ToolFilled } from '@vicons/antd'
-import { Box, Chat, UserMultiple } from '@vicons/carbon'
+import { Box, Chat, ShoppingCart, UserMultiple } from '@vicons/carbon'
 import { Apps24Filled, Play24Filled } from '@vicons/fluent'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
@@ -25,6 +25,7 @@ import InProcess from './in-process/InProcess.vue'
 import Lobby from './lobby/Lobby.vue'
 import LootTools from './loot-tools/LootTools.vue'
 import Misc from './misc/Misc.vue'
+import PurchaseTools from './purchase-tools/PurchaseTools.vue'
 
 const { t } = useTranslation()
 
@@ -64,6 +65,12 @@ const tabs = computed<TabConfig[]>(() => [
     name: t('toolkit.home.claim-tools'),
     icon: GiftFilled,
     component: ClaimTools
+  },
+  {
+    key: 'purchase-tools',
+    name: t('toolkit.home.purchase-tools'),
+    icon: ShoppingCart,
+    component: PurchaseTools
   },
   ...(import.meta.env.DEV
     ? [

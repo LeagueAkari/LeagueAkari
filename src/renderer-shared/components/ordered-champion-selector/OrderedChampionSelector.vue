@@ -7,10 +7,10 @@
       <div class="border-la-line/10 flex h-10 shrink-0 items-center gap-1 border-b px-3">
         <NInput
           :value="filterInput"
-          class="max-w-60 min-w-36 flex-1"
+          :class="$slots.filters ? 'w-44! min-w-24' : 'max-w-60 min-w-36 flex-1'"
           clearable
           size="tiny"
-          :disabled="loading"
+          :disabled="loading || !!candidatePlaceholder"
           :placeholder="t('automation.orderedChampionList.searchForChampion')"
           @update:value="handleFilterUpdate"
           @compositionstart="handleFilterCompositionStart"
@@ -21,6 +21,7 @@
           </template>
         </NInput>
         <ChampionPositionFilter v-if="hasPositionData" v-model="selectedPosition" />
+        <slot name="filters" />
       </div>
 
       <div
@@ -36,14 +37,20 @@
               {{ t('automation.orderedChampionList.candidateTitle') }}
             </span>
             <span
+              v-if="champions.length"
               class="text-la-fg/42 shrink-0 text-right text-[10px] [font-variant-numeric:tabular-nums]"
             >
               {{ selectedChampionIds.length }} / {{ champions.length }}
             </span>
           </div>
 
-          <div v-if="loading" class="flex min-h-0 flex-1 items-center justify-center">
-            <NSpin size="small" :description="t('automation.orderedChampionList.loading')" />
+          <div
+            v-if="candidatePlaceholder || loading"
+            class="text-la-fg/50 flex min-h-0 flex-1 items-center justify-center gap-2 px-4 text-center text-xs leading-5"
+            role="status"
+          >
+            <NSpin v-if="loading" :size="14" />
+            {{ candidatePlaceholder || t('automation.orderedChampionList.loading') }}
           </div>
 
           <div
@@ -67,7 +74,7 @@
                 class="mb-0.5 box-border h-8 shrink-0 px-2"
               >
                 <NCheckbox
-                  class="hover:bg-la-tint/4 dark:hover:bg-la-tint/5 box-border h-full w-full rounded px-1.5 py-1 transition-colors"
+                  class="candidate-checkbox hover:bg-la-tint/4 dark:hover:bg-la-tint/5 box-border h-full w-full rounded px-1.5 py-1 transition-colors"
                   :class="{
                     'bg-la-tint/4 dark:bg-la-tint/6': selectedPositionById.has(champion.id)
                   }"
@@ -78,16 +85,17 @@
                 >
                   <span
                     class="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-                    :class="{ 'brightness-50': champion.unavailable }"
+                    :class="{ 'brightness-50': champion.unavailable, 'opacity-60': champion.muted }"
                   >
                     <ChampionIcon
                       :champion-id="champion.id"
                       :stretched="false"
                       class="size-6 shrink-0 rounded"
                     />
-                    <span class="min-w-0 flex-1 truncate text-xs font-medium">
+                    <span class="min-w-0 truncate text-xs font-medium">
                       {{ champion.name }}
                     </span>
+                    <slot name="candidateSuffix" :champion="champion" />
                   </span>
                 </NCheckbox>
               </div>
@@ -99,10 +107,13 @@
           <div
             class="border-la-line/10 flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3"
           >
-            <span class="text-la-fg/82 dark:text-la-fg/88 text-xs font-semibold">
-              {{ t('automation.orderedChampionList.selectedTitle') }}
-            </span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex min-w-0 items-center gap-1.5">
+              <span class="text-la-fg/82 dark:text-la-fg/88 truncate text-xs font-semibold">
+                {{ t('automation.orderedChampionList.selectedTitle') }}
+              </span>
+              <slot name="selectedTitleSuffix" />
+            </div>
+            <div class="flex shrink-0 items-center gap-1.5">
               <NPopconfirm
                 type="warning"
                 placement="top-end"
@@ -150,9 +161,13 @@
                 :key="champion.id"
                 :champion="champion"
                 :index="index"
+                :muted="!champion.fallback && muteSelectedChampion?.(champion.id)"
+                :active="champion.id === activeChampionId"
                 :disabled="disabled"
                 @remove="removeChampion(champion.id)"
-              />
+              >
+                <slot name="selectedSuffix" :champion="champion" />
+              </SortableChampionRow>
             </div>
           </NScrollbar>
         </section>
@@ -163,10 +178,11 @@
 
 <script setup lang="ts">
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
+import { useChampionNameMatch } from '@renderer-shared/composables/useChampionNameMatch'
 import { useCompositionAwareInput } from '@renderer-shared/composables/useCompositionAwareInput'
 import { useScrollbarViewport } from '@renderer-shared/composables/useScrollbarViewport'
 import { useScrollFollow } from '@renderer-shared/composables/useScrollFollow'
-import { isChampionNameMatch } from '@shared/utils/string-match'
+import { useAkariResourceProvider } from '@renderer-shared/providers/akari-resource'
 import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/vue'
 import { isSortable } from '@dnd-kit/vue/sortable'
@@ -179,7 +195,6 @@ import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 import ChampionPositionFilter from './ChampionPositionFilter.vue'
 import SortableChampionRow from './SortableChampionRow.vue'
 import type {
-  OrderedChampionMatcher,
   OrderedChampionOption,
   OrderedChampionPosition,
   OrderedChampionRowOption
@@ -188,19 +203,23 @@ import type {
 const props = withDefaults(
   defineProps<{
     champions: OrderedChampionOption[]
+    candidatePlaceholder?: string
     loading?: boolean
     disabled?: boolean
-    matchChampion?: OrderedChampionMatcher
+    filterChampion?: (champion: OrderedChampionOption) => boolean
+    muteSelectedChampion?: (id: number) => boolean
+    activeChampionId?: number
   }>(),
   {
     loading: false,
-    disabled: false,
-    matchChampion: undefined
+    disabled: false
   }
 )
 
 const selectedChampionIds = defineModel<number[]>({ default: () => [] })
 const { t } = useTranslation()
+const resources = useAkariResourceProvider()
+const { match } = useChampionNameMatch()
 const dragModifiers = [RestrictToVerticalAxis]
 const candidateViewport = useScrollbarViewport('candidateScrollbar')
 const selectedViewport = useScrollbarViewport('selectedScrollbar')
@@ -213,7 +232,7 @@ const {
   handleCompositionEnd: handleFilterCompositionEnd
 } = useCompositionAwareInput()
 
-useScrollFollow(selectedViewport, {
+useScrollFollow(() => (props.activeChampionId === undefined ? selectedViewport.value : null), {
   threshold: 4,
   behavior: 'smooth'
 })
@@ -230,19 +249,15 @@ const filteredChampions = computed(() => {
   const pattern = filterQuery.value.trim()
 
   return props.champions.filter((champion) => {
+    if (props.filterChampion && !props.filterChampion(champion)) {
+      return false
+    }
+
     if (selectedPosition.value && !champion.positions?.includes(selectedPosition.value)) {
       return false
     }
 
-    if (!pattern) {
-      return true
-    }
-
-    if (props.matchChampion) {
-      return props.matchChampion(pattern, champion)
-    }
-
-    return isChampionNameMatch(pattern, champion.name) || champion.id.toString().includes(pattern)
+    return !pattern || match(pattern, champion.name, champion.id)
   })
 })
 
@@ -260,7 +275,7 @@ watchEffect(() => {
   candidateVirtualContainerProps.ref.value = candidateViewport.value
 })
 
-watch([filterQuery, selectedPosition], () => {
+watch([filterQuery, selectedPosition, () => props.filterChampion], () => {
   nextTick(() => scrollCandidateTo(0))
 })
 
@@ -269,9 +284,15 @@ const selectedPositionById = computed(
 )
 
 const selectedChampions = computed<OrderedChampionRowOption[]>(() =>
-  selectedChampionIds.value.map(
-    (id) => championById.value.get(id) || { id, name: id.toString(), fallback: true }
-  )
+  selectedChampionIds.value.map((id) => {
+    const champion = championById.value.get(id)
+    if (champion) {
+      return champion
+    }
+
+    const name = resources.champions.name(id)
+    return { id, name, fallback: name === String(id) }
+  })
 )
 
 const updateChampionSelection = (id: number, selected: boolean) => {
@@ -329,3 +350,10 @@ const handleDragEnd = (event: DragEndEvent) => {
   selectedChampionIds.value = nextValue
 }
 </script>
+
+<style scoped>
+.candidate-checkbox :deep(.n-checkbox__label) {
+  min-width: 0;
+  flex: 1;
+}
+</style>
