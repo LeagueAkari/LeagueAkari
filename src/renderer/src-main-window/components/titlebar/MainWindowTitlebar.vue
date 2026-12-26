@@ -2,24 +2,20 @@
   <div
     ref="titlebar"
     class="app-titlebar"
-    :class="{ 'should-show-bottom-border': shouldShowBottomBorder }"
+    :class="{ 'should-show-bottom-border': options.bottomDivider }"
   >
-    <div class="shard-area">
-      <Transition name="fade">
-        <KeepAlive>
-          <PlayerTabsTitle v-if="$route.name === 'player-tabs'" />
-          <OngoingGameTitle
-            v-else-if="$route.name === 'ongoing-game'"
-            :compact="isCompactTitlebar"
-          />
-        </KeepAlive>
-      </Transition>
+    <div ref="content" class="titlebar-content">
+      <slot />
     </div>
 
-    <div class="divider" :class="{ invisible: !shouldShowDivider }" />
-    <SearchButton :compact="isCompactTitlebar" />
-    <AutomationStatus :compact="isCompactTitlebar" />
-    <BackgroundTasks :compact="isCompactTitlebar" />
+    <div
+      v-if="options.endSeparator !== 'none'"
+      class="divider"
+      :class="{ invisible: options.endSeparator !== 'divider' }"
+    />
+    <SearchButton :compact="compact" />
+    <AutomationStatus :compact="compact" />
+    <BackgroundTasks :compact="compact" />
     <CommonButtons />
 
     <div class="w-1" v-if="as.isMacOS"></div>
@@ -34,70 +30,31 @@
 
 <script setup lang="ts">
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
-import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
-import { useOngoingGameStore } from '@renderer-shared/shards/ongoing-game/store'
 import { useElementSize } from '@vueuse/core'
-import { computed, useTemplateRef } from 'vue'
-import { useRoute } from 'vue-router'
-
-import { usePlayerTabsStore } from '@main-window/shards/player-tabs/store'
+import { computed, readonly, useTemplateRef } from 'vue'
 
 import { AutomationStatus } from './automation-status'
 import { BackgroundTasks } from './background-tasks'
 import CommonButtons from './CommonButtons.vue'
 import { SearchButton } from '../search-pane'
-import OngoingGameTitle from './OngoingGameTitle.vue'
-import PlayerTabsTitle from './player-tabs-title'
+import { type TitlebarConfig, provideTitlebarContext } from './context'
 import TrafficButtons from './TrafficButtons.vue'
 
-const route = useRoute()
+const props = defineProps<{ config: TitlebarConfig }>()
 
 const TITLEBAR_COMPACT_MAX_WIDTH = 920
-// 与 TabbedPage 的 @5xl 侧栏断点保持一致。
-const TABBED_PAGE_SIDEBAR_MIN_WIDTH = 1024
-
-const titlebar = useTemplateRef('titlebar')
-const { width: titlebarWidth } = useElementSize(titlebar, undefined, { box: 'border-box' })
-const isCompactTitlebar = computed(
-  () => titlebarWidth.value > 0 && titlebarWidth.value <= TITLEBAR_COMPACT_MAX_WIDTH
-)
-
-const lcs = useLeagueClientStore()
-const ogs = useOngoingGameStore()
-const pts = usePlayerTabsStore()
 const as = useAppCommonStore()
 
-const shouldShowDivider = computed(() => {
-  switch (route.name) {
-    case 'player-tabs':
-      return lcs.isConnected && pts.tabs.length
+const titlebar = useTemplateRef('titlebar')
+const content = useTemplateRef('content')
+const { width } = useElementSize(titlebar, undefined, { box: 'border-box' })
+const { width: contentWidth } = useElementSize(content)
+const compact = computed(() => width.value > 0 && width.value <= TITLEBAR_COMPACT_MAX_WIDTH)
+const context = readonly({ width, contentWidth, compact })
 
-    case 'ongoing-game':
-      const isCsSpectateWait =
-        lcs.champSelect.session &&
-        lcs.champSelect.session.isSpectating &&
-        Object.values(ogs.teams).flat().length === 0
+provideTitlebarContext(context)
 
-      return ogs.queryStage.phase !== 'unavailable' && !isCsSpectateWait
-    default:
-      return false
-  }
-})
-
-const shouldShowBottomBorder = computed(() => {
-  switch (route.name) {
-    case 'player-tabs':
-      return lcs.isConnected && pts.tabs.length
-    case 'ongoing-game':
-      return ogs.queryStage.phase !== 'unavailable'
-    case 'automation':
-    case 'toolkit':
-    case 'test':
-      return titlebarWidth.value >= TABBED_PAGE_SIDEBAR_MIN_WIDTH
-    default:
-      return false
-  }
-})
+const options = computed(() => props.config(context))
 </script>
 
 <style scoped>
@@ -114,25 +71,11 @@ const shouldShowBottomBorder = computed(() => {
   }
 }
 
-.shard-area {
-  display: grid;
+.titlebar-content {
   height: 100%;
-  width: 0;
+  min-width: 0;
   flex: 1;
-
-  /* 切换页面时，进出场的标题共用同一格。 */
-  > * {
-    grid-area: 1 / 1;
-    min-width: 0;
-  }
-}
-
-.app-name {
-  color: var(--la-color-text-primary);
-  padding: 0 4px;
-  font-family: 'Comfortaa', sans-serif;
-  font-weight: bold;
-  margin-left: 8px;
+  overflow: clip;
 }
 
 .divider {

@@ -43,7 +43,7 @@
     :options="menuOptions"
     size="small"
     :theme-overrides="{ fontSizeSmall: '13px', optionHeightSmall: '26px' }"
-    @clickoutside="closeContextMenu"
+    @clickoutside="handleClickOutside"
     @select="selectMenuAction"
   />
 </template>
@@ -58,7 +58,7 @@ import Refresh from '@vicons/ionicons5/es/Refresh'
 import { useTranslation } from 'i18next-vue'
 import { NDropdown, NIcon, NSpin } from 'naive-ui'
 import type { DropdownOption } from 'naive-ui'
-import { computed, h, reactive } from 'vue'
+import { computed, h, onDeactivated, reactive } from 'vue'
 
 import type { PlayerTabStripItem } from './types'
 
@@ -144,7 +144,7 @@ const openContextMenu = (event: MouseEvent, tab: TabBarTab) => {
   menu.y = event.clientY - contextMenuOffsetY
 }
 
-const closeContextMenu = (event: MouseEvent) => {
+const handleClickOutside = (event: MouseEvent) => {
   if (
     event.button === 2 &&
     event.target instanceof Element &&
@@ -155,6 +155,10 @@ const closeContextMenu = (event: MouseEvent) => {
 
   menu.id = ''
 }
+
+onDeactivated(() => {
+  menu.id = ''
+})
 
 const selectMenuAction = (key: string) => {
   const id = menu.id

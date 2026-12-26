@@ -52,6 +52,16 @@
   </div>
 </template>
 
+<script lang="ts">
+import type { TitlebarConfig } from './titlebar/context'
+
+// 与上方 @5xl 侧栏断点保持一致
+export const getTabbedPageTitlebarConfig: TitlebarConfig = ({ width }) => ({
+  bottomDivider: width >= 1024,
+  endSeparator: 'gap'
+})
+</script>
+
 <script setup lang="ts">
 import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { useAkariNavigationStep } from '@renderer-shared/shards/akari-navigation'

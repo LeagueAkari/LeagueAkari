@@ -21,7 +21,13 @@
     </div>
 
     <div class="app-frame__right">
-      <MainWindowTitlebar />
+      <MainWindowTitlebar :config="route.meta.titlebar">
+        <RouterView name="titlebar" v-slot="{ Component }">
+          <KeepAlive>
+            <component :is="Component" :key="route.name" />
+          </KeepAlive>
+        </RouterView>
+      </MainWindowTitlebar>
 
       <div class="app-frame__right-content" ref="contentEl">
         <RouterView v-slot="{ Component }">
@@ -56,7 +62,7 @@ import { greeting } from '@renderer-shared/utils/greeting'
 import { useElementSize } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { nextTick, ref, useTemplateRef } from 'vue'
-import { type RouteLocationRaw, useRouter } from 'vue-router'
+import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
 import Sidebar from '@main-window/components/sidebar/Sidebar.vue'
 import { PlayerTabsRenderer } from '@main-window/shards/player-tabs'
@@ -83,6 +89,7 @@ const playerTabs = useInstance(PlayerTabsRenderer)
 const { navigateToTabByPuuidAndSgpServerId } = playerTabs.useNavigateToTab()
 
 const { t } = useTranslation()
+const route = useRoute()
 const router = useRouter()
 
 greeting(as.version)

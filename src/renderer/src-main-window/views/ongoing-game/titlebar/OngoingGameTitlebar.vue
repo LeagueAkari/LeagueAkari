@@ -1,6 +1,6 @@
 <template>
   <div class="ongoing-game-title pl-2" :class="{ 'is-compact': compact }">
-    <template v-if="titleModel.visible">
+    <template v-if="isActivated && titleModel.visible">
       <div class="labels" ref="labels" :style="{ opacity: horizontalOverflow ? 0 : 1 }">
         <LcuImage v-if="titleModel.mapIconUri" :src="titleModel.mapIconUri" class="map-icon" />
         <NIcon v-if="titleModel.showDraftIcon" class="draft-icon">
@@ -138,6 +138,9 @@
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
 import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
 import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
+import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
+import { useActivated } from '@renderer-shared/composables/useActivated'
+import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
 import { useOverflow } from '@renderer-shared/composables/useOverflowDetection'
 import { ALL_SGPTAG_VALUE, useSgpTagOptions } from '@renderer-shared/composables/useSgpTagOptions'
 import { useInstance } from '@renderer-shared/shards'
@@ -154,16 +157,18 @@ import {
 } from '@vicons/material'
 import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon, NPopover, NSelect, NSwitch, NTooltip } from 'naive-ui'
-import { computed, useTemplateRef } from 'vue'
+import { computed, toRef, useTemplateRef } from 'vue'
 
-import type { MainWindowTarget } from '@renderer-shared/components/settings-navigation/targets'
-import { useNavigateToTarget } from '@renderer-shared/composables/useNavigateToTarget'
+import { useTitlebarContext } from '@main-window/components/titlebar/context'
+
+import { getOngoingGameTitlebarState } from './config'
 
 const { t } = useTranslation()
 
 const TITLEBAR_TOOLTIP_Z_INDEX = 75000
 
-defineProps<{ compact: boolean }>()
+const isActivated = useActivated()
+const compact = toRef(useTitlebarContext(), 'compact')
 
 const ogs = useOngoingGameStore()
 const og = useInstance(OngoingGameRenderer)
@@ -174,14 +179,6 @@ const navigateToTarget = useNavigateToTarget<MainWindowTarget>('main-window')
 
 const labelsEl = useTemplateRef('labels')
 const { horizontal: horizontalOverflow } = useOverflow(labelsEl)
-
-const isCsSpectateWait = computed(() => {
-  return (
-    lcs.champSelect.session &&
-    lcs.champSelect.session.isSpectating &&
-    Object.values(ogs.teams).flat().length === 0
-  )
-})
 
 const orderOptions = computed(() => {
   return [
@@ -316,7 +313,7 @@ const titleModel = computed(() => {
   const isDraft = Boolean(ogs.draft)
 
   return {
-    visible: ogs.queryStage.phase !== 'unavailable' && !isCsSpectateWait.value,
+    visible: getOngoingGameTitlebarState().visible,
     items: isDraft ? draftTitleItems.value : liveTitleItems.value,
     mapIconUri: isDraft ? null : lcs.gameflow.session?.map?.assets?.['game-select-icon-hover'],
     showDraftIcon: isDraft,

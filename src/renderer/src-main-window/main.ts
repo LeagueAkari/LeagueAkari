@@ -30,6 +30,7 @@ try {
     .use(I18nextVue, { i18next })
     .use(manager)
   await manager.setup()
+  await router.isReady()
   app.mount('#app')
 } catch (error) {
   console.error('League Akari 无法正确加载：', error)
