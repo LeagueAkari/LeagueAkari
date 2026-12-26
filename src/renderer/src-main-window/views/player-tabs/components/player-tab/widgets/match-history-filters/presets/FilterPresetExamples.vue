@@ -82,9 +82,9 @@
       class="example-preset text-la-fg/70 hover:bg-la-tint/4 hover:text-la-fg/80 dark:text-la-fg/60 mb-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded px-1 text-center text-xs leading-5 transition-colors"
       role="button"
       tabindex="0"
-      @click="handleApplyKiwiJayceSlowAndSteadyPreset"
-      @keydown.enter="handleApplyKiwiJayceSlowAndSteadyPreset"
-      @keydown.space.prevent="handleApplyKiwiJayceSlowAndSteadyPreset"
+      @click="handleApplyKiwiEnemyComboPreset"
+      @keydown.enter="handleApplyKiwiEnemyComboPreset"
+      @keydown.space.prevent="handleApplyKiwiEnemyComboPreset"
     >
       <NIcon class="flex shrink-0 items-center text-sm text-teal-600 dark:text-teal-300">
         <ChevronRight20Regular />
@@ -94,7 +94,7 @@
         class="example-text inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5"
       >
         <TranslationComponent
-          :translation="t('playerTabs.matchHistory.filters.examples.kiwiJayceSlowAndSteady.title')"
+          :translation="t('playerTabs.matchHistory.filters.examples.kiwiEnemyCombo.title')"
         >
           <template #queue>
             <span
@@ -105,7 +105,7 @@
                 class="size-4 shrink-0"
                 :src="kiwiGameModeIconUri"
               />
-              <span>{{ kiwiJayceSlowAndSteadyAssetNames.queue }}</span>
+              <span>{{ kiwiNames.queue }}</span>
             </span>
           </template>
 
@@ -115,9 +115,9 @@
             >
               <ChampionIcon
                 class="size-4 shrink-0 rounded-sm"
-                :champion-id="kiwiJayceSlowAndSteadyAssets.championId"
+                :champion-id="kiwiAssets.championId"
               />
-              <span>{{ kiwiJayceSlowAndSteadyAssetNames.champion }}</span>
+              <span>{{ kiwiNames.champion }}</span>
             </span>
           </template>
 
@@ -125,12 +125,8 @@
             <span
               class="inline-flex items-center gap-1 align-middle font-bold text-amber-700 dark:text-amber-300"
             >
-              <AugmentDisplay
-                class="shrink-0"
-                :size="16"
-                :augment-id="kiwiJayceSlowAndSteadyAssets.augmentId"
-              />
-              <span>{{ kiwiJayceSlowAndSteadyAssetNames.augment }}</span>
+              <AugmentDisplay class="shrink-0" :size="16" :augment-id="kiwiAssets.augmentId" />
+              <span>{{ kiwiNames.augment }}</span>
             </span>
           </template>
         </TranslationComponent>
@@ -219,7 +215,7 @@ import { useMatchHistoryFilterEditor } from '../context'
 import {
   MATCH_HISTORY_FILTER_PRESET_ASSETS,
   createCleanMatchSamplesPreset,
-  createKiwiJayceSlowAndSteadyPreset,
+  createKiwiEnemyComboPreset,
   createStrongSelfPerformancePreset
 } from './filter-presets'
 
@@ -229,10 +225,10 @@ const mapAssets = useMapAssets()
 const { puuid } = usePlayerTab()
 const { cachedSummoners, setState } = useMatchHistoryFilterEditor()
 
-const kiwiJayceSlowAndSteadyAssets = MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiJayceSlowAndSteady
+const kiwiAssets = MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiEnemyCombo
 
-const kiwiJayceSlowAndSteadyAssetNames = computed(() => {
-  const { queueId, championId, augmentId } = kiwiJayceSlowAndSteadyAssets
+const kiwiNames = computed(() => {
+  const { queueId, championId, augmentId } = kiwiAssets
 
   return {
     queue: lcs.gameData.queueName(queueId),
@@ -261,8 +257,8 @@ const handleApplyStrongSelfPerformancePreset = () => {
   setState(createStrongSelfPerformancePreset(puuid.value, cachedSummoners.value))
 }
 
-const handleApplyKiwiJayceSlowAndSteadyPreset = () => {
-  setState(createKiwiJayceSlowAndSteadyPreset(puuid.value, cachedSummoners.value))
+const handleApplyKiwiEnemyComboPreset = () => {
+  setState(createKiwiEnemyComboPreset(puuid.value, cachedSummoners.value))
 }
 </script>
 

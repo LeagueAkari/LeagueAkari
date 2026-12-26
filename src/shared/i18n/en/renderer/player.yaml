@@ -299,7 +299,7 @@ playerTabs:
           kda: KDA ≥ 4
           deaths: deaths ≤ 4
           contribution: a win or high contribution
-        kiwiJayceSlowAndSteady:
+        kiwiEnemyCombo:
           title: Find {queue} games where an enemy {champion} used {augment}
       savedPresets:
         button: Presets

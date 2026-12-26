@@ -1,63 +1,77 @@
+import type { SgpGameSummary } from '@shared/data-adapter/wrapper'
 import { describe, expect, it } from 'vitest'
 
+import { toPredicate } from '../widgets/match-history-filters/filter-state'
 import {
   createInitParamCollectFilterState,
   createInitParamCollectSettings
 } from './match-history-init-param-collect'
 
+function createGame({
+  gameType = 'MATCHED_GAME',
+  gameMode = 'CLASSIC',
+  endOfGameResult = 'GameComplete',
+  gameEndedInEarlySurrender = false,
+  puuid = 'puuid-1',
+  championId = 103,
+  teamPosition = 'JUNGLE'
+} = {}) {
+  return {
+    source: 'sgp',
+    gameId: 1,
+    data: {
+      json: {
+        gameType,
+        gameMode,
+        endOfGameResult,
+        participants: [{ puuid, championId, teamPosition, gameEndedInEarlySurrender }],
+        teams: []
+      }
+    }
+  } as unknown as SgpGameSummary
+}
+
 describe('createInitParamCollectFilterState', () => {
-  it('creates a current-player champion filter state', () => {
-    const state = createInitParamCollectFilterState({ collectByChampionId: 103 }, 'puuid-1')
+  it('collects completed matchmade games on the selected champion for the current player', () => {
+    const state = createInitParamCollectFilterState({ collectByChampionId: 103 }, 'puuid-1')!
+    const matches = toPredicate(state)
 
-    expect(state?.nodeMap['init-param-collect-player']).toMatchObject({
-      type: 'player',
-      args: [
-        { kind: 'param', value: 'puuid-1' },
-        { kind: 'node', value: 'init-param-collect-champion' }
-      ]
-    })
-    expect(state?.nodeMap['init-param-collect-champion']).toMatchObject({
-      type: 'isChampion',
-      args: [{ kind: 'param', value: 103 }]
-    })
+    expect(matches(createGame())).toBe(true)
+    expect(matches(createGame({ gameMode: 'KIWI' }))).toBe(true)
+    expect(matches(createGame({ championId: 64 }))).toBe(false)
+    expect(matches(createGame({ puuid: 'another-player' }))).toBe(false)
   })
 
-  it('creates a current-player position filter state', () => {
-    const state = createInitParamCollectFilterState({ collectByPosition: 'JUNGLE' }, 'puuid-1')
+  it.each([
+    ['aborts', { endOfGameResult: 'Abort_Unexpected' }],
+    ['remakes', { gameEndedInEarlySurrender: true }],
+    ['practice games', { gameMode: 'PRACTICETOOL' }],
+    ['custom games', { gameType: 'CUSTOM_GAME' }]
+  ] as const)('excludes %s when collecting by champion', (_, game) => {
+    const state = createInitParamCollectFilterState({ collectByChampionId: 103 }, 'puuid-1')!
 
-    expect(state?.nodeMap['init-param-collect-player']).toMatchObject({
-      type: 'player',
-      args: [
-        { kind: 'param', value: 'puuid-1' },
-        { kind: 'node', value: 'init-param-collect-position' }
-      ]
-    })
-    expect(state?.nodeMap['init-param-collect-position']).toMatchObject({
-      type: 'isPosition',
-      args: [{ kind: 'param', value: 'JUNGLE' }]
-    })
+    expect(toPredicate(state)(createGame(game))).toBe(false)
   })
 
-  it('combines champion and position filters under the current player', () => {
+  it('keeps position-only collection independent of champion exclusions', () => {
+    const state = createInitParamCollectFilterState({ collectByPosition: 'JUNGLE' }, 'puuid-1')!
+    const matches = toPredicate(state)
+
+    expect(matches(createGame({ gameType: 'CUSTOM_GAME' }))).toBe(true)
+    expect(matches(createGame({ teamPosition: 'TOP' }))).toBe(false)
+  })
+
+  it('also applies champion exclusions when a position is specified', () => {
     const state = createInitParamCollectFilterState(
-      { collectByChampionId: 64, collectByPosition: 'JUNGLE' },
+      { collectByChampionId: 103, collectByPosition: 'JUNGLE' },
       'puuid-1'
-    )
+    )!
+    const matches = toPredicate(state)
 
-    expect(state?.nodeMap['init-param-collect-player']).toMatchObject({
-      type: 'player',
-      args: [
-        { kind: 'param', value: 'puuid-1' },
-        { kind: 'node', value: 'init-param-collect-player-and' }
-      ]
-    })
-    expect(state?.nodeMap['init-param-collect-player-and']).toMatchObject({
-      type: 'and',
-      args: [
-        { kind: 'node', value: 'init-param-collect-champion' },
-        { kind: 'node', value: 'init-param-collect-position' }
-      ]
-    })
+    expect(matches(createGame())).toBe(true)
+    expect(matches(createGame({ championId: 64 }))).toBe(false)
+    expect(matches(createGame({ teamPosition: 'TOP' }))).toBe(false)
+    expect(matches(createGame({ gameEndedInEarlySurrender: true }))).toBe(false)
   })
 
   it('creates default collection settings', () => {

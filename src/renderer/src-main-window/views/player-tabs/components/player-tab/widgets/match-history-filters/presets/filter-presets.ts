@@ -9,14 +9,14 @@ import {
 export const MATCH_HISTORY_FILTER_PRESET_IDS = {
   cleanMatchSamples: 'clean-match-samples',
   strongSelfPerformance: 'strong-self-performance',
-  kiwiJayceSlowAndSteady: 'kiwi-jayce-slow-and-steady'
+  kiwiEnemyCombo: 'kiwi-enemy-combo'
 } as const
 
 export const MATCH_HISTORY_FILTER_PRESET_ASSETS = {
-  kiwiJayceSlowAndSteady: {
+  kiwiEnemyCombo: {
     queueId: 2400,
-    championId: 126,
-    augmentId: 1250
+    championId: 157, // 疾风剑豪
+    augmentId: 3048 // 弹跳蜜蜂
   }
 } as const
 
@@ -272,18 +272,18 @@ export const createStrongSelfPerformancePreset = (
   }
 }
 
-export const createKiwiJayceSlowAndSteadyPreset = (
+export function createKiwiEnemyComboPreset(
   currentPuuid: string,
   cachedSummoners: Record<string, SimpleSummonerResult> = {}
-): MatchHistoryFilterState => {
+): MatchHistoryFilterState {
   const rootId = ROOT_ID
-  const rootAndId = 'preset-kiwi-jayce-slow-and-steady-root-and'
-  const queueId = 'preset-kiwi-jayce-slow-and-steady-queue'
-  const enemiesId = 'preset-kiwi-jayce-slow-and-steady-enemies'
-  const anyoneId = 'preset-kiwi-jayce-slow-and-steady-anyone'
-  const participantAndId = 'preset-kiwi-jayce-slow-and-steady-participant-and'
-  const championId = 'preset-kiwi-jayce-slow-and-steady-champion'
-  const augmentId = 'preset-kiwi-jayce-slow-and-steady-augment'
+  const rootAndId = 'preset-kiwi-enemy-combo-root-and'
+  const queueId = 'preset-kiwi-enemy-combo-queue'
+  const enemiesId = 'preset-kiwi-enemy-combo-enemies'
+  const anyoneId = 'preset-kiwi-enemy-combo-anyone'
+  const participantAndId = 'preset-kiwi-enemy-combo-participant-and'
+  const championId = 'preset-kiwi-enemy-combo-champion'
+  const augmentId = 'preset-kiwi-enemy-combo-augment'
 
   const nodeMap: Record<string, CombinatorNode> = {
     [rootId]: {
@@ -305,7 +305,7 @@ export const createKiwiJayceSlowAndSteadyPreset = (
     [queueId]: {
       id: queueId,
       type: 'isQueue',
-      args: [paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiJayceSlowAndSteady.queueId)],
+      args: [paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiEnemyCombo.queueId)],
       parentId: rootAndId
     },
     [enemiesId]: {
@@ -333,16 +333,13 @@ export const createKiwiJayceSlowAndSteadyPreset = (
     [championId]: {
       id: championId,
       type: 'isChampion',
-      args: [paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiJayceSlowAndSteady.championId)],
+      args: [paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiEnemyCombo.championId)],
       parentId: participantAndId
     },
     [augmentId]: {
       id: augmentId,
       type: 'hasAugment',
-      args: [
-        paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiJayceSlowAndSteady.augmentId),
-        paramArg(-1)
-      ],
+      args: [paramArg(MATCH_HISTORY_FILTER_PRESET_ASSETS.kiwiEnemyCombo.augmentId), paramArg(-1)],
       parentId: participantAndId
     }
   }

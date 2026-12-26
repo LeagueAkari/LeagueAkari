@@ -298,7 +298,7 @@ playerTabs:
           kda: KDA ≥ 4
           deaths: 死亡 ≤ 4
           contribution: 胜利或高贡献
-        kiwiJayceSlowAndSteady:
+        kiwiEnemyCombo:
           title: 在 {queue} 中，查找对方有 {champion} 且选用了 {augment} 的对局
       savedPresets:
         button: 预设

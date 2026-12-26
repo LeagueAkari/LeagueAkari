@@ -1,6 +1,15 @@
 import type { MatchHistoryInitParams } from '@main-window/shards/player-tabs/context'
 
 import {
+  createAndCombinator,
+  createIsAbortCombinator,
+  createIsGameModeCombinator,
+  createIsMatchedGameCombinator,
+  createIsRemakeCombinator,
+  createNotCombinator,
+  createOrCombinator
+} from '../widgets/match-history-filters/combinator-factories'
+import {
   type CombinatorNode,
   type NonNullCombinatorArgNodeRef,
   nodeArg,
@@ -65,23 +74,46 @@ export function createInitParamCollectFilterState(
 ): MatchHistoryFilterState | null {
   const shouldCollectByChampion = hasCollectChampion(initParams)
   const shouldCollectByPosition = hasCollectPosition(initParams)
+
   if (!shouldCollectByChampion && !shouldCollectByPosition) {
     return null
   }
+
   const rootId = ROOT_ID
   const playerId = 'init-param-collect-player'
   const playerAndId = 'init-param-collect-player-and'
   const championId = 'init-param-collect-champion'
   const positionId = 'init-param-collect-position'
   const childNodeRefs: NonNullCombinatorArgNodeRef[] = []
+  const gameAnd = shouldCollectByChampion ? createAndCombinator(rootId) : null
   const nodeMap: Record<string, CombinatorNode> = {
     [rootId]: {
       id: rootId,
       type: 'game',
-      args: [nodeArg(playerId)],
+      args: [nodeArg(gameAnd ? gameAnd.id : playerId)],
       parentId: null
     }
   }
+
+  if (gameAnd) {
+    const matched = createIsMatchedGameCombinator(gameAnd.id)
+    const exclude = createNotCombinator(gameAnd.id)
+    const anyExcluded = createOrCombinator(exclude.id)
+    const exclusions = [
+      createIsAbortCombinator(anyExcluded.id),
+      createIsRemakeCombinator(anyExcluded.id),
+      createIsGameModeCombinator(anyExcluded.id, { gameMode: 'PRACTICETOOL' })
+    ]
+
+    gameAnd.args = [playerId, matched.id, exclude.id].map((value) => ({ kind: 'node', value }))
+    exclude.args = [nodeArg(anyExcluded.id)]
+    anyExcluded.args = exclusions.map(({ id }) => ({ kind: 'node', value: id }))
+
+    for (const node of [gameAnd, matched, exclude, anyExcluded, ...exclusions]) {
+      nodeMap[node.id] = node
+    }
+  }
+
   if (shouldCollectByChampion) {
     childNodeRefs.push(nodeArg(championId) as NonNullCombinatorArgNodeRef)
     nodeMap[championId] = {
@@ -91,6 +123,7 @@ export function createInitParamCollectFilterState(
       parentId: shouldCollectByPosition ? playerAndId : playerId
     }
   }
+
   if (shouldCollectByPosition) {
     childNodeRefs.push(nodeArg(positionId) as NonNullCombinatorArgNodeRef)
     nodeMap[positionId] = {
@@ -100,6 +133,7 @@ export function createInitParamCollectFilterState(
       parentId: shouldCollectByChampion ? playerAndId : playerId
     }
   }
+
   if (shouldCollectByChampion && shouldCollectByPosition) {
     nodeMap[playerAndId] = {
       id: playerAndId,
@@ -109,6 +143,7 @@ export function createInitParamCollectFilterState(
       argDeleteStrategy: 'remove-from-array'
     }
   }
+
   nodeMap[playerId] = {
     id: playerId,
     type: 'player',
@@ -118,8 +153,9 @@ export function createInitParamCollectFilterState(
         shouldCollectByChampion && shouldCollectByPosition ? playerAndId : childNodeRefs[0].value
       )
     ],
-    parentId: rootId
+    parentId: gameAnd ? gameAnd.id : rootId
   }
+
   return {
     version: STATE_VERSION,
     rootId,
