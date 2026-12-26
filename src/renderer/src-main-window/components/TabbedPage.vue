@@ -1,37 +1,62 @@
 <template>
-  <div class="flex h-full flex-col">
-    <div class="border-la-line/10 flex items-end border-b px-6">
-      <div class="text-la-fg/80 mr-6 mb-1 flex shrink-0 items-center gap-2">
-        <NIcon class="text-2xl" :component="icon" />
-        <span class="text-base font-bold">{{ title }}</span>
+  <div class="@container h-full">
+    <div class="flex h-full flex-col @5xl:flex-row">
+      <div class="border-la-line/10 shrink-0 border-b px-6 @5xl:hidden">
+        <NTabs
+          ref="tabBar"
+          :value="currentTab"
+          :theme-overrides="{ tabGapMediumBar: '18px' }"
+          size="medium"
+          @update:value="handleUserTabChange"
+        >
+          <NTab v-for="tab in tabs" :key="tab.key" :name="tab.key" :tab="tab.name">
+            <div class="flex items-center gap-1">
+              <NIcon class="text-base" :component="tab.icon" />
+              <span class="font-bold">{{ tab.name }}</span>
+            </div>
+          </NTab>
+        </NTabs>
       </div>
-      <NTabs
-        :value="currentTab"
-        :theme-overrides="{ tabGapMediumBar: '18px' }"
-        size="medium"
-        @update:value="handleUserTabChange"
-      >
-        <NTab v-for="tab in tabs" :key="tab.key" :name="tab.key" :tab="tab.name">
-          <div class="flex items-center gap-1">
-            <NIcon class="text-base" :component="tab.icon" />
-            <span class="font-bold">{{ tab.name }}</span>
+
+      <nav class="hidden w-44 shrink-0 @5xl:block">
+        <NScrollbar class="h-full">
+          <div
+            class="mx-2 mt-4 mb-2 flex flex-col gap-1 rounded-2xl bg-black/5 p-1.5 dark:bg-white/5"
+          >
+            <button
+              v-for="tab in tabs"
+              :key="tab.key"
+              type="button"
+              class="flex h-9 w-full cursor-pointer items-center gap-1.5 rounded-lg border-0 px-2 py-0 text-left font-[inherit] text-sm outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-(--la-sidebar-indicator) focus-visible:ring-inset"
+              :class="
+                currentTab === tab.key
+                  ? 'text-la-fg bg-(--la-sidebar-item-active)'
+                  : 'text-la-fg/60 hover:text-la-fg active:text-la-fg/80 bg-transparent hover:bg-(--la-sidebar-item-hover)'
+              "
+              :aria-current="currentTab === tab.key ? 'page' : undefined"
+              @click="handleUserTabChange(tab.key)"
+            >
+              <NIcon class="shrink-0 text-base" :component="tab.icon" />
+              <MarqueeText>{{ tab.name }}</MarqueeText>
+            </button>
           </div>
-        </NTab>
-      </NTabs>
-    </div>
-    <div class="relative h-0 flex-1">
-      <Transition :name="transitionType" :css="!transitionsDisabled">
+        </NScrollbar>
+      </nav>
+
+      <div class="relative min-h-0 min-w-0 flex-1">
         <KeepAlive>
           <component :is="currentTabComponent" :key="currentTab" />
         </KeepAlive>
-      </Transition>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import MarqueeText from '@renderer-shared/components/MarqueeText.vue'
 import { useAkariNavigationStep } from '@renderer-shared/shards/akari-navigation'
-import { NIcon, NTab, NTabs } from 'naive-ui'
+import { useResizeObserver } from '@vueuse/core'
+import { NIcon, NScrollbar, NTab, NTabs } from 'naive-ui'
 import {
   Component as ComponentC,
   FunctionalComponent,
@@ -39,6 +64,7 @@ import {
   nextTick,
   onActivated,
   ref,
+  useTemplateRef,
   watch
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -53,10 +79,7 @@ export interface TabConfig {
 }
 
 const props = defineProps<{
-  icon: ComponentC | FunctionalComponent
-  title: string
   tabs: TabConfig[]
-  disableTransition?: boolean
 
   /**
    * 暂时强制要求路由必须提供 route name
@@ -66,44 +89,15 @@ const props = defineProps<{
 }>()
 
 const currentTab = ref(props.defaultTab ?? props.tabs[0]?.key ?? '')
-const navigationTransitionDisabled = ref(false)
-const transitionsDisabled = computed(
-  () => Boolean(props.disableTransition) || navigationTransitionDisabled.value
-)
+const tabBar = useTemplateRef('tabBar')
 
 const currentTabComponent = computed(() => {
   const tab = props.tabs.find((t) => t.key === currentTab.value)
   return tab?.component
 })
 
-const transitionType = ref<'move-from-right-fade' | 'move-from-left-fade'>('move-from-left-fade')
-watch(
-  () => currentTab.value,
-  (cur, prev) => {
-    if (transitionsDisabled.value) {
-      return
-    }
-
-    if (!prev) {
-      transitionType.value = 'move-from-right-fade'
-      return
-    }
-
-    const curIndex = props.tabs.findIndex((tab) => tab.key === cur)
-    const prevIndex = props.tabs.findIndex((tab) => tab.key === prev)
-
-    if (curIndex > prevIndex) {
-      transitionType.value = 'move-from-right-fade'
-    } else {
-      transitionType.value = 'move-from-left-fade'
-    }
-  },
-  { immediate: true }
-)
-
 const route = useRoute()
 const router = useRouter()
-let navigationActivationSequence = 0
 
 type TabActivationSource = 'user' | 'route' | 'navigation'
 
@@ -114,13 +108,7 @@ const activateTab = async (value: string, source: TabActivationSource, signal?: 
     return false
   }
 
-  const tabChanged = currentTab.value !== value
-  const sequence = tabChanged && source !== 'user' ? ++navigationActivationSequence : null
-
-  if (sequence !== null) {
-    navigationTransitionDisabled.value = true
-  }
-  if (tabChanged) {
+  if (currentTab.value !== value) {
     currentTab.value = value
     await nextTick()
   }
@@ -134,17 +122,20 @@ const activateTab = async (value: string, source: TabActivationSource, signal?: 
     await nextTick()
   }
 
-  if (sequence !== null && sequence === navigationActivationSequence) {
-    navigationTransitionDisabled.value = false
-    await nextTick()
-  }
-
   return true
 }
 
 const handleUserTabChange = (value: string) => {
   void activateTab(value, 'user')
 }
+
+// 横排导航隐藏时，NTabs 无法测量选中项的位置。
+useResizeObserver(tabBar, ([entry]) => {
+  if (entry.contentRect.width > 0) {
+    tabBar.value?.syncBarPosition()
+    tabBar.value?.scrollToCurrentTab()
+  }
+})
 
 useAkariNavigationStep<string>({
   key: createMainPageNavigationStepKey(props.routeName),
@@ -180,65 +171,3 @@ watch(
   { immediate: true }
 )
 </script>
-
-<style scoped>
-.move-from-left-fade-enter-active {
-  position: relative;
-  transition:
-    opacity 0.3s ease,
-    right 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-}
-
-.move-from-left-fade-leave-active {
-  position: absolute;
-  transition:
-    opacity 0.3s ease,
-    right 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-}
-
-.move-from-left-fade-enter-from {
-  right: 24px;
-  opacity: 0;
-}
-
-.move-from-left-fade-leave-to {
-  right: -24px;
-  opacity: 0;
-}
-
-.move-from-left-fade-enter-to,
-.move-from-left-fade-leave-from {
-  right: 0;
-  opacity: 1;
-}
-
-.move-from-right-fade-enter-active {
-  position: relative;
-  transition:
-    opacity 0.3s ease,
-    left 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-}
-
-.move-from-right-fade-leave-active {
-  position: absolute;
-  transition:
-    opacity 0.3s ease,
-    left 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-}
-
-.move-from-right-fade-enter-from {
-  left: 24px;
-  opacity: 0;
-}
-
-.move-from-right-fade-leave-to {
-  left: -24px;
-  opacity: 0;
-}
-
-.move-from-right-fade-enter-to,
-.move-from-right-fade-leave-from {
-  left: 0;
-  opacity: 1;
-}
-</style>

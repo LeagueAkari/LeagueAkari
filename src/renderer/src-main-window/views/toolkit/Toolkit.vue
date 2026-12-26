@@ -1,15 +1,9 @@
 <template>
-  <TabbedPage
-    :icon="ToolFilled"
-    :title="t('toolkit.home.title')"
-    :tabs="tabs"
-    route-name="toolkit"
-    default-tab="client"
-  />
+  <TabbedPage :tabs="tabs" route-name="toolkit" default-tab="client" />
 </template>
 
 <script setup lang="ts">
-import { GiftFilled, MessageFilled, SettingFilled, ToolFilled } from '@vicons/antd'
+import { GiftFilled, MessageFilled, SettingFilled } from '@vicons/antd'
 import { Box, Chat, ShoppingCart, UserMultiple } from '@vicons/carbon'
 import { Apps24Filled, Play24Filled } from '@vicons/fluent'
 import { useTranslation } from 'i18next-vue'

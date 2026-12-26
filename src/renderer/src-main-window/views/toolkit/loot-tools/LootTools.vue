@@ -1,7 +1,7 @@
 <template>
   <div class="h-full w-full">
     <NScrollbar class="relative h-full max-w-full">
-      <div class="mx-auto max-w-[800px] p-6">
+      <div class="mx-auto max-w-200 px-6 pt-4 pb-6">
         <SettingsSection :title="`(UNDER DEVELOPMENT) ${t('toolkit.loot.title')}`">
           <SettingsRow label="Target" :label-width="260" align="start">
             <NRadioGroup :disabled="isLoading || !lcs.isConnected" v-model:value="target">

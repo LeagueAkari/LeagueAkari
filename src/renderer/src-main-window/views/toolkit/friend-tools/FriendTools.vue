@@ -1,7 +1,7 @@
 <template>
   <div class="h-full w-full">
     <NScrollbar class="relative h-full max-w-full">
-      <div class="mx-auto max-w-200 p-6">
+      <div class="mx-auto max-w-200 px-6 pt-4 pb-6">
         <SettingsSection :title="t('toolkit.friends.title')">
           <div class="p-3">
             <div class="mb-2 flex flex-wrap gap-1">

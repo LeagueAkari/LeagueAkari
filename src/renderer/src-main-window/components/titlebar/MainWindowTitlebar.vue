@@ -53,6 +53,9 @@ import TrafficButtons from './TrafficButtons.vue'
 const route = useRoute()
 
 const TITLEBAR_COMPACT_MAX_WIDTH = 920
+// 与 TabbedPage 的 @5xl 侧栏断点保持一致。
+const TABBED_PAGE_SIDEBAR_MIN_WIDTH = 1024
+
 const titlebar = useTemplateRef('titlebar')
 const { width: titlebarWidth } = useElementSize(titlebar, undefined, { box: 'border-box' })
 const isCompactTitlebar = computed(
@@ -87,6 +90,10 @@ const shouldShowBottomBorder = computed(() => {
       return lcs.isConnected && pts.tabs.length
     case 'ongoing-game':
       return ogs.queryStage.phase !== 'unavailable'
+    case 'automation':
+    case 'toolkit':
+    case 'test':
+      return titlebarWidth.value >= TABBED_PAGE_SIDEBAR_MIN_WIDTH
     default:
       return false
   }

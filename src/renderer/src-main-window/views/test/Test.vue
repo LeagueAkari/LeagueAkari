@@ -1,16 +1,8 @@
 <template>
-  <TabbedPage
-    :icon="ToolFilled"
-    title="开发调试"
-    :tabs="tabs"
-    route-name="test"
-    default-tab="markdown"
-    disable-transition
-  />
+  <TabbedPage :tabs="tabs" route-name="test" default-tab="markdown" />
 </template>
 
 <script setup lang="ts">
-import { ToolFilled } from '@vicons/antd'
 import {
   ArrowSync24Filled,
   DataUsage24Filled,

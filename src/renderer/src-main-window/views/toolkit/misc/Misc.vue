@@ -1,7 +1,7 @@
 <template>
   <div class="h-full w-full">
     <NScrollbar class="relative h-full max-w-full">
-      <div class="mx-auto flex max-w-200 flex-col gap-6 p-6">
+      <div class="mx-auto flex max-w-200 flex-col gap-6 px-6 pt-4 pb-6">
         <SummonerProfile />
         <ChatAvailability />
         <FakeRanked />
