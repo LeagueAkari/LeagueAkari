@@ -71,13 +71,6 @@ activity:
         team_vote_reveal: Team Vote Reveal
     operations:
       title: Champion Select
-      dodge:
-        label: Exit Champion Select
-        button: Dodge Now
-        popconfirm: This will exit the champion select phase.
-        positiveText: Exit
-        negativeText: Cancel
-        cancel: Cancel
       temporarilyDisabled:
         label: Temporarily Disable Automation
         description: Temporarily disables all automated actions during this champion select.

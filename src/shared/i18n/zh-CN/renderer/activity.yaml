@@ -71,13 +71,6 @@ activity:
         team_vote_reveal: 团队投票展示
     operations:
       title: 英雄选择
-      dodge:
-        label: 退出英雄选择
-        button: 立即秒退
-        popconfirm: 这将退出英雄选择阶段
-        positiveText: 退出
-        negativeText: 取消
-        cancel: 取消
       temporarilyDisabled:
         label: 临时禁用自动化操作
         description: 在本次英雄选择阶段，临时禁用所有的自动化操作
