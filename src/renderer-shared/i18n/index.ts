@@ -11,6 +11,7 @@ import opggEn from '@shared/i18n/en/renderer/opgg.yaml'
 import playerEn from '@shared/i18n/en/renderer/player.yaml'
 import qq101En from '@shared/i18n/en/renderer/qq101.yaml'
 import rankedEn from '@shared/i18n/en/renderer/ranked.yaml'
+import selfImprovementEn from '@shared/i18n/en/renderer/self-improvement.yaml'
 import settingsEn from '@shared/i18n/en/renderer/settings.yaml'
 import shellEn from '@shared/i18n/en/renderer/shell.yaml'
 import tabBarEn from '@shared/i18n/en/renderer/tab-bar.yaml'
@@ -28,6 +29,7 @@ import opggZhCN from '@shared/i18n/zh-CN/renderer/opgg.yaml'
 import playerZhCN from '@shared/i18n/zh-CN/renderer/player.yaml'
 import qq101ZhCN from '@shared/i18n/zh-CN/renderer/qq101.yaml'
 import rankedZhCN from '@shared/i18n/zh-CN/renderer/ranked.yaml'
+import selfImprovementZhCN from '@shared/i18n/zh-CN/renderer/self-improvement.yaml'
 import settingsZhCN from '@shared/i18n/zh-CN/renderer/settings.yaml'
 import shellZhCN from '@shared/i18n/zh-CN/renderer/shell.yaml'
 import tabBarZhCN from '@shared/i18n/zh-CN/renderer/tab-bar.yaml'
@@ -60,6 +62,7 @@ const rendererEn = mergeRendererResources(
   matchCardEn,
   playerEn,
   toolkitEn,
+  selfImprovementEn,
   gameAssetsEn,
   ongoingGameEn,
   activityEn,
@@ -79,6 +82,7 @@ const rendererZhCN = mergeRendererResources(
   matchCardZhCN,
   playerZhCN,
   toolkitZhCN,
+  selfImprovementZhCN,
   gameAssetsZhCN,
   ongoingGameZhCN,
   activityZhCN,
