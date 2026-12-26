@@ -72,18 +72,27 @@ export class OngoingGameSideEffectsController {
 
   private _watchTaggedPlayerReminders() {
     const { leagueClient, mobxUtils, state } = this._context
-    let reminded: string[] = []
+    let activeRoomId: string | null = null
+    const reminded = new Set<string>()
 
-    const itsTimeToSend = computed(() => {
+    const reminderRoomId = computed(() => {
       if (state.draft) {
         return null
       }
 
-      if (!leagueClient.data.chat.conversations.championSelect) {
-        return null
+      if (leagueClient.data.chat.conversations.championSelect) {
+        return leagueClient.data.chat.conversations.championSelect.id
       }
 
-      return leagueClient.data.chat.conversations.championSelect.id
+      const isCustomGameLobby =
+        state.queryStage.phase === 'lobby' &&
+        leagueClient.data.lobby.lobby?.gameConfig?.isCustom === true
+
+      if (isCustomGameLobby && leagueClient.data.chat.conversations.customGame) {
+        return leagueClient.data.chat.conversations.customGame.id
+      }
+
+      return null
     })
 
     const playersToSend = computed(
@@ -117,24 +126,40 @@ export class OngoingGameSideEffectsController {
     )
 
     mobxUtils.reaction(
-      () => itsTimeToSend.get(),
-      (id) => {
-        if (!id) {
-          reminded = []
+      () => Object.values(state.teams).flat(),
+      (teamPuuids) => {
+        if (
+          state.queryStage.phase !== 'lobby' ||
+          leagueClient.data.lobby.lobby?.gameConfig?.isCustom !== true
+        ) {
           return
         }
-      }
+
+        const currentPuuids = new Set(teamPuuids)
+
+        for (const puuid of reminded) {
+          if (!currentPuuids.has(puuid)) {
+            reminded.delete(puuid)
+          }
+        }
+      },
+      { equals: compareShallow }
     )
 
     mobxUtils.reaction(
-      () => [playersToSend.get(), itsTimeToSend.get()] as const,
+      () => [playersToSend.get(), reminderRoomId.get()] as const,
       ([players, roomId]) => {
+        if (roomId !== activeRoomId) {
+          reminded.clear()
+          activeRoomId = roomId
+        }
+
         if (!roomId) {
           return
         }
 
         for (const player of players) {
-          if (reminded.includes(player.puuid)) {
+          if (reminded.has(player.puuid)) {
             continue
           }
 
@@ -145,7 +170,7 @@ export class OngoingGameSideEffectsController {
               'celebration'
             )
             .catch(() => {})
-          reminded.push(player.puuid)
+          reminded.add(player.puuid)
         }
       }
     )

@@ -336,15 +336,32 @@ function getInGameTeams(
 }
 
 function getLobbyTeams(data: LeagueClientData) {
-  const teams: Record<string, string[]> = { LOBBY: [] }
+  const lobby = data.lobby.lobby
+  const seen = new Set<string>()
+  const members: string[] = []
 
-  data.lobby.lobby?.members.forEach((member) => {
-    if (member.puuid && member.puuid !== EMPTY_PUUID) {
-      teams.LOBBY.push(member.puuid)
+  const addMember = (member?: { puuid?: string; isBot?: boolean }) => {
+    if (!member || member.isBot || !member.puuid || member.puuid === EMPTY_PUUID) {
+      return
     }
-  })
 
-  return teams
+    if (seen.has(member.puuid)) {
+      return
+    }
+
+    seen.add(member.puuid)
+    members.push(member.puuid)
+  }
+
+  lobby?.members?.forEach(addMember)
+
+  if (lobby?.gameConfig?.isCustom) {
+    lobby.gameConfig.customTeam100?.forEach(addMember)
+    lobby.gameConfig.customTeam200?.forEach(addMember)
+    lobby.gameConfig.customSpectators?.forEach(addMember)
+  }
+
+  return { LOBBY: members }
 }
 
 function getUsableChampSelectHandoffSnapshot(
