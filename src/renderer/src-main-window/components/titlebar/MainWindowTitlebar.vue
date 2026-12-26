@@ -2,10 +2,7 @@
   <div
     ref="titlebar"
     class="app-titlebar"
-    :class="[
-      { 'should-show-bottom-border': shouldShowBottomBorder },
-      route.name === 'player-tabs' ? 'pl-1' : 'pl-2'
-    ]"
+    :class="{ 'should-show-bottom-border': shouldShowBottomBorder }"
   >
     <div class="shard-area">
       <Transition name="fade">
@@ -111,9 +108,16 @@ const shouldShowBottomBorder = computed(() => {
 }
 
 .shard-area {
+  display: grid;
   height: 100%;
   width: 0;
   flex: 1;
+
+  /* 切换页面时，进出场的标题共用同一格。 */
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
 }
 
 .app-name {

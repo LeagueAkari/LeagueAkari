@@ -1,5 +1,5 @@
 <template>
-  <div class="ongoing-game-title" :class="{ 'is-compact': compact }">
+  <div class="ongoing-game-title pl-2" :class="{ 'is-compact': compact }">
     <template v-if="titleModel.visible">
       <div class="labels" ref="labels" :style="{ opacity: horizontalOverflow ? 0 : 1 }">
         <LcuImage v-if="titleModel.mapIconUri" :src="titleModel.mapIconUri" class="map-icon" />

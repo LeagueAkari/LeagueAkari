@@ -1,5 +1,5 @@
 <template>
-  <div class="player-tabs-title">
+  <div class="player-tabs-title box-border pl-1">
     <PlayerTabStrip
       v-if="leagueClient.isConnected"
       :tabs="tabItems"
