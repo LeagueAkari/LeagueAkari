@@ -117,6 +117,7 @@ titlebar:
       autoSkipLeader: 自动转让房主
       autoHandleInvitations: 自动处理房间邀请
       aramTeamSide: 自动发送地图位置信息
+      autoSelectPosition: 自动预选位置
       autoPickBan: 自动英雄选择和禁用
       autoTrade: 自动处理英雄交换
       autoChampConfig: 自动英雄配置

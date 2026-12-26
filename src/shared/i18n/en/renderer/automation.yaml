@@ -18,6 +18,7 @@ automation:
       leader: Leader Transfer
       invitations: Invitations
       aramTeamSide: Team Side Message
+      autoPosition: Auto Position Preferences
     autoAcceptEnabled:
       label: Auto-Accept Enabled
       description: Automatically accepts the match when players are found.
@@ -97,6 +98,21 @@ automation:
       label: Send Team Side Information Visible to Team
       checkboxLabel: Visible to team
       description: The content of "Send Team Side Information" will be visible to team.
+    autoSelectPositionEnabled:
+      label: Auto Position Preferences Enabled
+      description: Sets your positions once when you enter a supported lobby or turn this feature on. Keeps later manual changes. If selection fails, automatic matchmaking pauses for this lobby.
+    autoPositionPreferences:
+      label: Position Preferences by Mode
+      description: Set primary and secondary positions for each queue. Changes made in a lobby take effect the next time you join a lobby or switch queues.
+      columns:
+        queue: Queue
+        first: Primary
+        second: Secondary
+      queues:
+        normalDraft: Normal Draft
+      positions:
+        FILL: Fill
+      secondNotNeeded: Not needed
   champSelect:
     title: Auto Pick Ban
     temporarilyDisabled:

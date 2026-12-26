@@ -22,6 +22,8 @@ import { AutoGameflowInvitationController } from './invitation-controller'
 import { AutoGameflowIpcHandlers } from './ipc-handlers'
 import { AutoGameflowLobbyFlowController } from './lobby-flow-controller'
 import { AutoGameflowMatchmakingController } from './matchmaking-controller'
+import { AutoGameflowPositionPreferencesController } from './position-preferences-controller'
+import { autoPositionPreferencesSchema } from './setting-schemas'
 import { AutoGameflowSettings, AutoGameflowState } from './state'
 
 /**
@@ -50,6 +52,7 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
   private readonly _invitations: AutoGameflowInvitationController
   private readonly _honorController: AutoGameflowHonorController
   private readonly _aramTeamSide: AutoGameflowAramTeamSideController
+  private readonly _positionPreferences: AutoGameflowPositionPreferencesController
   private readonly _ipcHandlers: AutoGameflowIpcHandlers
 
   constructor(
@@ -144,6 +147,14 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
         autoSendARAMTeamSideVisibleToTeam: {
           default: this.settings.autoSendARAMTeamSideVisibleToTeam,
           schema: z.boolean()
+        },
+        autoSelectPositionEnabled: {
+          default: this.settings.autoSelectPositionEnabled,
+          schema: z.boolean()
+        },
+        autoPositionPreferences: {
+          default: this.settings.autoPositionPreferences,
+          schema: autoPositionPreferencesSchema
         }
       },
       this.settings
@@ -161,7 +172,11 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
     }
 
     this._actionController = new AutoGameflowActionController(this._context)
-    this._matchmaking = new AutoGameflowMatchmakingController(this._context)
+    this._positionPreferences = new AutoGameflowPositionPreferencesController(this._context)
+    this._matchmaking = new AutoGameflowMatchmakingController(
+      this._context,
+      this._positionPreferences
+    )
     this._lobbyFlow = new AutoGameflowLobbyFlowController(this._context, this._actionController)
     this._invitations = new AutoGameflowInvitationController(this._context)
     this._honorController = new AutoGameflowHonorController(this._context, this._actionController)
@@ -205,7 +220,9 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
       'invitationHandlingStrategies',
       'rejectInvitationWhenAway',
       'autoSendARAMTeamSideEnabled',
-      'autoSendARAMTeamSideVisibleToTeam'
+      'autoSendARAMTeamSideVisibleToTeam',
+      'autoSelectPositionEnabled',
+      'autoPositionPreferences'
     ])
 
     this._mobxUtils.propSync(AutoGameflowMain.id, 'state', this.state, [
@@ -231,6 +248,7 @@ export class AutoGameflowMain implements IAkariShardInitDispose {
     this._honorController.watch()
     this._lobbyFlow.watch()
     this._invitations.watch()
+    this._positionPreferences.watch()
     this._matchmaking.watch()
     this._aramTeamSide.watch()
     this._watchLogging()

@@ -1,3 +1,4 @@
+import { createDefaultAutoPositionPreferences } from '@shared/shards/auto-gameflow'
 import {
   createDefaultInGameSendCustomTemplateItems,
   createDefaultInGameSendFixedTextPresetItems,
@@ -12,6 +13,7 @@ import {
   championRunesV2PresetSchema,
   summonerSpellsPresetSchema
 } from '../auto-champ-config/setting-schemas'
+import { autoPositionPreferencesSchema } from '../auto-gameflow/setting-schemas'
 import {
   autoSelectBanConfigSchema,
   autoSelectPickConfigSchema
@@ -29,6 +31,11 @@ describe('registered complex setting schemas', () => {
   it.each([
     ['auto champion runes', championRunesV2PresetSchema, {}],
     ['auto champion spells', summonerSpellsPresetSchema, {}],
+    [
+      'auto gameflow position preferences',
+      autoPositionPreferencesSchema,
+      createDefaultAutoPositionPreferences()
+    ],
     ['auto select pick config', autoSelectPickConfigSchema, {}],
     ['auto select ban config', autoSelectBanConfigSchema, {}],
     [
@@ -81,5 +88,23 @@ describe('registered complex setting schemas', () => {
     }
 
     expect(inGameSendRatingPresetOptionsSchema.parse(value)).not.toHaveProperty('futureOption')
+  })
+
+  it('validates auto gameflow position preferences strictly', () => {
+    const validWithExtra = {
+      ...createDefaultAutoPositionPreferences(),
+      extraQueue: { enabled: true, firstPreference: 'TOP', secondPreference: 'JUNGLE' }
+    }
+
+    expect(autoPositionPreferencesSchema.parse(validWithExtra)).not.toHaveProperty('extraQueue')
+
+    const invalidPosition = {
+      ...createDefaultAutoPositionPreferences(),
+      rankedSolo: { enabled: true, firstPreference: 'UNSELECTED', secondPreference: 'TOP' }
+    }
+    expect(autoPositionPreferencesSchema.safeParse(invalidPosition).success).toBe(false)
+
+    const { normalDraft: _omitted, ...missingQueue } = createDefaultAutoPositionPreferences()
+    expect(autoPositionPreferencesSchema.safeParse(missingQueue).success).toBe(false)
   })
 })
