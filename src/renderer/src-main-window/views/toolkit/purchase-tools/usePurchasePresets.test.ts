@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 
-import type { ShoppingList } from './plan'
+import { createShoppingList } from './plan'
 import {
   type PresetSelection,
   UnsupportedPresetVersion,
@@ -26,7 +26,7 @@ function createStorage() {
   })
 
   const open = () => {
-    const list = reactive<ShoppingList>({ championIds: [], budget: null, skipFree: true })
+    const list = reactive(createShoppingList())
     const editor = usePurchasePresets(list, persist)
     editor.restore(preferencesSchema.parse(data))
 
@@ -87,12 +87,39 @@ describe('champion purchase presets', () => {
     expect(list.skipFree).toBe(false)
   })
 
+  it('defaults to list order and keeps the strategy with its preset across saves and imports', async () => {
+    const { open } = createStorage()
+    const { list, editor } = open()
+
+    expect(list.strategy).toBe('in-order')
+    list.strategy = 'max-count'
+    expect(editor.dirty).toBe(true)
+
+    await editor.save()
+    expect(open().list.strategy).toBe('max-count')
+    const file = serializePreset(editor.current!)
+
+    await editor.select(null)
+    expect(list.strategy).toBe('in-order')
+    await editor.addFromFile(file)
+    expect(list.strategy).toBe('max-count')
+
+    await editor.create('C')
+    expect(list.strategy).toBe('in-order')
+  })
+
   it('imports a single preset without replacing the current draft or overwriting a name', async () => {
     const { open } = createStorage()
     const { list, editor } = open()
     list.budget = 500
 
-    const preset = { name: 'A', championIds: [2, 999, 1], budget: 0, skipFree: false }
+    const preset = {
+      ...createShoppingList(),
+      name: 'A',
+      championIds: [2, 999, 1],
+      budget: 0,
+      skipFree: false
+    }
     const file = serializePreset(preset)
 
     expect(JSON.parse(file)).toEqual({
@@ -143,7 +170,7 @@ describe('champion purchase presets', () => {
 
     await editor.save()
     expect(editor.dirty).toBe(false)
-    expect(open().list).toEqual({ championIds: [], budget: null, skipFree: true })
+    expect(open().list).toEqual(createShoppingList())
 
     await editor.select('B')
     await editor.select(null)
@@ -166,6 +193,7 @@ describe('champion purchase presets', () => {
 
     expect(editor.dirty).toBe(false)
     expect(open().editor.current).toEqual({
+      ...createShoppingList(),
       name: 'C',
       championIds: [22, 15, 17],
       budget: 900,
@@ -173,10 +201,15 @@ describe('champion purchase presets', () => {
     })
 
     await editor.create('D')
-    expect(list).toEqual({ championIds: [], budget: null, skipFree: true })
+    expect(list).toEqual(createShoppingList())
 
     await editor.select('C')
-    expect(list).toEqual({ championIds: [22, 15, 17], budget: 900, skipFree: false })
+    expect(list).toEqual({
+      ...createShoppingList(),
+      championIds: [22, 15, 17],
+      budget: 900,
+      skipFree: false
+    })
   })
 
   it('keeps the unsaved draft when a write fails', async () => {

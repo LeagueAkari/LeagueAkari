@@ -1,6 +1,6 @@
 <template>
-  <div class="border-la-line/10 flex flex-wrap items-center gap-3 border-t p-3">
-    <div class="flex items-center gap-4">
+  <div class="border-la-line/10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t p-3">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <TooltipWithIcon class="text-la-fg/60 text-xs">
         <NCheckbox
           v-model:checked="skipFree"
@@ -14,6 +14,15 @@
           <div class="max-w-70 text-xs leading-relaxed">{{ t('freeHint') }}</div>
         </template>
       </TooltipWithIcon>
+      <NRadioGroup v-model:value="strategy" size="small" :disabled="disabled">
+        <div class="flex items-center gap-1">
+          <NRadio value="in-order">{{ t('inOrder') }}</NRadio>
+          <NRadio value="max-count">{{ t('maxCount') }}</NRadio>
+        </div>
+      </NRadioGroup>
+    </div>
+    <!-- 预留进度和停止按钮的空间，购买开始时整组控件不会换行。 -->
+    <div class="flex grow basis-96 items-center justify-between gap-3">
       <NInputNumber
         v-model:value="budget"
         size="small"
@@ -31,10 +40,11 @@
           <BlueEssence />
         </template>
       </NInputNumber>
-    </div>
-    <div class="ml-auto flex min-w-52 items-center justify-end gap-3">
       <template v-if="job === 'buying'">
-        <div class="text-la-fg/70 flex items-center gap-2 text-xs tabular-nums" role="status">
+        <div
+          class="text-la-fg/70 ml-auto flex shrink-0 items-center gap-2 text-xs tabular-nums"
+          role="status"
+        >
           <NSpin :size="14" />
           <span v-if="progress">{{ progress.current }} / {{ progress.order.items.length }}</span>
         </div>
@@ -117,9 +127,20 @@ import TooltipWithIcon from '@renderer-shared/components/TooltipWithIcon.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { WarningOutline } from '@vicons/ionicons5'
 import { TranslationComponent, useTranslation } from 'i18next-vue'
-import { NButton, NCheckbox, NIcon, NInputNumber, NPopconfirm, NScrollbar, NSpin } from 'naive-ui'
+import {
+  NButton,
+  NCheckbox,
+  NIcon,
+  NInputNumber,
+  NPopconfirm,
+  NRadio,
+  NRadioGroup,
+  NScrollbar,
+  NSpin
+} from 'naive-ui'
 
 import BlueEssence from './BlueEssence.vue'
+import type { ShoppingList } from './plan'
 import type { Catalog, PurchaseJob, PurchaseProgress, PurchaseSummary } from './purchase'
 import { usePurchaseChampionName } from './usePurchaseChampionName'
 
@@ -136,6 +157,7 @@ defineProps<{
 
 const budget = defineModel<number | null>('budget', { required: true })
 const skipFree = defineModel<boolean>('skipFree', { required: true })
+const strategy = defineModel<ShoppingList['strategy']>('strategy', { required: true })
 
 const emit = defineEmits<{
   review: []

@@ -118,6 +118,8 @@ toolkit:
     cancel: Cancel
     skipFree: Skip free champions
     freeHint: Skip champions available through the free rotation, account perks, or rentals
+    inOrder: In order
+    maxCount: Max count
     budget: Budget
     noLimit: No limit
     filter:

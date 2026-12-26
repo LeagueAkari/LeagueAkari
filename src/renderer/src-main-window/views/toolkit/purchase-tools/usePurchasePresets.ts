@@ -1,6 +1,6 @@
 import { reactive, ref, shallowRef, watch } from 'vue'
 
-import type { ShoppingList } from './plan'
+import { type ShoppingList, createShoppingList } from './plan'
 import {
   PRESET_SCHEMA_VERSION,
   type PresetSelection,
@@ -22,9 +22,11 @@ export function usePurchasePresets(
   const apply = (preset: PurchasePreset | null) => {
     current.value = preset
 
-    list.championIds = [...(preset?.championIds ?? [])]
-    list.budget = preset?.budget ?? null
-    list.skipFree = preset?.skipFree ?? true
+    const source = preset ?? createShoppingList()
+    list.championIds = [...source.championIds]
+    list.budget = source.budget
+    list.skipFree = source.skipFree
+    list.strategy = source.strategy
 
     dirty.value = false
   }
@@ -38,7 +40,8 @@ export function usePurchasePresets(
     name,
     championIds: [...list.championIds],
     budget: list.budget,
-    skipFree: list.skipFree
+    skipFree: list.skipFree,
+    strategy: list.strategy
   })
 
   const commit = async (next: PurchasePreset[], selected: PurchasePreset | null) => {
@@ -80,7 +83,7 @@ export function usePurchasePresets(
 
   const add = (preset: PurchasePreset) => commit([...presets.value, preset], preset)
 
-  const create = (name: string) => add({ name, championIds: [], budget: null, skipFree: true })
+  const create = (name: string) => add({ name, ...createShoppingList() })
 
   const saveAs = (name: string) => add(snapshot(name))
 
@@ -105,7 +108,11 @@ export function usePurchasePresets(
   const addFromFile = (text: string) => {
     const added = importPreset(text, presets.value)
     const isEmptyDraft =
-      !current.value && !list.championIds.length && list.budget === null && list.skipFree
+      !current.value &&
+      !list.championIds.length &&
+      list.budget === null &&
+      list.skipFree &&
+      list.strategy === 'in-order'
 
     return commit([...presets.value, added], isEmptyDraft ? added : current.value)
   }

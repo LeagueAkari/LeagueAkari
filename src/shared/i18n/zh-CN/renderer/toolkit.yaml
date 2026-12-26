@@ -118,6 +118,8 @@ toolkit:
     cancel: 取消
     skipFree: 跳过免费英雄
     freeHint: 购买时会跳过因周免、账号福利或租用而暂时可用的英雄
+    inOrder: 按顺序
+    maxCount: 优先更多
     budget: 单次预算
     noLimit: 不限
     filter:

@@ -83,6 +83,7 @@
 
     <PurchaseActions
       v-model:skip-free="skipFree"
+      v-model:strategy="strategy"
       v-model:budget="budget"
       :catalog="catalog"
       :job="job"
@@ -116,7 +117,7 @@ import BlueEssence from './BlueEssence.vue'
 import ChampionOfferTag from './ChampionOfferTag.vue'
 import PurchaseActions from './PurchaseActions.vue'
 import PurchasePresets from './PurchasePresets.vue'
-import { byPrice, planPurchases, skipReason } from './plan'
+import { type ShoppingList, byPrice, planPurchases, skipReason } from './plan'
 import type { Catalog, PurchaseJob, PurchaseProgress, PurchaseSummary } from './purchase'
 import { usePurchaseChampionName } from './usePurchaseChampionName'
 import type { PurchasePresetEditor } from './usePurchasePresets'
@@ -147,6 +148,7 @@ const emit = defineEmits<{
 const ids = defineModel<number[]>('ids', { required: true })
 const budget = defineModel<number | null>('budget', { required: true })
 const skipFree = defineModel<boolean>('skipFree', { required: true })
+const strategy = defineModel<ShoppingList['strategy']>('strategy', { required: true })
 
 const { t } = useTranslation(undefined, { keyPrefix: 'toolkit.purchase' })
 const championName = usePurchaseChampionName()
@@ -161,7 +163,8 @@ const selection = computed(() => {
   return planPurchases(props.catalog.offers, props.catalog.balance, {
     championIds: ids.value,
     budget: budget.value,
-    skipFree: skipFree.value
+    skipFree: skipFree.value,
+    strategy: strategy.value
   })
 })
 

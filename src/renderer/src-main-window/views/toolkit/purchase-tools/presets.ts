@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { PURCHASE_STRATEGIES } from './plan'
+
 export const PRESET_SCHEMA_VERSION = 1
 const PRESET_FILE_TYPE = 'league-akari-champion-purchase-preset'
 
@@ -7,7 +9,8 @@ const presetSchema = z.object({
   name: z.string().trim().min(1),
   championIds: z.array(z.int().positive()).transform((ids) => [...new Set(ids)]),
   budget: z.int().nonnegative().nullable(),
-  skipFree: z.boolean()
+  skipFree: z.boolean(),
+  strategy: z.enum(PURCHASE_STRATEGIES).default('in-order')
 })
 
 export const preferencesSchema = z.object({

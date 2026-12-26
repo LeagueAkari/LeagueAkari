@@ -4,6 +4,7 @@ import ChampionPurchaseStory, { type PurchaseScene } from './ChampionPurchaseSto
 
 const scenes = {
   idle: '选择英雄',
+  maxCount: '优先更多',
   unsaved: '预设有未保存的修改',
   disconnected: '未连接客户端',
   loading: '加载中',
@@ -51,6 +52,10 @@ export const Interactive: Story = { name: '交互演示' }
 export const Unsaved: Story = { name: '预设 · 未保存', args: { initialScene: 'unsaved' } }
 export const Empty: Story = { name: '空名单', args: { selectionSize: 0 } }
 export const Budget: Story = { name: '预算不足', args: { budget: 500 } }
+export const MaxCount: Story = {
+  name: '优先更多',
+  args: { initialScene: 'maxCount', selectionSize: 5, budget: 675 }
+}
 export const Confirm: Story = { name: '确认购买', args: { initialScene: 'confirm' } }
 
 const longList = { selectionSize: 31, balance: 30000 }

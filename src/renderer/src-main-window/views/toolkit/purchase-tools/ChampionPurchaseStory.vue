@@ -3,6 +3,7 @@
     v-model:ids="list.championIds"
     v-model:budget="list.budget"
     v-model:skip-free="list.skipFree"
+    v-model:strategy="list.strategy"
     :editor="editor"
     presets-ready
     :connected="scene !== 'disconnected'"
@@ -28,7 +29,7 @@ import { useMessage } from 'naive-ui'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import ChampionPurchase from './ChampionPurchase.vue'
-import { type ChampionOffer, type ShoppingList, planPurchases } from './plan'
+import { type ChampionOffer, createShoppingList, planPurchases } from './plan'
 import { PRESET_SCHEMA_VERSION } from './presets'
 import type { PurchaseJob, PurchaseProgress, PurchaseSummary } from './purchase'
 import { type PurchaseResult, usePurchaseMessages } from './usePurchaseMessages'
@@ -36,6 +37,7 @@ import { usePurchasePresets } from './usePurchasePresets'
 
 export type PurchaseScene =
   | 'idle'
+  | 'maxCount'
   | 'unsaved'
   | 'disconnected'
   | 'loading'
@@ -97,7 +99,7 @@ const champions: [number, string, OrderedChampionPosition][] = [
 const { showResult } = usePurchaseMessages()
 const message = useMessage()
 
-const list = reactive<ShoppingList>({ championIds: [], budget: null, skipFree: true })
+const list = reactive(createShoppingList())
 const editor = usePurchasePresets(list)
 
 const scene = ref<PurchaseScene>('idle')
@@ -231,19 +233,39 @@ const reset = () => {
   editor.restore({
     schemaVersion: PRESET_SCHEMA_VERSION,
     presets: [
-      { name: '下路组合', championIds: [15, 16, 21, 22, 37, 51], budget: 900, skipFree: true },
-      { name: '上路英雄', championIds: [36, 54, 86, 122, 24], budget: null, skipFree: false }
+      {
+        name: '下路组合',
+        championIds: [15, 16, 21, 22, 37, 51],
+        budget: 900,
+        skipFree: true,
+        strategy: 'in-order'
+      },
+      {
+        name: '上路英雄',
+        championIds: [36, 54, 86, 122, 24],
+        budget: null,
+        skipFree: false,
+        strategy: 'max-count'
+      }
     ],
     lastPreset: props.initialScene === 'unsaved' ? '下路组合' : null
   })
 
-  list.championIds = champions.slice(2, 2 + props.selectionSize).map(([id]) => id)
+  const initial = props.initialScene
+  const ids = champions.slice(2).map(([id]) => id)
+  if (initial === 'maxCount') {
+    // 把一名 675 精萃的英雄放在 225 精萃的英雄前，便于对比两种策略。
+    ids.unshift(ids.pop()!)
+    list.strategy = 'max-count'
+  }
+
+  list.championIds = ids.slice(0, props.selectionSize)
   list.budget = props.budget
   list.skipFree = props.skipFree
 
-  const initial = props.initialScene
   if (
     initial === 'idle' ||
+    initial === 'maxCount' ||
     initial === 'unsaved' ||
     initial === 'loading' ||
     initial === 'disconnected' ||

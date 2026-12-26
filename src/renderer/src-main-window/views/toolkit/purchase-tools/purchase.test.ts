@@ -2,7 +2,7 @@ import { StoreHttpApi } from '@shared/http-api-axios-helper/league-client/store'
 import axios, { AxiosError } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
 
-import { type ShoppingList, planPurchases } from './plan'
+import { createShoppingList, planPurchases } from './plan'
 import { executePurchases, loadOffers } from './purchase'
 
 async function createShop() {
@@ -59,7 +59,7 @@ async function createShop() {
   const offers = await loadOffers(store, 12, controller.signal)
   requests.length = 0
 
-  const list: ShoppingList = { championIds: [1, 2, 3], budget: null, skipFree: true }
+  const list = { ...createShoppingList(), championIds: [1, 2, 3] }
 
   const review = (balance = 1000) => planPurchases(offers, balance, list)
 
@@ -98,6 +98,51 @@ describe('champion purchase', () => {
     list.budget = 900
     expect(review(900)).toMatchObject({ shortfall: undefined, overLimitIds: new Set() })
     expect(requests).toEqual([])
+  })
+
+  it('maximizes count before preferring earlier champions, even when the first is affordable', async () => {
+    const { offers, list, review, execute, onPurchased } = await createShop()
+    offers.get(2)!.price = 675
+    list.championIds = [2, 4, 3, 5, 1, 3]
+    list.budget = 675
+
+    expect(review().items.map(({ id }) => id)).toEqual([2])
+    list.strategy = 'max-count'
+
+    const order = review()
+    expect(order.items.map(({ id }) => id)).toEqual([3, 1])
+    expect(order).toMatchObject({
+      total: 450,
+      selectionTotal: 1125,
+      shortfall: 'budget',
+      overLimitIds: new Set([2])
+    })
+
+    list.budget = 900
+    expect(review().items.map(({ id }) => id)).toEqual([2, 3])
+    expect(review().total).toBe(900)
+    expect(list.championIds).toEqual([2, 4, 3, 5, 1, 3])
+
+    await execute(order)
+    expect(onPurchased.mock.calls.map(([champion]) => champion.id)).toEqual([3, 1])
+  })
+
+  it('can skip unaffordable entries anywhere while keeping the earliest feasible subsequence', async () => {
+    const { list, review } = await createShop()
+    list.championIds = [2, 3, 5, 1]
+    list.skipFree = false
+    list.strategy = 'max-count'
+
+    expect(review(0).items).toEqual([])
+    expect(review(225).items.map(({ id }) => id)).toEqual([3])
+
+    list.championIds = [3, 2, 5, 1]
+    expect(review(675)).toMatchObject({
+      items: [{ id: 3 }, { id: 5 }, { id: 1 }],
+      shortfall: 'balance',
+      overLimitIds: new Set([2])
+    })
+    expect(review(2147483647).items.map(({ id }) => id)).toEqual([3, 2, 5, 1])
   })
 
   it('marks every remaining price over the limit in the current order, excluding skipped entries', async () => {

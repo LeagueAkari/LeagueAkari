@@ -6,6 +6,7 @@
           v-model:ids="list.championIds"
           v-model:budget="list.budget"
           v-model:skip-free="list.skipFree"
+          v-model:strategy="list.strategy"
           :editor="editor"
           :presets-ready="ready"
           :connected="!!account"
@@ -35,13 +36,13 @@ import { reactive } from 'vue'
 import { useSelfHostedLcuDataStore } from '@main-window/shards/self-hosted-lcu-data/store'
 
 import ChampionPurchase from './ChampionPurchase.vue'
-import type { ShoppingList } from './plan'
+import { createShoppingList } from './plan'
 import { useChampionPurchases } from './useChampionPurchases'
 import { usePurchasePreferences } from './usePurchasePreferences'
 
 const selfHostedLcuData = useSelfHostedLcuDataStore()
 
-const list = reactive<ShoppingList>({ championIds: [], budget: null, skipFree: true })
+const list = reactive(createShoppingList())
 const { editor, ready } = usePurchasePreferences(list)
 
 const {
