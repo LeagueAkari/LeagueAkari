@@ -8,7 +8,7 @@ import { AxiosInstance } from 'axios'
 
 import type { HttpApiRequestOptions } from '../request-options'
 
-interface MassCraftDto {
+export interface MassCraftDto {
   recipeName: string
   lootNames: string[]
   repeat: number
@@ -38,6 +38,13 @@ export class LootHttpApi {
     return this._http.post<LootCraftResponse>(`/lol-loot/v1/craft/mass`, data, {
       signal: options.signal
     })
+  }
+
+  getMassDisenchantConfig(options: HttpApiRequestOptions = {}) {
+    return this._http.get<{ enabled: boolean; maxLootItemsSizeMassCraft: number }>(
+      '/lol-loot/v1/mass-disenchant/configuration',
+      { signal: options.signal }
+    )
   }
 
   getContextMenu(lootId: string, options: HttpApiRequestOptions = {}) {

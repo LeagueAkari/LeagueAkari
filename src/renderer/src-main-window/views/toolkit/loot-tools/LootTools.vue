@@ -1,133 +1,183 @@
 <template>
   <div class="h-full w-full">
     <NScrollbar class="relative h-full max-w-full">
-      <div class="mx-auto max-w-200 px-6 pt-4 pb-6">
-        <SettingsSection :title="`(UNDER DEVELOPMENT) ${t('toolkit.loot.title')}`">
-          <SettingsRow label="Target" :label-width="260" align="start">
-            <NRadioGroup :disabled="isLoading || !lcs.isConnected" v-model:value="target">
-              <div class="flex flex-wrap justify-end gap-x-3 gap-y-1">
-                <NRadio value="open-chests-1">Open Chests</NRadio>
-                <NRadio value="disenchant-champions">Disenchant Champions</NRadio>
-                <NRadio value="disenchant-skins">Disenchant Skins</NRadio>
-              </div>
-            </NRadioGroup>
-          </SettingsRow>
-          <SettingsRow label="Actions" :label-width="260">
-            <div class="flex flex-wrap justify-end gap-1">
-              <NButton
-                :disabled="isLoading || !lcs.isConnected"
-                size="small"
-                type="primary"
-                secondary
-                @click="craft"
-              >
-                Execute
-              </NButton>
-              <NButton
-                v-show="isCrafting"
-                size="small"
-                type="warning"
-                secondary
-                @click="isCrafting = false"
-              >
-                Cancel
-              </NButton>
-              <NButton
-                :disabled="isLoading || !lcs.isConnected"
-                size="small"
-                secondary
-                @click="updatePlayerLootMap(true)"
-              >
-                Refresh
-              </NButton>
-            </div>
-          </SettingsRow>
-        </SettingsSection>
+      <div class="mx-auto flex max-w-200 flex-col gap-6 px-6 pt-4 pb-6">
+        <OpenLoot
+          setting-id="toolkit.loot-tools.open"
+          :connected="client.isLoggedIn"
+          :inventory="inventory"
+          :loading="loading"
+          :disabled="task === 'disenchant'"
+          :progress="progress"
+          :stopping="stopping"
+          @refresh="refresh()"
+          @open="start({ type: 'open', options: $event })"
+          @stop="stop"
+        />
+        <DisenchantChampions
+          setting-id="toolkit.loot-tools.disenchant"
+          :connected="client.isLoggedIn"
+          :shards="shards"
+          :loading="loading"
+          :disabled="task === 'open'"
+          :submitting="task === 'disenchant'"
+          @disenchant="start({ type: 'disenchant', plan: $event })"
+        />
       </div>
     </NScrollbar>
   </div>
 </template>
 
 <script setup lang="ts">
-import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
-import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { useActivated } from '@renderer-shared/composables/useActivated'
 import { useInstance } from '@renderer-shared/shards'
 import { LeagueClientRenderer } from '@renderer-shared/shards/league-client'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
-import { PlayerLootMap } from '@shared/types/league-client/loot'
+import type { PlayerLootMap } from '@shared/types/league-client/loot'
 import { useTranslation } from 'i18next-vue'
-import { NButton, NRadio, NRadioGroup, NScrollbar, useMessage } from 'naive-ui'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { NScrollbar, useMessage } from 'naive-ui'
+import { ref, shallowRef, watch } from 'vue'
 
-const { t } = useTranslation()
+import DisenchantChampions from './disenchant/DisenchantChampions.vue'
+import {
+  type ChampionShard,
+  type DisenchantPlan,
+  championShards,
+  disenchant
+} from './disenchant/disenchant'
+import OpenLoot from './open/OpenLoot.vue'
+import { type Inventory, LootCatalog } from './open/catalog'
+import { type OpenOptions, type OpenProgress, openLoot } from './open/open'
 
-const lc = useInstance(LeagueClientRenderer)
-const lcs = useLeagueClientStore()
+type LootTask =
+  { type: 'open'; options: OpenOptions } | { type: 'disenchant'; plan: DisenchantPlan }
 
+const { t } = useTranslation(undefined, { keyPrefix: 'toolkit.loot' })
 const message = useMessage()
+const leagueClient = useInstance(LeagueClientRenderer)
+const client = useLeagueClientStore()
+const active = useActivated()
 
-const target = ref('open-chests-1')
-const isCrafting = ref(false)
-const isLoading = ref(false)
-const lootMap = shallowRef<PlayerLootMap>({})
+const inventory = shallowRef<Inventory>()
+const shards = shallowRef<ChampionShard[]>()
+const task = ref<LootTask['type']>()
+const progress = shallowRef<OpenProgress>()
+const loading = ref(false)
+const stopping = ref(false)
+let controller: AbortController | undefined
+let catalog: LootCatalog
 
-const isActivated = useActivated()
+const refresh = async (snapshot?: PlayerLootMap) => {
+  controller?.abort()
+  controller = new AbortController()
+  const { signal } = controller
+  loading.value = true
 
-const shouldReload = computed(() => {
-  return isActivated.value && lcs.isConnected
-})
-
-// 对于一个可以分解的物品，如果这些标签存在，则不进行分解
-// const isDisenchantableTag = (tags: string) => {
-//   const NO_DISENCHANT_TAGS = ['prestige', 'nodisenchant']
-//   return !tags.split(',').some((tag) => NO_DISENCHANT_TAGS.includes(tag))
-// }
-
-// const chests = computed(() => {
-//   return Object.values(lootMap.value).filter((value) => value.type === 'CHEST')
-// })
-
-// const championRentals = computed(() => {
-//   return Object.values(lootMap.value).filter((value) => value.type === 'CHAMPION_RENTAL')
-// })
-
-const updatePlayerLootMap = async (manually = false) => {
-  if (isLoading.value) {
-    return
+  let next: Inventory | undefined
+  let nextShards: ChampionShard[] | undefined
+  try {
+    const data = snapshot ?? (await leagueClient.api.loot.getLootMap({ signal })).data
+    nextShards = championShards(data)
+    next = await catalog.read(Object.values(data), signal)
+  } catch {
+    next = undefined
   }
 
-  try {
-    isLoading.value = true
-
-    const { data } = await lc.api.loot.getLootMap()
-    lootMap.value = data || {}
-
-    console.log(lootMap.value)
-
-    if (manually) {
-      message.success(() => t('toolkit.loot.refreshSuccess'))
-    }
-  } catch (error: any) {
-    message.warning(() => t('toolkit.loot.refreshFailed', { reason: error.message }))
-  } finally {
-    isLoading.value = false
+  if (!signal.aborted) {
+    inventory.value = next
+    shards.value = nextShards
+    loading.value = false
   }
 }
 
-const craft = async () => {}
+const stop = () => {
+  stopping.value = true
+  controller?.abort()
+}
 
-lc.onLcuEventVue('/lol-loot/v1/player-loot-map', (event) => {
-  lootMap.value = event.data || {}
+const start = async (request: LootTask) => {
+  if (task.value || loading.value) {
+    return
+  }
+
+  task.value = request.type
+  controller = new AbortController()
+  const { signal } = controller
+  let status: 'completed' | 'failed' | 'stopped'
+  let count: number
+  if (request.type === 'open') {
+    const summary = await openLoot(catalog, inventory.value!, request.options, signal, (value) => {
+      progress.value = value
+    })
+    status = summary.status
+    count = summary.opened
+  } else {
+    count = request.plan.count
+    try {
+      await disenchant(leagueClient.api.loot, request.plan, signal)
+      status = 'completed'
+    } catch {
+      status = 'failed'
+    }
+  }
+
+  if (controller?.signal !== signal) {
+    return
+  }
+
+  task.value = undefined
+  progress.value = undefined
+  stopping.value = false
+
+  if (active.value) {
+    if (status === 'completed') {
+      message.success(() => t(request.type === 'open' ? 'opened' : 'disenchant.success', { count }))
+    } else {
+      message.warning(() => t(request.type === 'open' ? status : 'disenchant.failed'))
+    }
+    void refresh()
+  }
+}
+
+leagueClient.onLcuEventVue<PlayerLootMap>('/lol-loot/v1/player-loot-map', ({ eventType, data }) => {
+  if (!active.value || !client.isLoggedIn || task.value) {
+    return
+  }
+
+  if (eventType === 'Delete') {
+    controller?.abort()
+    loading.value = false
+    inventory.value = undefined
+    shards.value = undefined
+  } else {
+    void refresh(data)
+  }
 })
 
-watch(
-  shouldReload,
-  (newVal) => {
-    if (newVal) {
-      updatePlayerLootMap()
-    }
-  },
-  { immediate: true }
-)
+watch([active, () => client.isLoggedIn], ([visible, loggedIn], _, onCleanup) => {
+  if (!loggedIn) {
+    inventory.value = undefined
+    shards.value = undefined
+    task.value = undefined
+    progress.value = undefined
+    stopping.value = false
+    controller = undefined
+    return
+  }
+
+  if (!visible) {
+    return
+  }
+
+  if (!task.value) {
+    catalog = new LootCatalog(leagueClient.api.loot, leagueClient.api.gameData)
+    void refresh()
+  }
+
+  onCleanup(() => {
+    controller?.abort()
+    loading.value = false
+    stopping.value = !!progress.value
+  })
+})
 </script>

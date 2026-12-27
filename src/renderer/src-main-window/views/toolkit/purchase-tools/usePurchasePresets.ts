@@ -1,3 +1,4 @@
+import isEqual from 'lodash/isEqual'
 import { reactive, ref, shallowRef, watch } from 'vue'
 
 import { type ShoppingList, createShoppingList } from './plan'
@@ -107,16 +108,12 @@ export function usePurchasePresets(
 
   const addFromFile = (text: string) => {
     const added = importPreset(text, presets.value)
-    const isEmptyDraft =
-      !current.value &&
-      !list.championIds.length &&
-      list.budget === null &&
-      list.skipFree &&
-      list.strategy === 'in-order'
+    const isEmptyDraft = !current.value && isEqual(list, createShoppingList())
 
     return commit([...presets.value, added], isEmptyDraft ? added : current.value)
   }
 
+  // apply 会在写入名单后重置 dirty，需同步记录修改，避免载入预设也被标为未保存。
   watch(
     list,
     () => {

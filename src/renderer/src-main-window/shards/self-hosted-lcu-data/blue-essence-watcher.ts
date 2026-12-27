@@ -14,75 +14,58 @@ export function watchBlueEssenceUpdate() {
   const store = useSelfHostedLcuDataStore()
   const logger = useInstance(LoggerRenderer)
 
-  watch(
-    [
-      () => client.isConnected && client.summoner.me?.puuid,
-      () => client.summoner.me?.summonerId,
-      () => client.auth?.pid
-    ],
-    ([puuid], _, onCleanup) => {
-      store.setBlueEssence(null)
+  let pending: AbortController | undefined
 
-      if (!puuid) {
+  const reload = async () => {
+    pending = new AbortController()
+    const { signal } = pending
+    const previous = store.blueEssence
+
+    try {
+      const { data } = await leagueClient.api.store.getBlueEssence({ signal })
+
+      if (!signal.aborted && store.blueEssence === previous) {
+        store.setBlueEssence(data.lol_blue_essence)
+      }
+    } catch (error) {
+      if (!signal.aborted && store.blueEssence === previous) {
+        store.blueEssenceStale = true
+        logger.error(SELF_HOSTED_LCU_DATA_RENDERER_NAMESPACE, 'Failed to load blue essence', error)
+      }
+    }
+  }
+
+  const onWallet = ({ data, eventType }: LcuEvent<{ lol_blue_essence?: number } | null>) => {
+    if (!client.isLoggedIn) {
+      return
+    }
+
+    pending?.abort()
+    const balance = data?.lol_blue_essence
+    if (eventType === 'Delete') {
+      store.setBlueEssence(null)
+      store.blueEssenceStale = true
+    } else if (balance !== undefined && Number.isSafeInteger(balance) && balance >= 0) {
+      store.setBlueEssence(balance)
+    } else {
+      void reload()
+    }
+  }
+
+  leagueClient.onLcuEventVue('/lol-inventory/v1/wallet', onWallet)
+  leagueClient.onLcuEventVue('/lol-inventory/v1/wallet/lol_blue_essence', onWallet)
+
+  watch(
+    () => client.isLoggedIn,
+    (loggedIn, _, onCleanup) => {
+      if (!loggedIn) {
+        store.setBlueEssence(null)
         return
       }
 
-      let pending: AbortController | undefined
-
-      const reload = async () => {
-        pending?.abort()
-        pending = new AbortController()
-
-        const { signal } = pending
-        const previous = store.blueEssence
-
-        try {
-          const { data } = await leagueClient.api.store.getBlueEssence({ signal })
-
-          if (!signal.aborted && store.blueEssence === previous) {
-            store.setBlueEssence(data.lol_blue_essence)
-          }
-        } catch (error) {
-          if (!signal.aborted && store.blueEssence === previous) {
-            store.blueEssenceStale = true
-            logger.error(
-              SELF_HOSTED_LCU_DATA_RENDERER_NAMESPACE,
-              'Failed to load blue essence',
-              error
-            )
-          }
-        }
-      }
-
-      const onWallet = ({ data, eventType }: LcuEvent<{ lol_blue_essence?: number } | null>) => {
-        const balance = data?.lol_blue_essence
-
-        if (eventType === 'Delete') {
-          pending?.abort()
-          store.setBlueEssence(null)
-          store.blueEssenceStale = true
-        } else if (balance !== undefined && Number.isSafeInteger(balance) && balance >= 0) {
-          pending?.abort()
-          store.setBlueEssence(balance)
-        } else {
-          void reload()
-        }
-      }
-
-      const offWallet = leagueClient.onLcuEventVue('/lol-inventory/v1/wallet', onWallet)
-      const offEssence = leagueClient.onLcuEventVue(
-        '/lol-inventory/v1/wallet/lol_blue_essence',
-        onWallet
-      )
-
-      onCleanup(() => {
-        pending?.abort()
-        offWallet()
-        offEssence()
-      })
-
       void reload()
+      onCleanup(() => pending?.abort())
     },
-    { immediate: true, flush: 'sync' }
+    { immediate: true }
   )
 }

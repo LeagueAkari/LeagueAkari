@@ -139,7 +139,7 @@ import {
   NSpin
 } from 'naive-ui'
 
-import BlueEssence from './BlueEssence.vue'
+import BlueEssence from '../blue-essence/BlueEssence.vue'
 import type { ShoppingList } from './plan'
 import type { Catalog, PurchaseJob, PurchaseProgress, PurchaseSummary } from './purchase'
 import { usePurchaseChampionName } from './usePurchaseChampionName'

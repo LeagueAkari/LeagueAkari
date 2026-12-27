@@ -95,6 +95,7 @@ toolkit:
     purchase-tools: 购买工具
   purchase:
     title: 英雄购买
+    searchKeywords: 英雄购买工具 批量购买英雄 蓝色精萃 蓝色精粹
     refresh: 刷新
     selectPreset: 选择预设
     discardTitle: 放弃未保存的修改？
@@ -626,6 +627,51 @@ toolkit:
       lastGameDate: 最后对局日期
       friendSince: 成为好友时间
   loot:
-    title: 战利品工具
-    refreshSuccess: 已刷新
-    refreshFailed: 拉取失败 {{reason}}
+    title: 开启战利品
+    searchKeywords: 开箱工具 开箱子 批量开箱 开宝箱 开引擎 开法球 批量开启战利品
+    refresh: 刷新
+    disconnected: 当前未连接客户端
+    loadFailed: 无法读取战利品，请稍后刷新
+    capsules: 英雄魔法引擎
+    chests: 宝箱
+    mysteryIcons: 神秘图标
+    keys: 钥匙
+    quantity: 数量
+    selectAll: 全选
+    other: 其他
+    empty: 暂无可开启的战利品
+    continuous: 开到底
+    open: 开启
+    noKeys: 暂无钥匙
+    confirmCount: 确定开启 {{count}} 个战利品吗？
+    confirmContinuous: 确定要开到底吗？
+    continuousHint: 自动全选，连同新掉落的战利品一起开，直到不能再开为止
+    confirm: 确认开启
+    cancel: 取消
+    stop: 停止
+    stopping: 正在停止
+    stopped: 已停止开启
+    failed: 开启失败，已停止
+    opened: 已开启 {{count}} 个战利品
+    disenchant:
+      title: 分解英雄碎片
+      searchKeywords: 分解工具 英雄碎片分解 批量分解英雄碎片 一键分解 蓝色精粹 蓝色精萃
+      owned: 已拥有
+      empty: 暂无可分解的英雄碎片
+      estimate: 预计获得
+      action: 分解
+      prompt: 确定分解 {{count}} 个英雄碎片吗？
+      confirm: 确认分解
+      success: 已分解 {{count}} 个英雄碎片
+      failed: 分解失败，已停止
+    items:
+      basic: 基础英雄魔法引擎
+      champion: 英雄魔法引擎
+      glorious: 荣耀英雄魔法引擎
+      chest: 宝箱
+      hextech: 海克斯科技宝箱
+      mastery: 英雄成就宝箱
+      superiorMastery: 优质级英雄成就宝箱
+      championship: 冠军宝箱
+      masterwork: 杰作宝箱
+      mysteryIcon: 神秘图标

@@ -1,5 +1,5 @@
 <template>
-  <SettingsSection :title="t('title')">
+  <SettingsSection :setting-id="settingId" :title="t('title')">
     <template #headerSuffix>
       <div class="flex items-center gap-3 text-xs">
         <NTooltip v-if="catalog" :disabled="!error">
@@ -92,7 +92,7 @@
       :review="review"
       :progress="progress"
       :stopping="stopping"
-      @review="emit('review')"
+      @review="emit('review', selection!)"
       @cancel="emit('cancel')"
       @confirm="emit('confirm')"
       @stop="emit('stop')"
@@ -113,7 +113,7 @@ import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon, NSelect, NTooltip } from 'naive-ui'
 import { computed, ref } from 'vue'
 
-import BlueEssence from './BlueEssence.vue'
+import BlueEssence from '../blue-essence/BlueEssence.vue'
 import ChampionOfferTag from './ChampionOfferTag.vue'
 import PurchaseActions from './PurchaseActions.vue'
 import PurchasePresets from './PurchasePresets.vue'
@@ -123,6 +123,7 @@ import { usePurchaseChampionName } from './usePurchaseChampionName'
 import type { PurchasePresetEditor } from './usePurchasePresets'
 
 const props = defineProps<{
+  settingId?: string
   editor: PurchasePresetEditor
   presetsReady: boolean
 
@@ -139,7 +140,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   refresh: []
-  review: []
+  review: [order: PurchaseSummary]
   cancel: []
   confirm: []
   stop: []
@@ -204,10 +205,8 @@ const filterChampion = computed(() => {
   const selected = filter.value
 
   return ({ id }: OrderedChampionOption) => {
-    const offer = props.catalog?.offers.get(id)
-    if (!offer || !props.catalog) {
-      return false
-    }
+    const { offers, balance } = props.catalog!
+    const offer = offers.get(id)!
 
     switch (selected) {
       case 'missing':
@@ -217,7 +216,7 @@ const filterChampion = computed(() => {
       case 'free':
         return !offer.owned && offer.free
       case 'affordable':
-        return !skipReason(offer, skipFree.value) && offer.price <= props.catalog.balance
+        return !skipReason(offer, skipFree.value) && offer.price <= balance
       default:
         return true
     }

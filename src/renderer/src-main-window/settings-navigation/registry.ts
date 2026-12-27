@@ -47,7 +47,7 @@ export type MainWindowSettingsNavigationRoute =
     }
   | {
       name: 'toolkit'
-      section: 'client' | 'in-game-send' | 'misc'
+      section: 'client' | 'in-game-send' | 'misc' | 'purchase-tools' | 'loot-tools'
     }
 
 export type SettingsNavigationRoute =
@@ -343,6 +343,9 @@ const destinations = {
     route: { name: 'toolkit', section: 'misc' },
     terminalId: 'toolkit.misc.fake-ranked.status'
   },
+  'toolkit.purchase-tools.champions': { route: { name: 'toolkit', section: 'purchase-tools' } },
+  'toolkit.loot-tools.open': { route: { name: 'toolkit', section: 'loot-tools' } },
+  'toolkit.loot-tools.disenchant': { route: { name: 'toolkit', section: 'loot-tools' } },
   'debug.files': { route: { tab: 'debug' } },
   'debug.files.logs': { route: { tab: 'debug' } },
   'debug.files.app-data': { route: { tab: 'debug' } },

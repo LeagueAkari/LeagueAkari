@@ -139,8 +139,7 @@ const job = computed<PurchaseJob | undefined>(() => {
 const positionsFor = (id: number) =>
   champions.filter(([key]) => key === id).map(([, , position]) => position)
 
-const review = () => {
-  const plan = planPurchases(offers, balance.value, list)
+const review = (plan = planPurchases(offers, balance.value, list)) => {
   if (!plan.items.length) {
     return
   }

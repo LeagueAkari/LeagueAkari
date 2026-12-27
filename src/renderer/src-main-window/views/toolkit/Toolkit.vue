@@ -66,16 +66,12 @@ const tabs = computed<TabConfig[]>(() => [
     icon: ShoppingCart,
     component: PurchaseTools
   },
-  ...(import.meta.env.DEV
-    ? [
-        {
-          key: 'loot-tools',
-          name: t('toolkit.home.loot-tools'),
-          icon: Box,
-          component: LootTools
-        }
-      ]
-    : []),
+  {
+    key: 'loot-tools',
+    name: t('toolkit.home.loot-tools'),
+    icon: Box,
+    component: LootTools
+  },
   {
     key: 'friend-tools',
     name: t('toolkit.home.friend-tools'),

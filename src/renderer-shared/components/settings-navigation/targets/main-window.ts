@@ -962,6 +962,46 @@ export const mainWindowTargets = [
     ]
   },
   {
+    groupKeys: ['toolkit.home.title', 'toolkit.home.purchase-tools'],
+    targets: [
+      {
+        id: 'toolkit.purchase-tools.champions',
+        labelKey: 'toolkit.purchase.title',
+        keywordKeys: [
+          'toolkit.purchase.searchKeywords',
+          'toolkit.purchase.selectPreset',
+          'toolkit.purchase.skipFree',
+          'toolkit.purchase.inOrder',
+          'toolkit.purchase.maxCount',
+          'toolkit.purchase.budget'
+        ]
+      }
+    ]
+  },
+  {
+    groupKeys: ['toolkit.home.title', 'toolkit.home.loot-tools'],
+    targets: [
+      {
+        id: 'toolkit.loot-tools.open',
+        labelKey: 'toolkit.loot.title',
+        keywordKeys: [
+          'toolkit.loot.searchKeywords',
+          'toolkit.loot.capsules',
+          'toolkit.loot.chests',
+          'toolkit.loot.mysteryIcons',
+          'toolkit.loot.keys',
+          'toolkit.loot.items.hextech',
+          'toolkit.loot.continuous'
+        ]
+      },
+      {
+        id: 'toolkit.loot-tools.disenchant',
+        labelKey: 'toolkit.loot.disenchant.title',
+        keywordKeys: ['toolkit.loot.disenchant.searchKeywords']
+      }
+    ]
+  },
+  {
     groupKeys: ['settings.debug.title', 'settings.debug.files.title'],
     targets: [
       {

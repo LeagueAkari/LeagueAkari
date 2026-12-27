@@ -95,6 +95,7 @@ toolkit:
     purchase-tools: Purchase Tools
   purchase:
     title: Buy Champions
+    searchKeywords: Champion purchase Bulk purchase champions Blue Essence
     refresh: Refresh
     selectPreset: Select a preset
     discardTitle: Discard unsaved changes?
@@ -629,6 +630,55 @@ toolkit:
       lastGameDate: Last Game Date
       friendSince: Friend Since
   loot:
-    title: Loot Tools
-    refreshSuccess: Refreshed
-    refreshFailed: Failed to fetch {{reason}}
+    title: Open Loot
+    searchKeywords: Open chests Open capsules Orbs Bulk open loot
+    refresh: Refresh
+    disconnected: Client disconnected
+    loadFailed: Could not load loot. Try refreshing
+    capsules: Capsules
+    chests: Chests
+    mysteryIcons: Mystery icons
+    keys: Keys
+    quantity: Quantity
+    selectAll: Select all
+    other: Other
+    empty: No loot to open
+    continuous: Keep opening
+    open: Open
+    noKeys: No keys
+    confirmCount_one: Open {{count}} item?
+    confirmCount_other: Open {{count}} items?
+    confirmContinuous: Open all loot and new drops?
+    continuousHint: Selects all loot and keeps opening new drops until nothing else can be opened
+    confirm: Confirm
+    cancel: Cancel
+    stop: Stop
+    stopping: Stopping
+    stopped: Stopped
+    failed: Stopped after an error
+    opened_one: Opened {{count}} item
+    opened_other: Opened {{count}} items
+    disenchant:
+      title: Disenchant Champion Shards
+      searchKeywords: Bulk disenchant Champion shards Blue Essence
+      owned: Owned
+      empty: No champion shards to disenchant
+      estimate: Estimated yield
+      action: Disenchant
+      prompt_one: Disenchant {{count}} champion shard?
+      prompt_other: Disenchant {{count}} champion shards?
+      confirm: Disenchant
+      success_one: Disenchanted {{count}} champion shard
+      success_other: Disenchanted {{count}} champion shards
+      failed: Disenchanting stopped after an error
+    items:
+      basic: Basic Champion Capsule
+      champion: Champion Capsule
+      glorious: Glorious Champion Capsule
+      chest: Chest
+      hextech: Hextech Chest
+      mastery: Mastery Chest
+      superiorMastery: Superior Mastery Chest
+      championship: Championship Chest
+      masterwork: Masterwork Chest
+      mysteryIcon: Mystery Icon

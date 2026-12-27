@@ -126,6 +126,8 @@ export const useLeagueClientStore = defineStore('shard:league-client-renderer', 
     profile: null as SummonerProfile | null
   })
 
+  const isLoggedIn = computed(() => isConnected.value && !!summoner.me)
+
   const login = shallowReactive({
     loginQueueState: null as LoginQueueState | null
   })
@@ -162,6 +164,7 @@ export const useLeagueClientStore = defineStore('shard:league-client-renderer', 
 
     connectionState,
     isConnected, // for convenience
+    isLoggedIn,
     isConnecting, // for convenience
     isDisconnected, // for convenience
     isInConnectionLoop, // for convenience

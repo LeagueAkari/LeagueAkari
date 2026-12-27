@@ -90,7 +90,7 @@ export class GameDataHttpApi {
   }
 
   getLoots(options: HttpApiRequestOptions = {}) {
-    return this._http.get<LootMap>('/lol-game-data/assets/v1/loots.json', {
+    return this._http.get<LootMap>('/lol-game-data/assets/v1/loot.json', {
       signal: options.signal
     })
   }

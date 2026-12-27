@@ -2,7 +2,7 @@ import { TranslationComponent, useTranslation } from 'i18next-vue'
 import { useMessage } from 'naive-ui'
 import { h } from 'vue'
 
-import BlueEssence from './BlueEssence.vue'
+import BlueEssence from '../blue-essence/BlueEssence.vue'
 import type { executePurchases } from './purchase'
 
 export type PurchaseResult = Awaited<ReturnType<typeof executePurchases>>

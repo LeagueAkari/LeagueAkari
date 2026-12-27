@@ -6,7 +6,7 @@ import { computed, ref, shallowRef, triggerRef, watch } from 'vue'
 
 import { useSelfHostedLcuDataStore } from '@main-window/shards/self-hosted-lcu-data/store'
 
-import { type PlannedChampion, type ShoppingList, planPurchases } from './plan'
+import type { PlannedChampion } from './plan'
 import {
   type Catalog,
   type PurchaseJob,
@@ -17,7 +17,7 @@ import {
 } from './purchase'
 import { usePurchaseMessages } from './usePurchaseMessages'
 
-export function useChampionPurchases(list: ShoppingList) {
+export function useChampionPurchases() {
   const { store } = useInstance(LeagueClientRenderer).api
   const client = useLeagueClientStore()
   const wallet = useSelfHostedLcuDataStore()
@@ -32,9 +32,6 @@ export function useChampionPurchases(list: ShoppingList) {
   const progress = shallowRef<PurchaseProgress>()
   const stopping = ref(false)
   let controller: AbortController | undefined
-
-  const busy = computed(() => !!job.value || !!review.value)
-  const account = computed(() => (client.isConnected ? client.summoner.me : null))
 
   const catalog = computed<Catalog | undefined>(() => {
     if (!offers.value || wallet.blueEssence === null) {
@@ -53,8 +50,7 @@ export function useChampionPurchases(list: ShoppingList) {
   })
 
   const refresh = async (mode: 'activate' | 'refresh' = 'refresh') => {
-    const me = account.value
-    if (!me || !active.value || busy.value) {
+    if (!client.isLoggedIn || !active.value || job.value) {
       return
     }
 
@@ -65,39 +61,28 @@ export function useChampionPurchases(list: ShoppingList) {
     job.value = 'loading'
     loadError.value = ''
 
-    try {
-      const [result, balance] = await Promise.all([
-        loadOffers(store, me.summonerId, signal),
-        mode === 'refresh' ? store.getBlueEssence({ signal }) : undefined
-      ])
+    const result = await Promise.all([
+      loadOffers(store, client.summoner.me!.summonerId, signal),
+      mode === 'refresh' ? store.getBlueEssence({ signal }) : undefined
+    ]).catch(() => undefined)
 
-      signal.throwIfAborted()
-      offers.value = result
-
-      // 刷新期间可能已收到钱包事件，保留较新的余额。
-      if (balance && wallet.blueEssence === previousBalance) {
-        wallet.setBlueEssence(balance.data.lol_blue_essence)
-      }
-    } catch {
-      if (!signal.aborted) {
-        offers.value = undefined
-        loadError.value = 'loadFailed'
-      }
-    } finally {
-      if (controller.signal === signal) {
-        job.value = undefined
-      }
-    }
-  }
-
-  const openReview = () => {
-    if (!catalog.value || busy.value) {
+    if (signal.aborted) {
       return
     }
 
-    const plan = planPurchases(catalog.value.offers, catalog.value.balance, list)
-    if (plan.items.length) {
-      review.value = plan
+    job.value = undefined
+    if (!result) {
+      offers.value = undefined
+      loadError.value = 'loadFailed'
+      return
+    }
+
+    const [items, balance] = result
+    offers.value = items
+
+    // 刷新期间可能已收到钱包事件，保留较新的余额。
+    if (balance && wallet.blueEssence === previousBalance) {
+      wallet.setBlueEssence(balance.data.lol_blue_essence)
     }
   }
 
@@ -108,10 +93,11 @@ export function useChampionPurchases(list: ShoppingList) {
 
   const confirm = async () => {
     const order = review.value
-    if (!order?.items.length || job.value || !active.value) {
+    if (!order || !offers.value) {
       return
     }
 
+    const purchasedOffers = offers.value
     review.value = undefined
     controller = new AbortController()
     job.value = 'buying'
@@ -127,11 +113,8 @@ export function useChampionPurchases(list: ShoppingList) {
       count++
       spent += champion.price
 
-      const offer = offers.value?.get(champion.id)
-      if (offer) {
-        offer.owned = true
-        triggerRef(offers)
-      }
+      purchasedOffers.get(champion.id)!.owned = true
+      triggerRef(offers)
     }
 
     try {
@@ -155,36 +138,31 @@ export function useChampionPurchases(list: ShoppingList) {
     }
   }
 
-  watch(
-    [active, () => account.value?.puuid, () => account.value?.summonerId, () => client.auth?.pid],
-    ([visible, puuid, summonerId, pid], [, oldPuuid, oldSummonerId, oldPid], onCleanup) => {
-      review.value = undefined
+  watch([active, () => client.isLoggedIn], ([visible, loggedIn], _, onCleanup) => {
+    review.value = undefined
 
-      // 仅在账号或客户端切换时清空列表，避免切换标签页时列表提前消失。
-      if (puuid !== oldPuuid || summonerId !== oldSummonerId || pid !== oldPid) {
-        offers.value = undefined
-        loadError.value = ''
+    if (!loggedIn) {
+      offers.value = undefined
+      loadError.value = ''
+      return
+    }
+
+    if (!visible) {
+      return
+    }
+
+    void refresh('activate')
+
+    onCleanup(() => {
+      controller?.abort()
+
+      if (job.value !== 'buying') {
+        job.value = undefined
       }
-
-      if (!visible || !puuid) {
-        return
-      }
-
-      void refresh('activate')
-
-      onCleanup(() => {
-        controller?.abort()
-
-        if (job.value !== 'buying') {
-          job.value = undefined
-        }
-      })
-    },
-    { immediate: true, flush: 'sync' }
-  )
+    })
+  })
 
   return {
-    account,
     catalog,
     error,
 
@@ -194,7 +172,6 @@ export function useChampionPurchases(list: ShoppingList) {
     stopping,
 
     refresh,
-    openReview,
     confirm,
     stop
   }
