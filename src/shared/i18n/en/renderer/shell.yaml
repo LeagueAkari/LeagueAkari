@@ -200,6 +200,7 @@ backgroundTasks:
   emptyPlaceholder: No background tasks
 
 secondaryWindow:
+  championData: Champion Data
   backToActivity: Back to $t(activity.title)
   itemSet:
     import: Import

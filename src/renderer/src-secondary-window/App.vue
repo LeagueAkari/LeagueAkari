@@ -23,6 +23,8 @@
 <script setup lang="ts">
 import { SetupInAppScope } from '@renderer-shared/shards/setup-in-app-scope/setup-in-app-scope-component'
 import type { ChampionDataSourceId } from '@shared/types/champion-data'
+import { useTitle } from '@vueuse/core'
+import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
@@ -33,9 +35,20 @@ import { useChampionDataSources } from './sources/use-champion-data-sources'
 
 const router = useRouter()
 const route = useRoute()
+const { t } = useTranslation()
 
 provideChampionData()
 useSecondarySettingsNavigation()
+
+useTitle(() => {
+  if (route.name === 'activity') {
+    return t('activity.title')
+  }
+
+  return route.name === 'sources'
+    ? t('secondaryWindow.championData')
+    : t('secondaryWindow.settings')
+})
 
 const { sources, activeSource, selectSource } = useChampionDataSources()
 const activeTab = computed(() => {

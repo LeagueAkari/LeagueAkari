@@ -19,7 +19,6 @@ export class AkariSecondaryWindow extends BaseAkariWindow<
 > {
   static readonly NAMESPACE_SUFFIX = 'secondary-window'
   static readonly HTML_ENTRY = 'secondary-window.html'
-  static readonly TITLE = 'League Akari - Secondary'
   static readonly BASE_WIDTH = 530
   static readonly BASE_HEIGHT = 720
   static readonly MIN_WIDTH = 530
@@ -50,7 +49,6 @@ export class AkariSecondaryWindow extends BaseAkariWindow<
         showSkinSelector: { default: settings.showSkinSelector, schema: z.boolean() }
       },
       browserWindowOptions: {
-        title: AkariSecondaryWindow.TITLE,
         icon: icon,
         show: false,
         fullscreenable: false,

@@ -540,7 +540,10 @@ export abstract class BaseAkariWindow<
       saveBounds()
     })
 
-    this._window.on('page-title-updated', (e) => e.preventDefault())
+    // 显式指定窗口标题时保持固定，否则跟随页面标题。
+    if (rest.title !== undefined) {
+      this._window.on('page-title-updated', (e) => e.preventDefault())
+    }
 
     this._window.on('close', (e) => {
       this.handleClose(e)

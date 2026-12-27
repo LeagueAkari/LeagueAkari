@@ -199,6 +199,7 @@ backgroundTasks:
   emptyPlaceholder: 无后台任务
 
 secondaryWindow:
+  championData: 英雄数据
   backToActivity: 返回「$t(activity.title)」
   itemSet:
     import: 导入
