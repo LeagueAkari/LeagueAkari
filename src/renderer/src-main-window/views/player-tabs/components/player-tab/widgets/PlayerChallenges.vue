@@ -1,18 +1,16 @@
 <template>
-  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="items.length > 0">
-    <div class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold">
-      {{ t('playerTabs.challenges.titleAssets') }}
-    </div>
-    <div class="grid grid-cols-2 gap-2">
+  <SettingsSection v-if="items.length" :title="t('playerTabs.challenges.titleAssets')">
+    <div class="grid grid-cols-2 gap-2 p-3">
       <div class="flex flex-col" v-for="item of items" :key="item.id">
         <div class="text-la-fg/60 text-xs">{{ item.name }}</div>
         <div class="text-la-fg text-lg font-bold">{{ item.currentValue }}</div>
       </div>
     </div>
-  </div>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { PlayerChallenge } from '@shared/types/sgp/challenges-client'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'

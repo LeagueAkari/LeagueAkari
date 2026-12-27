@@ -145,6 +145,7 @@ playerTabs:
     pagination: Pagination
     sidebar:
       open: Open match history sidebar
+      clear: Clear
     filters:
       title: Filters
       pageFilter: Page Filter
@@ -665,7 +666,7 @@ playerTabs:
     win: Win
     lose: Loss
   encounteredGames:
-    title: History Games
+    title: History Games ({{total}})
     pageInfo: '{{page}} / {{totalPage}}'
     noData: No data available.
     deletePopconfirm: Confirm to delete this game record?

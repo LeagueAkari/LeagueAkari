@@ -1,55 +1,45 @@
 <template>
-  <!-- Privacy warning block -->
-  <div
+  <SettingsSection
     v-if="summoner?.privacy === 'PRIVATE'"
-    class="rounded bg-red-800 px-4 py-2 text-white dark:bg-red-800/20"
+    :title="t('playerTabs.profilePrivacy.title')"
   >
-    <div class="mb-2 text-base font-bold">{{ t('playerTabs.profilePrivacy.title') }}</div>
-    <div class="text-[13px]">
+    <div class="p-3 text-[13px] text-red-700 dark:text-red-300">
       {{ t('playerTabs.profilePrivacy.content') }}
     </div>
-  </div>
+  </SettingsSection>
 
-  <!-- Tagged player blocks -->
-  <div
+  <SettingsSection
     v-for="(tagInfo, index) of tags"
     :key="tagInfo.selfPuuid"
-    class="rounded bg-blue-800/90 px-4 py-2 dark:bg-blue-800/30"
+    :title="t('playerTabs.taggedStatus.title')"
   >
-    <div class="mb-2 flex items-center text-base">
-      <span class="font-bold text-white dark:text-white">{{
-        t('playerTabs.taggedStatus.title')
-      }}</span>
-      <div
-        v-if="!tagInfo.markedBySelf"
-        class="ml-2 cursor-pointer"
+    <template #headerSuffix>
+      <NButton
+        v-if="!tagInfo.markedBySelf && cachedSummoners[tagInfo.selfPuuid]"
+        text
+        size="tiny"
+        class="mr-2"
         @click="handleToSummoner(tagInfo.selfPuuid)"
       >
-        <div class="flex items-center gap-1" v-if="cachedSummoners[tagInfo.selfPuuid]">
+        <template #icon>
           <LcuImage
             class="rounded"
             :src="profileIconUri(cachedSummoners[tagInfo.selfPuuid].profileIconId)"
             :width="16"
             :height="16"
           />
+        </template>
+        <span class="max-w-36 truncate">
           <StreamerModeMaskedText>
             <template #masked>
-              <div
-                class="max-w-40 truncate text-[13px] text-white/80 transition-colors hover:text-gray-200 dark:text-gray-300"
-              >
-                {{ maskedMarkerName(tagInfo.selfPuuid, index) }}
-              </div>
+              {{ maskedMarkerName(tagInfo.selfPuuid, index) }}
             </template>
-            <div
-              class="max-w-40 truncate text-[13px] text-white/80 transition-colors hover:text-gray-200 dark:text-gray-300"
-            >
-              {{ cachedSummoners[tagInfo.selfPuuid].gameName }} #{{
-                cachedSummoners[tagInfo.selfPuuid].tagLine
-              }}
-            </div>
+            {{ cachedSummoners[tagInfo.selfPuuid].gameName }} #{{
+              cachedSummoners[tagInfo.selfPuuid].tagLine
+            }}
           </StreamerModeMaskedText>
-        </div>
-      </div>
+        </span>
+      </NButton>
       <NPopconfirm
         type="warning"
         :positive-button-props="{ type: 'warning', size: 'tiny' }"
@@ -57,23 +47,24 @@
         @positive-click="handleRemoveTag(tagInfo.puuid, tagInfo.selfPuuid)"
       >
         <template #trigger>
-          <NIcon class="ml-auto cursor-pointer text-gray-400 transition-colors hover:text-red-400">
-            <DeleteIcon />
-          </NIcon>
+          <NButton text size="tiny">
+            <template #icon><NIcon :component="DeleteIcon" /></template>
+          </NButton>
         </template>
         {{ t('playerTabs.taggedStatus.deletePopconfirm') }}
       </NPopconfirm>
-    </div>
+    </template>
     <NScrollbar class="max-h-25">
-      <div class="text-[13px] whitespace-pre-wrap text-white dark:text-gray-200">
+      <div class="text-la-fg/90 p-3 text-[13px] wrap-anywhere whitespace-pre-wrap">
         {{ masked(tagInfo.tag || '') }}
       </div>
     </NScrollbar>
-  </div>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import StreamerModeMaskedText from '@renderer-shared/components/StreamerModeMaskedText.vue'
 import { useComponentName } from '@renderer-shared/composables/useComponentName'
 import { useStreamerModeMaskedText } from '@renderer-shared/composables/useStreamerModeMaskedText'
@@ -85,7 +76,7 @@ import { LoggerRenderer } from '@renderer-shared/shards/logger'
 import { Summoner } from '@shared/data-adapter/summoner'
 import { DismissCircle16Regular as DeleteIcon } from '@vicons/fluent'
 import { useTranslation } from 'i18next-vue'
-import { NIcon, NPopconfirm, NScrollbar, useMessage } from 'naive-ui'
+import { NButton, NIcon, NPopconfirm, NScrollbar, useMessage } from 'naive-ui'
 import { computed, markRaw, ref, watch } from 'vue'
 
 import { usePlayerTab } from '../context'

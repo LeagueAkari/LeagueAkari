@@ -144,6 +144,7 @@ playerTabs:
     pagination: 分页
     sidebar:
       open: 展开战绩侧栏
+      clear: 清除
     filters:
       title: 筛选
       pageFilter: 页内筛选
@@ -662,7 +663,7 @@ playerTabs:
     win: 胜
     lose: 负
   encounteredGames:
-    title: 历史对局
+    title: 历史对局 ({{total}})
     pageInfo: '{{page}} / {{totalPage}}'
     noData: 暂无数据
     deletePopconfirm: 确认删除该对局记录？

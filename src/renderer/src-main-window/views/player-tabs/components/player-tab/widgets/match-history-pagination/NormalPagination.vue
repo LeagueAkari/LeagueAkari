@@ -1,5 +1,30 @@
 <template>
+  <SettingsSection v-if="sidebar" :title="t('navigation.sidebar.menu.match-history')">
+    <template #headerSuffix>
+      <PageFilterControl
+        size="tiny"
+        :active="filterActive"
+        :disabled="isPaginationDisabled"
+        @open-filter="$emit('openFilter')"
+        @clear-filters="$emit('clearFilters')"
+      />
+    </template>
+
+    <SettingsRow v-if="isSgpMatchHistorySource" control-full-line>
+      <template #label>
+        <TooltipWithIcon :tooltip="t('playerTabs.profile.sgpQueueOnlyTooltip')">
+          {{ t('playerTabs.profile.queue') }}
+        </TooltipWithIcon>
+      </template>
+      <QueueSelect :disabled="isPaginationDisabled" />
+    </SettingsRow>
+    <SettingsRow :label="t('playerTabs.matchHistory.pagination')" control-full-line>
+      <PageControls class="w-full" />
+    </SettingsRow>
+  </SettingsSection>
+
   <div
+    v-else
     class="match-history-pagination flex flex-col gap-3 rounded px-4 py-3 transition-colors @[480px]:ml-auto @[480px]:w-fit @[480px]:flex-row @[480px]:items-center @[480px]:gap-2 @[480px]:px-2 @[480px]:py-1"
     :class="{
       'bg-la-surface rounded shadow-xl': isFloating,
@@ -40,6 +65,8 @@
 </template>
 
 <script setup lang="ts">
+import SettingsRow from '@renderer-shared/components/settings-navigation/SettingsRow.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import TooltipWithIcon from '@renderer-shared/components/TooltipWithIcon.vue'
 import { useTranslation } from 'i18next-vue'
 import { computed } from 'vue'
@@ -51,6 +78,7 @@ import PageFilterControl from './PageFilterControl.vue'
 import QueueSelect from './QueueSelect.vue'
 
 defineProps<{
+  sidebar: boolean
   isFloating: boolean
   filterActive: boolean
 }>()

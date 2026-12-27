@@ -18,7 +18,7 @@
         </NTabs>
       </div>
 
-      <nav class="hidden w-44 shrink-0 @5xl:block">
+      <nav class="ml-2 hidden w-44 shrink-0 @5xl:block">
         <NScrollbar class="h-full">
           <div
             class="mx-2 mt-4 mb-2 flex flex-col gap-1 rounded-2xl bg-black/5 p-1.5 dark:bg-white/5"

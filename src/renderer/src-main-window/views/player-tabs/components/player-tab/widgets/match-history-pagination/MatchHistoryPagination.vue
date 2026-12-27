@@ -2,6 +2,7 @@
   <div class="@container">
     <CollectModePagination
       v-if="isCollectModePage"
+      :sidebar="sidebar"
       :is-floating="isFloating"
       :scanned-count="scannedCount"
       :collected-games-count="collectedGamesCount"
@@ -14,6 +15,7 @@
 
     <NormalPagination
       v-else
+      :sidebar="sidebar"
       :is-floating="isFloating"
       :filter-active="filterButtonHasCombinator"
       @open-filter="handleOpenFilterModal"
@@ -45,7 +47,8 @@ import CollectModePagination from './CollectModePagination.vue'
 import NormalPagination from './NormalPagination.vue'
 import { useCollectModeFilterDraft } from './use-collect-mode-filter-draft'
 
-const { isFloating = false } = defineProps<{
+const { sidebar = false, isFloating = false } = defineProps<{
+  sidebar?: boolean
   isFloating?: boolean
 }>()
 

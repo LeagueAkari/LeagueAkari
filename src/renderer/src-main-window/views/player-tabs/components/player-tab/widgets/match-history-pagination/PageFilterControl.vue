@@ -1,6 +1,7 @@
 <template>
   <div class="flex shrink-0 items-center gap-2">
     <FilterButton
+      :size="size"
       :label="t('playerTabs.matchHistory.filters.pageFilter')"
       :active="active"
       :disabled="disabled"
@@ -9,13 +10,17 @@
 
     <NButton
       v-if="active"
-      size="small"
+      :size="size"
       tertiary
       type="warning"
       :disabled="disabled"
       @click="$emit('clearFilters')"
     >
-      {{ t('playerTabs.profile.clearFilters') }}
+      {{
+        size === 'tiny'
+          ? t('playerTabs.matchHistory.sidebar.clear')
+          : t('playerTabs.profile.clearFilters')
+      }}
     </NButton>
   </div>
 </template>
@@ -26,7 +31,8 @@ import { NButton } from 'naive-ui'
 
 import FilterButton from './FilterButton.vue'
 
-defineProps<{
+const { size = 'small' } = defineProps<{
+  size?: 'tiny' | 'small'
   active: boolean
   disabled: boolean
 }>()

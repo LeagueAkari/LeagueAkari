@@ -1,16 +1,10 @@
 <template>
-  <div
-    class="bg-la-tint/5 rounded px-4 py-2"
+  <SettingsSection
     v-if="pagedGames && pagedGames.total > 0 && !isSelfTab"
+    :title="t('playerTabs.encounteredGames.title', { total: pagedGames.total })"
   >
-    <!-- Header Section -->
-    <div class="mb-3 flex items-center justify-between">
-      <span class="text-la-fg/95 dark:text-la-fg text-base font-bold"
-        >{{ t('playerTabs.encounteredGames.title') }} ({{ pagedGames.total }})</span
-      >
-
-      <!-- Pagination Controls -->
-      <div class="flex items-center gap-1" v-if="pagedGames.total > pagedGames.pageSize">
+    <template v-if="pagedGames.total > pagedGames.pageSize" #headerSuffix>
+      <div class="flex items-center gap-1">
         <NButton
           quaternary
           size="tiny"
@@ -23,8 +17,12 @@
         </NButton>
 
         <span class="text-la-fg/60 dark:text-la-fg/70 text-[11px]">
-          {{ pagedGames.page }} /
-          {{ Math.ceil(pagedGames.total / pagedGames.pageSize) }}
+          {{
+            t('playerTabs.encounteredGames.pageInfo', {
+              page: pagedGames.page,
+              totalPage: Math.ceil(pagedGames.total / pagedGames.pageSize)
+            })
+          }}
         </span>
 
         <NButton
@@ -40,10 +38,10 @@
           </template>
         </NButton>
       </div>
-    </div>
+    </template>
 
     <!-- Game List Section -->
-    <div class="flex flex-col gap-3" v-if="games.length > 0">
+    <div class="flex flex-col gap-3 p-3" v-if="games.length > 0">
       <div
         class="flex cursor-pointer items-center gap-2 rounded-sm"
         v-for="{ game, gameId, recordId } in games"
@@ -159,10 +157,11 @@
     >
       <span>{{ t('playerTabs.encounteredGames.noData') }}</span>
     </div>
-  </div>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useAppCommonStore } from '@renderer-shared/shards/app-common/store'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'

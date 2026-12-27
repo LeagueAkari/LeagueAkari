@@ -1,9 +1,6 @@
 <template>
-  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="analysis">
-    <div class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold">
-      {{ t('playerTabs.summary.title') }}
-    </div>
-    <div class="flex flex-col gap-1">
+  <SettingsSection v-if="analysis" :title="t('playerTabs.summary.title')">
+    <div class="flex flex-col gap-1 p-3 tabular-nums">
       <div class="flex w-full items-center gap-2">
         <span class="text-la-fg/80 dark:text-la-fg/60 text-xs">{{
           t('playerTabs.summary.akariScore')
@@ -195,13 +192,14 @@
         </div>
       </div>
     </div>
-  </div>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
 import { AkariScorePopover } from '@renderer-shared/components/akari-score'
 import { ChampionAnalysisContent } from '@renderer-shared/components/champion-analysis'
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import { championIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
 import { useOngoingGameStore } from '@renderer-shared/shards/ongoing-game/store'
 import { useTranslation } from 'i18next-vue'

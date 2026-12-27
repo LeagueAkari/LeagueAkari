@@ -1,17 +1,20 @@
 <template>
-  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="players.length">
-    <div class="text-la-fg/95 dark:text-la-fg mb-3 text-base font-bold">
-      {{
-        side === 'ally'
-          ? t('playerTabs.recentPlayers.teammatesTitle')
-          : t('playerTabs.recentPlayers.opponentsTitle')
-      }}
-    </div>
-    <div class="flex flex-col gap-1">
-      <div class="flex items-center" v-for="(p, index) of players" :key="p.targetPuuid">
-        <LcuImage class="size-4.5 rounded-sm" :src="profileIconUri(p.targetProfileIconId)" />
+  <SettingsSection
+    v-if="players.length"
+    :title="
+      side === 'ally'
+        ? t('playerTabs.recentPlayers.teammatesTitle')
+        : t('playerTabs.recentPlayers.opponentsTitle')
+    "
+  >
+    <div class="flex flex-col gap-1.5 p-3">
+      <div class="flex items-center gap-1.5" v-for="(p, index) of players" :key="p.targetPuuid">
+        <LcuImage
+          class="size-4.5 shrink-0 rounded-sm"
+          :src="profileIconUri(p.targetProfileIconId)"
+        />
         <div
-          class="group flex cursor-pointer items-end"
+          class="group flex min-w-0 cursor-pointer items-end"
           @click="() => navigateToSummonerByPuuid(p.targetPuuid, true)"
           @mouseup.prevent="(event) => handleMouseUp(event, p.targetPuuid)"
           @mousedown="handleMouseDown"
@@ -19,34 +22,35 @@
           <StreamerModeMaskedText>
             <template #masked>
               <span
-                class="text-la-fg/95 dark:text-la-fg ml-1 max-w-30 truncate text-xs transition-all group-hover:brightness-125"
+                class="text-la-fg/95 dark:text-la-fg truncate text-xs transition-all group-hover:brightness-125"
               >
                 {{ maskedSummonerName(p.targetPuuid, index) }}
               </span>
             </template>
             <span
-              class="text-la-fg/95 dark:text-la-fg ml-1 max-w-30 truncate text-xs transition-all group-hover:brightness-125"
+              class="text-la-fg/95 dark:text-la-fg truncate text-xs transition-all group-hover:brightness-125"
             >
               {{ p.targetGameName }}
             </span>
             <span
-              class="text-la-fg/60 ml-0.5 text-[11px] transition-all group-hover:brightness-125"
+              class="text-la-fg/60 ml-0.5 shrink-0 text-[11px] transition-all group-hover:brightness-125"
             >
               #{{ p.targetTagLine }}
             </span>
           </StreamerModeMaskedText>
         </div>
-        <span class="text-la-fg/60 ml-auto text-xs">
+        <span class="text-la-fg/60 ml-auto shrink-0 text-xs tabular-nums">
           {{ p.win }} {{ t('playerTabs.recentPlayers.win') }} {{ p.lose }}
           {{ t('playerTabs.recentPlayers.lose') }}
         </span>
       </div>
     </div>
-  </div>
+  </SettingsSection>
 </template>
 
 <script setup lang="ts">
 import LcuImage from '@renderer-shared/components/LcuImage.vue'
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import StreamerModeMaskedText from '@renderer-shared/components/StreamerModeMaskedText.vue'
 import { useStreamerModeMaskedText } from '@renderer-shared/composables/useStreamerModeMaskedText'
 import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'

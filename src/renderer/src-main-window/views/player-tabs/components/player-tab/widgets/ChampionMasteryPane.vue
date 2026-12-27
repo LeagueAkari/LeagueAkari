@@ -1,27 +1,17 @@
 <template>
-  <div class="bg-la-tint/5 rounded px-4 py-2" v-if="shouldRender">
-    <div class="mb-2 flex items-center justify-between gap-2">
-      <div class="text-la-fg/95 dark:text-la-fg text-base font-bold">
-        {{ t('playerTabs.championMastery.title') }}
-      </div>
-      <div>
-        <NButton
-          v-if="masteries.length"
-          secondary
-          size="tiny"
-          :focusable="false"
-          @click="isShowingAllModal = true"
-        >
+  <SettingsSection v-if="shouldRender" :title="t('playerTabs.championMastery.title')">
+    <template v-if="masteries.length" #headerSuffix>
+      <div class="flex items-center gap-3">
+        <span v-if="championMastery" class="text-la-fg/60 text-xs">
+          {{ t('playerTabs.championMastery.score', { score: championMastery.score }) }}
+        </span>
+        <NButton text size="tiny" :focusable="false" @click="isShowingAllModal = true">
           {{ t('playerTabs.championMastery.viewAll') }}
         </NButton>
       </div>
-    </div>
+    </template>
 
-    <div class="text-la-fg/60 mb-2 text-xs" v-if="championMastery">
-      {{ t('playerTabs.championMastery.score', { score: championMastery.score }) }}
-    </div>
-
-    <div class="flex flex-col gap-2" v-if="isLoading">
+    <div class="flex flex-col gap-2 p-3" v-if="isLoading">
       <div class="flex items-center gap-2" v-for="i of CHAMPION_MASTERY_SKELETON_COUNT" :key="i">
         <NSkeleton :sharp="false" circle :width="28" :height="28" />
         <div class="flex-1">
@@ -31,7 +21,7 @@
       </div>
     </div>
 
-    <div class="flex flex-col gap-2" v-else>
+    <div class="flex flex-col gap-2 p-3" v-else>
       <NPopover
         v-for="mastery of masteries"
         :key="mastery.championId"
@@ -115,7 +105,7 @@
         </div>
       </NPopover>
     </div>
-  </div>
+  </SettingsSection>
 
   <ChampionMasteryModal
     v-model:show="isShowingAllModal"
@@ -125,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import SettingsSection from '@renderer-shared/components/settings-navigation/SettingsSection.vue'
 import ChampionIcon from '@renderer-shared/components/widgets/ChampionIcon.vue'
 import { useNumberFormatter } from '@renderer-shared/composables/useNumberFormatter'
 import { useLeagueClientStore } from '@renderer-shared/shards/league-client/store'
