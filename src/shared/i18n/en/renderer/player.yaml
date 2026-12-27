@@ -604,6 +604,7 @@ playerTabs:
     title: Tagged
     content: This player has been tagged.
     taggedByOther: Tagged by another account.
+    delete: Delete
     deletePopconfirm: Confirm to delete this tag?
   summary:
     title: Overview

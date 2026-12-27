@@ -603,6 +603,7 @@ playerTabs:
     title: 被标记
     content: 该玩家已被标记
     taggedByOther: 来自其他账号
+    delete: 删除
     deletePopconfirm: 确认删除该标记？
   summary:
     title: 总览

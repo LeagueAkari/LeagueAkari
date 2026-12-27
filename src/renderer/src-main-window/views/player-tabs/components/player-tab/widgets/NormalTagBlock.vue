@@ -29,7 +29,7 @@
             :height="16"
           />
         </template>
-        <span class="max-w-36 truncate">
+        <span class="max-w-28 truncate">
           <StreamerModeMaskedText>
             <template #masked>
               {{ maskedMarkerName(tagInfo.selfPuuid, index) }}
@@ -47,8 +47,9 @@
         @positive-click="handleRemoveTag(tagInfo.puuid, tagInfo.selfPuuid)"
       >
         <template #trigger>
-          <NButton text size="tiny">
-            <template #icon><NIcon :component="DeleteIcon" /></template>
+          <NButton tertiary size="tiny" type="warning">
+            <template #icon><NIcon :size="14" :component="Delete20Regular" /></template>
+            {{ t('playerTabs.taggedStatus.delete') }}
           </NButton>
         </template>
         {{ t('playerTabs.taggedStatus.deletePopconfirm') }}
@@ -74,7 +75,7 @@ import { useLeagueClientStore } from '@renderer-shared/shards/league-client/stor
 import { profileIconUri } from '@renderer-shared/shards/league-client/game-data-assets'
 import { LoggerRenderer } from '@renderer-shared/shards/logger'
 import { Summoner } from '@shared/data-adapter/summoner'
-import { DismissCircle16Regular as DeleteIcon } from '@vicons/fluent'
+import { Delete20Regular } from '@vicons/fluent'
 import { useTranslation } from 'i18next-vue'
 import { NButton, NIcon, NPopconfirm, NScrollbar, useMessage } from 'naive-ui'
 import { computed, markRaw, ref, watch } from 'vue'
