@@ -304,7 +304,7 @@
             control-full-line
             align="start"
           >
-            <NCollapseTransition class="w-full" :show="currentGroup.positions.length > 1">
+            <div v-if="currentGroup.positions.length > 1" class="w-full">
               <div
                 class="mb-1 flex w-full items-center gap-2"
                 v-for="position in currentGroup.positions"
@@ -336,11 +336,10 @@
                   "
                 />
               </div>
-            </NCollapseTransition>
-
-            <NCollapseTransition
+            </div>
+            <div
+              v-if="currentGroup.positions.length === 1 && currentGroup.positions[0] === 'default'"
               class="w-full"
-              :show="currentGroup.positions.length === 1 && currentGroup.positions[0] === 'default'"
             >
               <div class="mb-1 flex w-full items-center gap-2">
                 <PositionIcon
@@ -357,7 +356,7 @@
                   "
                 />
               </div>
-            </NCollapseTransition>
+            </div>
           </SettingsRow>
 
           <SettingsRow
