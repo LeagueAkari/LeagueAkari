@@ -192,7 +192,7 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
     },
     runes
   )
-  const select = (id: number, locked = true, position = 'middle') => {
+  const select = (id: number, locked = true, position = 'middle', intent = id) => {
     client.champSelect.session = {
       gameId: 42,
       localPlayerCellId: 0,
@@ -202,11 +202,13 @@ function setup(overrides: Partial<Record<ChampionDataSourceId, BindCurrentGameSo
         {
           cellId: 0,
           championId: id,
-          championPickIntent: id,
+          championPickIntent: intent,
           assignedPosition: position
         }
       ],
-      actions: [[{ actorCellId: 0, type: 'pick', championId: id, completed: locked }]]
+      actions: [
+        [{ actorCellId: 0, type: 'pick', championId: locked ? id : intent, completed: locked }]
+      ]
     } as unknown as ChampSelectSession
   }
   const scope = effectScope()
@@ -1010,16 +1012,19 @@ describe('current game pages and rune automation', () => {
     expect(f.qq101.currentGamePage?.id).toBe(qqId)
     expect(f.perks.putPage).not.toHaveBeenCalled()
   })
-  it('treats system assignment without pick actions as determined, but not a pick intent', async () => {
+
+  it('shows a pick intent without actions but waits for system assignment before writing runes', async () => {
     const f = setup()
-    f.select(1, false)
-    f.client.champSelect.session!.myTeam[0].championId = 0
+    f.select(0, false, 'middle', 1)
     f.client.champSelect.session!.actions = []
     f.openWindow()
-    await nextTick()
-    expect(f.opgg.currentGamePage).toBeNull()
-    expect(f.qq101.currentGamePage).toBeNull()
-    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'champion' })
+
+    await vi.waitFor(() => expect(f.game.loadouts.opgg?.runes.status).toBe('ready'))
+    expect(f.opgg.currentGamePage?.query.championId).toBe(1)
+    expect(f.qq101.currentGamePage?.entityId).toBe(1)
+    expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
+    expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
+
     const session = f.client.champSelect.session!
     f.client.champSelect.session = { ...session, myTeam: [{ ...session.myTeam[0], championId: 1 }] }
     await vi.waitFor(() => expect(f.game.automation.status).toBe('applied'))
@@ -1035,6 +1040,17 @@ describe('current game pages and rune automation', () => {
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
     expect(f.game.automation).toMatchObject({ status: 'waiting', reason: 'lock' })
     expect(f.perks.putPage).not.toHaveBeenCalled()
+  })
+
+  it('does not apply runes for an intent when the pick completes before the champion ID arrives', async () => {
+    const f = setup()
+    f.select(1)
+    f.client.champSelect.session!.myTeam[0].championId = 0
+    f.openWindow()
+
+    await vi.waitFor(() => expect(f.game.loadouts.opgg?.runes.status).toBe('ready'))
+    expect(f.game.automation).toEqual({ status: 'waiting', reason: 'lock' })
+    expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
   })
 
   it('allows a programmatic manual application to replace an automatic write', async () => {
@@ -1105,12 +1121,9 @@ describe('current game pages and rune automation', () => {
     expect(f.opggState.snapshot.openedPages).toHaveLength(20)
   })
 
-  it('uses only the player champion ID to create and focus managed pages', async () => {
+  it('creates and focuses both managed pages on the first positive pick intent', async () => {
     const f = setup()
     f.select(0, false)
-    const session = f.client.champSelect.session!
-    session.myTeam[0].championPickIntent = 1
-    session.actions[0][0].championId = 1
     f.openWindow()
     await nextTick()
     expect(f.opggState.snapshot.openedPages).toEqual([])
@@ -1121,7 +1134,7 @@ describe('current game pages and rune automation', () => {
     await nextTick()
     expect(f.opgg.currentGamePageId).toBeNull()
     expect(f.qq101.currentGamePage).toBeNull()
-    f.select(1, false)
+    f.select(0, false, 'middle', 1)
     f.client.gameData.champions = {}
     await vi.waitFor(() => expect(f.opgg.currentGamePage?.status).toBe('ready'))
     expect(f.opggState.snapshot.openedPages).toEqual([f.opgg.currentGamePageId])
@@ -1129,7 +1142,40 @@ describe('current game pages and rune automation', () => {
     expect(f.qq101State.pages.items.map((page) => page.id)).toEqual([f.qq101.currentGamePage!.id])
     expect(f.qq101State.pages.activeId).toBe(f.qq101.currentGamePage!.id)
   })
-  it('ignores bans and closes managed pages only when the player champion ID is cleared', async () => {
+
+  it('follows intent changes in the background and applies runes only for the locked champion', async () => {
+    const f = setup()
+    f.select(0, false, 'middle', 1)
+    f.openWindow()
+    await vi.waitFor(() => expect(f.game.loadouts.opgg?.runes.status).toBe('ready'))
+    const opggId = f.opgg.currentGamePageId!
+    const qqId = f.qq101.currentGamePage!.id
+    await f.opgg.open(3, opggId)
+    await f.qq101.openChampion(3, 'MIDDLE', qqId)
+    const ordinaryOpgg = f.opggState.snapshot.activePage
+    const ordinaryQq = f.qq101State.pages.activeId
+    expect(ordinaryOpgg).not.toBe(opggId)
+    expect(ordinaryQq).not.toBe(qqId)
+
+    f.select(0, false, 'middle', 2)
+    await nextTick()
+    await vi.waitFor(() => expect(f.game.loadouts.opgg?.runes.status).toBe('ready'))
+    expect(f.opgg.currentGamePage?.query.championId).toBe(2)
+    expect(f.qq101.currentGamePage?.entityId).toBe(2)
+    expect(f.perks.getPerkInventory).not.toHaveBeenCalled()
+
+    // The actual pick takes precedence even if the client still reports an old intent.
+    f.select(2, true, 'middle', 1)
+    await vi.waitFor(() => expect(f.perks.putCurrentPage).toHaveBeenCalledOnce())
+    expect(f.perks.putPage).toHaveBeenCalledOnce()
+    expect(f.perks.putPage.mock.calls[0][0]).toMatchObject({ name: '[appName] 2' })
+    expect(f.opgg.currentGamePageId).toBe(opggId)
+    expect(f.qq101.currentGamePage?.id).toBe(qqId)
+    expect(f.opggState.snapshot.activePage).toBe(ordinaryOpgg)
+    expect(f.qq101State.pages.activeId).toBe(ordinaryQq)
+  })
+
+  it('ignores bans and closes managed pages when both the champion and intent are cleared', async () => {
     const f = setup()
     f.select(1, false)
     f.openWindow()

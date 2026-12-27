@@ -61,6 +61,8 @@ export interface BanChampionConfig {
 }
 
 export interface DelayedBanPick {
+  actionId: number
+  actorCellId: number
   isPickIntent: boolean
   completed: boolean
   championId: number
@@ -450,7 +452,7 @@ export class AutoSelectState {
   /** 仅被读取的副本 */
   get delayedBan() {
     if (this.delayedBanTask) {
-      const { timerId, ...rest } = this.delayedBanTask
+      const { timerId, actionId, actorCellId, ...rest } = this.delayedBanTask
       return rest
     }
 
@@ -467,7 +469,7 @@ export class AutoSelectState {
   /** 仅被读取的副本 */
   get delayedPick() {
     if (this.delayedPickTask) {
-      const { timerId, ...rest } = this.delayedPickTask
+      const { timerId, actionId, actorCellId, ...rest } = this.delayedPickTask
       return rest
     }
 

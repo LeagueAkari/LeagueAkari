@@ -20,53 +20,57 @@ export class AutoChampConfigController {
 
   private _watchCurrentChampion() {
     const { leagueClient, mobxUtils, settings } = this.context
+    let selectionSeq = 0
 
     mobxUtils.reaction(
-      () => [leagueClient.data.champSelect.currentChampion, settings.enabled] as const,
-      ([championId, enabled]) => {
-        if (!enabled || !championId) {
-          return
+      () => {
+        const { champSelect, gameflow } = leagueClient.data
+        const championId = champSelect.currentChampion
+        const session = champSelect.session
+        const queue = gameflow.session?.gameData.queue
+
+        if (!settings.enabled || !championId || !session || !queue) {
+          return null
         }
 
-        if (!leagueClient.data.gameflow.session || !leagueClient.data.champSelect.session) {
-          return
-        }
-
-        const localPlayerCellId = leagueClient.data.champSelect.session.localPlayerCellId
-        const self = leagueClient.data.champSelect.session.myTeam.find(
-          (player) => player.cellId === localPlayerCellId
-        )
-
+        const self = session.myTeam.find((player) => player.cellId === session.localPlayerCellId)
         if (!self) {
+          return null
+        }
+
+        return {
+          championId,
+          position: self.assignedPosition,
+          gameMode: queue.gameMode,
+          queueType: queue.type
+        }
+      },
+      (target) => {
+        // 即使新分路没有本地预设，或已退出选人，也要让旧任务失效。
+        const seq = ++selectionSeq
+        if (!target) {
           return
         }
 
-        const gameMode = leagueClient.data.gameflow.session.gameData.queue.gameMode
-        const queueType = leagueClient.data.gameflow.session.gameData.queue.type
-        const selfPosition = self.assignedPosition
-
-        const configKey = resolveChampionPresetKey(
-          settings.runesV2[championId],
-          gameMode,
-          queueType,
-          selfPosition
-        )
-
-        if (!configKey) {
-          return
-        }
-
-        const runes = settings.runesV2[championId]?.[configKey]
-        const spells = settings.summonerSpells[championId]?.[configKey]
+        const isCurrent = () => seq === selectionSeq
+        const { championId, position, gameMode, queueType } = target
+        const meta = { championId, position }
+        const runePresets = settings.runesV2[championId]
+        const spellPresets = settings.summonerSpells[championId]
+        const runeKey = resolveChampionPresetKey(runePresets, gameMode, queueType, position)
+        const spellKey = resolveChampionPresetKey(spellPresets, gameMode, queueType, position)
+        const runes = runeKey && runePresets?.[runeKey]
+        const spells = spellKey && spellPresets?.[spellKey]
 
         if (runes) {
-          void this._createOrReplaceRunesPage(runes, { championId, position: selfPosition })
+          void this._createOrReplaceRunesPage(runes, meta, isCurrent)
         }
 
         if (spells) {
-          void this._applySummonerSpells(spells, { championId, position: selfPosition })
+          void this._applySummonerSpells(spells, meta, isCurrent)
         }
-      }
+      },
+      { equals: compareShallow }
     )
   }
 
@@ -256,57 +260,78 @@ export class AutoChampConfigController {
     }
   }
 
-  private async _createOrReplaceRunesPage(config: ChampionRunesConfig, meta: ChampionConfigMeta) {
+  private async _createOrReplaceRunesPage(
+    config: ChampionRunesConfig,
+    meta: ChampionConfigMeta,
+    isCurrent: () => boolean
+  ) {
     const { ipc, leagueClient, logger, namespace } = this.context
     const { message, pageName, errorMessage } = this._getRunesName(config, meta)
 
     try {
-      const inventory = (await leagueClient.api.perks.getPerkInventory()).data
+      const { perks } = leagueClient.api
+      const { data: inventory } = await perks.getPerkInventory()
+      if (!isCurrent()) {
+        return
+      }
+
+      let pageId: number
       if (inventory.canAddCustomPage) {
-        const { data: added } = await leagueClient.api.perks.postPerkPage({
+        const { data: added } = await perks.postPerkPage({
           name: pageName,
           isEditable: true,
           primaryStyleId: config.primaryStyleId.toString()
         })
-        await leagueClient.api.perks.putPage({
-          id: added.id,
-          isRecommendationOverride: false,
-          isTemporary: false,
-          name: pageName,
-          primaryStyleId: config.primaryStyleId,
-          selectedPerkIds: config.selectedPerkIds,
-          subStyleId: config.subStyleId
-        })
-        await leagueClient.api.perks.putCurrentPage(added.id)
+        pageId = added.id
       } else {
-        const pages = (await leagueClient.api.perks.getPerkPages()).data
+        const { data: pages } = await perks.getPerkPages()
         if (!pages.length) {
           return
         }
 
-        const page1 = pages[0]
-        await leagueClient.api.perks.putPage({
-          id: page1.id,
-          isRecommendationOverride: false,
-          isTemporary: false,
-          name: pageName,
-          primaryStyleId: config.primaryStyleId,
-          selectedPerkIds: config.selectedPerkIds,
-          subStyleId: config.subStyleId
-        })
-        await leagueClient.api.perks.putCurrentPage(page1.id)
+        pageId = pages[0].id
       }
 
-      await this._sendInChat(message)
+      if (!isCurrent()) {
+        return
+      }
+
+      await perks.putPage({
+        id: pageId,
+        isRecommendationOverride: false,
+        isTemporary: false,
+        name: pageName,
+        primaryStyleId: config.primaryStyleId,
+        selectedPerkIds: config.selectedPerkIds,
+        subStyleId: config.subStyleId
+      })
+      if (!isCurrent()) {
+        return
+      }
+
+      await perks.putCurrentPage(pageId)
+      if (!isCurrent()) {
+        return
+      }
+
       logger.info(`Runes page updated`, config, meta)
+      await this._sendInChat(message)
     } catch (error) {
+      if (!isCurrent()) {
+        return
+      }
+
       ipc.sendEvent(namespace, 'error-runes-update', formatError(error))
       logger.warn(`Unable to update runes page`, error)
       await this._sendInChat(errorMessage)
     }
   }
 
-  private async _applySummonerSpells(config: SummonerSpellsConfig, meta: ChampionConfigMeta) {
+  private async _applySummonerSpells(
+    config: SummonerSpellsConfig,
+    meta: ChampionConfigMeta,
+    isCurrent: () => boolean
+  ) {
     const { ipc, leagueClient, logger, namespace } = this.context
     const { message, errorMessage } = this._getSummonerSpellsName(config, meta)
 
@@ -316,8 +341,14 @@ export class AutoChampConfigController {
         spell2Id: config.spell2Id
       })
 
-      await this._sendInChat(message)
+      if (isCurrent()) {
+        await this._sendInChat(message)
+      }
     } catch (error) {
+      if (!isCurrent()) {
+        return
+      }
+
       ipc.sendEvent(namespace, 'error-spells-update', formatError(error))
       logger.warn(`Unable to update summoner spells`, error)
       await this._sendInChat(errorMessage)

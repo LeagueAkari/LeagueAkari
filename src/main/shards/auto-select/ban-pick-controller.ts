@@ -1,10 +1,21 @@
 import { i18next } from '@main/i18n'
+import type { Action } from '@shared/types/league-client/champ-select'
 import { compareShallow, computed } from 'mobx'
 
 import type { AutoSelectActionExecutor } from './action-executor'
 import { getPhaseCalibratedDelayMs } from './computed-state'
 import type { AutoSelectMainContext } from './context'
 import type { AutoSelectLocalMessageService } from './local-message-service'
+import type { DelayedBanPick } from './state'
+
+function isSameLockIn(task: DelayedBanPick | null, action: Action, championId: number) {
+  return (
+    task?.completed &&
+    task.championId === championId &&
+    task.actionId === action.id &&
+    task.actorCellId === action.actorCellId
+  )
+}
 
 export class AutoSelectBanPickController {
   constructor(
@@ -106,7 +117,7 @@ export class AutoSelectBanPickController {
         if (
           strategy === 'lock-in-immediately' &&
           move === 'complete-ban' &&
-          state.delayedBanTask?.championId === expectedBan.id
+          isSameLockIn(state.delayedBanTask, activeAction, expectedBan.id)
         ) {
           return
         }
@@ -141,20 +152,24 @@ export class AutoSelectBanPickController {
           )
         }
 
+        const timerId = setTimeout(() => {
+          this._actionExecutor.ban(expectedBan.id, activeAction.id, completed).finally(() => {
+            if (state.delayedBanTask?.timerId === timerId) {
+              state.setDelayedBan(null)
+            }
+          })
+        }, delayMs)
+
         state.setDelayedBan({
+          actionId: activeAction.id,
+          actorCellId: activeAction.actorCellId,
           isPickIntent: false,
           completed,
           championId: expectedBan.id,
           delayMs,
           startAt: state.delayedBan?.startAt ?? Date.now(),
           finishAt: Date.now() + delayMs,
-          timerId: setTimeout(
-            () =>
-              this._actionExecutor
-                .ban(expectedBan.id, activeAction.id, completed)
-                .finally(() => state.setDelayedBan(null)),
-            delayMs
-          )
+          timerId
         })
       }
     )
@@ -166,36 +181,23 @@ export class AutoSelectBanPickController {
     const pickContext = computed(
       () => {
         const pickConfig = state.activeGroupConfig
-        const expected = state.expectedPicks
-
-        if (!pickConfig || !expected) {
+        if (!pickConfig?.pick.enabled || pickConfig.temporarilyDisabled) {
           return null
         }
 
-        if (!pickConfig.pick.enabled || pickConfig.temporarilyDisabled) {
-          return
-        }
-
-        // 非 pick 环节，或者没有 activeAction，则不生效
-        if (
-          (state.move !== 'pick-intent' &&
-            state.move !== 'complete-pick' &&
-            state.move !== 'complete-subset-pick' &&
-            state.move !== 'show-pick' &&
-            state.move !== 'show-subset-pick') ||
-          !state.activeAction
-        ) {
+        // 预选可以提前使用自己的下一次 Pick，正式选人只处理当前动作。
+        const { move } = state
+        const isPickIntent = move === 'pick-intent'
+        const pickAction = isPickIntent ? state.firstUnfinishedPickAction : state.activeAction
+        if (pickAction?.type !== 'pick') {
           return null
         }
 
-        if (
-          state.move === 'pick-intent' &&
-          (!state.firstUnfinishedPickAction || !pickConfig.pick.showIntent)
-        ) {
+        if (isPickIntent && (!pickConfig.pick.showIntent || pickAction.championId)) {
           return null
         }
 
-        const expectedPick = expected.find(
+        const expectedPick = state.expectedPicks?.find(
           (champion) =>
             champion.status === 'pickable' ||
             champion.status === 'subset-pickable' ||
@@ -208,14 +210,14 @@ export class AutoSelectBanPickController {
 
         const configuredDelayMs = pickConfig.pick.delaySeconds * 1e3
         const targetOffsetMs =
-          pickConfig.pick.strategy === 'show-and-lock-in' && state.move === 'complete-pick'
+          pickConfig.pick.strategy === 'show-and-lock-in' && move === 'complete-pick'
             ? configuredDelayMs * 2
             : configuredDelayMs
 
         return {
-          move: state.move,
-          firstUnfinishedPickAction: state.firstUnfinishedPickAction,
-          activeAction: state.activeAction,
+          move,
+          isPickIntent,
+          pickAction,
           expectedPick,
           delayMs: getPhaseCalibratedDelayMs({
             configuredDelayMs,
@@ -242,48 +244,34 @@ export class AutoSelectBanPickController {
           return
         }
 
-        const { move, firstUnfinishedPickAction, activeAction, expectedPick, delayMs, strategy } =
-          context
+        const { move, isPickIntent, pickAction, expectedPick, delayMs, strategy } = context
 
-        if (move === 'complete-pick') {
-          // 同 ban 逻辑
-          if (strategy === 'just-show' && activeAction.championId) {
-            if (state.delayedPickTask) {
-              clearTimeout(state.delayedPickTask.timerId)
-              state.setDelayedPick(null)
-            }
-
-            if (activeAction.championId !== expectedPick.id) {
-              logger.info(
-                `Already picked ${this._actionExecutor.championNameWithId(activeAction.championId)}, didn't change it, move=${move}`
-              )
-            }
-
-            return
+        if (move === 'complete-pick' && strategy === 'just-show' && pickAction.championId) {
+          if (state.delayedPickTask) {
+            clearTimeout(state.delayedPickTask.timerId)
+            state.setDelayedPick(null)
           }
-        } else if (move === 'pick-intent') {
-          // 不存在可预选的 action / 已经预选了英雄
-          if (!firstUnfinishedPickAction || firstUnfinishedPickAction.championId) {
-            if (state.delayedPickTask) {
-              clearTimeout(state.delayedPickTask.timerId)
-              state.setDelayedPick(null)
-            }
 
-            return
+          if (pickAction.championId !== expectedPick.id) {
+            logger.info(
+              `Already picked ${this._actionExecutor.championNameWithId(pickAction.championId)}, didn't change it, move=${move}`
+            )
           }
+
+          return
         }
 
         // 同 ban 逻辑。忽略短暂中间态
         if (
           strategy === 'lock-in-immediately' &&
           move === 'complete-pick' &&
-          state.delayedPickTask?.championId === expectedPick.id
+          isSameLockIn(state.delayedPickTask, pickAction, expectedPick.id)
         ) {
           return
         }
 
         const completed =
-          move !== 'pick-intent' &&
+          !isPickIntent &&
           (move === 'show-subset-pick' || // subset pick should complete immediately
             move === 'complete-subset-pick' ||
             strategy === 'lock-in-immediately' ||
@@ -298,7 +286,7 @@ export class AutoSelectBanPickController {
           state.delayedPickTask.championId !== expectedPick.id ||
           state.delayedPickTask.completed !== completed
         ) {
-          if (move === 'pick-intent') {
+          if (isPickIntent) {
             this._localMessage.send(
               i18next.t('auto-select-main.intent-pick', {
                 seconds: (delayMs / 1e3).toFixed(1),
@@ -328,44 +316,29 @@ export class AutoSelectBanPickController {
           }
         }
 
-        if (move === 'pick-intent') {
-          if (!firstUnfinishedPickAction) {
-            state.setDelayedPick(null)
-            return
-          }
+        const execute = isPickIntent
+          ? () => this._actionExecutor.intent(expectedPick.id, pickAction.id)
+          : () => this._actionExecutor.pick(expectedPick.id, pickAction.id, completed)
 
-          state.setDelayedPick({
-            isPickIntent: true,
-            completed: false,
-            championId: expectedPick.id,
-            delayMs: delayMs,
-            startAt: state.delayedPick?.startAt ?? Date.now(),
-            finishAt: Date.now() + delayMs,
-            timerId: setTimeout(
-              () =>
-                this._actionExecutor
-                  .intent(expectedPick.id, firstUnfinishedPickAction.id)
-                  .finally(() => state.setDelayedPick(null)),
-              delayMs
-            )
+        const timerId = setTimeout(() => {
+          execute().finally(() => {
+            if (state.delayedPickTask?.timerId === timerId) {
+              state.setDelayedPick(null)
+            }
           })
-        } else {
-          state.setDelayedPick({
-            isPickIntent: false,
-            completed,
-            championId: expectedPick.id,
-            delayMs: delayMs,
-            startAt: state.delayedPick?.startAt ?? Date.now(),
-            finishAt: Date.now() + delayMs,
-            timerId: setTimeout(
-              () =>
-                this._actionExecutor
-                  .pick(expectedPick.id, activeAction.id, completed)
-                  .finally(() => state.setDelayedPick(null)),
-              delayMs
-            )
-          })
-        }
+        }, delayMs)
+
+        state.setDelayedPick({
+          actionId: pickAction.id,
+          actorCellId: pickAction.actorCellId,
+          isPickIntent,
+          completed,
+          championId: expectedPick.id,
+          delayMs,
+          startAt: state.delayedPick?.startAt ?? Date.now(),
+          finishAt: Date.now() + delayMs,
+          timerId
+        })
       }
     )
   }

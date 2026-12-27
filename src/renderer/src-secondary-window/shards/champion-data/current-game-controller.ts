@@ -214,24 +214,23 @@ export class CurrentGameController {
       return null
     }
 
-    const picks = (session.actions ?? [])
+    const hasPendingPick = (session.actions ?? [])
       .flat()
-      .filter((action) => action.actorCellId === self.cellId && action.type === 'pick')
-
-    // Match the client's pickAction/isDonePicking: unfinished actions take precedence,
-    // and an assigned champion with no pick action is already determined by the system.
-    const pick =
-      picks.find((action) => !action.completed) ?? picks.find((action) => action.completed)
+      .some(
+        (action) =>
+          action.actorCellId === self.cellId && action.type === 'pick' && !action.completed
+      )
 
     return {
       target: {
-        championId: self.championId,
+        championId: self.championId > 0 ? self.championId : self.championPickIntent,
         assignedPosition: self.assignedPosition?.toLowerCase() ?? '',
         gameMode: queue.gameMode,
         queueType: queue.type,
         queueId: queue.id
       },
-      locked: Array.isArray(session.actions) && (pick ? pick.completed : self.championId > 0)
+      // Intent is for browsing only. A system-assigned champion may have no pick action.
+      locked: self.championId > 0 && Array.isArray(session.actions) && !hasPendingPick
     }
   }
 
