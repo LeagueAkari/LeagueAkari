@@ -3,12 +3,16 @@ import { formatError } from '@shared/utils/errors'
 import { compareShallow, compareStructural, computed } from 'mobx'
 
 import type { AutoGameflowMainContext } from './context'
+import type { AutoGameflowPositionPreferencesController } from './position-preferences-controller'
 
 export class AutoGameflowMatchmakingController {
   private _autoSearchMatchTimerId: NodeJS.Timeout | null = null
   private _autoSearchMatchCountdownTimerId: NodeJS.Timeout | null = null
 
-  constructor(private readonly _context: AutoGameflowMainContext) {}
+  constructor(
+    private readonly _context: AutoGameflowMainContext,
+    private readonly _positionPreferences: AutoGameflowPositionPreferencesController
+  ) {}
 
   watch() {
     this._watchAutoMatchmakingEnabled()
@@ -50,17 +54,28 @@ export class AutoGameflowMatchmakingController {
   }
 
   private _watchActivityStartStatus() {
-    const { logger, mobxUtils, settings, state } = this._context
+    const { leagueClient, logger, mobxUtils, settings, state } = this._context
 
     mobxUtils.reaction(
-      () => [state.activityStartStatus, settings.autoMatchmakingEnabled] as const,
-      ([status, enabled]) => {
-        if (!enabled) {
+      () => {
+        const lobby = leagueClient.data.lobby.lobby
+        return [
+          state.activityStartStatus,
+          settings.autoMatchmakingEnabled && leagueClient.state.isConnected,
+          this._positionPreferences.readyForMatchmaking,
+          lobby?.partyId,
+          lobby?.gameConfig.queueId
+        ] as const
+      },
+      ([status, enabled, positionsReady]) => {
+        if (!enabled || !positionsReady) {
           this.cancelAutoMatchmaking('normal')
           return
         }
 
         if (status === 'can-start-activity') {
+          // 切换房间或模式后，不能沿用上一个房间的倒计时。
+          this.cancelAutoMatchmaking('normal')
           logger.info(
             `Now will start matchmaking in ${settings.autoMatchmakingDelaySeconds} seconds`
           )
@@ -170,6 +185,10 @@ export class AutoGameflowMatchmakingController {
 
   private async _sendAutoSearchMatchInfoInChat(cancel?: string) {
     const { leagueClient, state } = this._context
+
+    if (!leagueClient.state.isConnected) {
+      return
+    }
 
     if (leagueClient.data.chat.conversations.customGame && state.willSearchMatch) {
       if (cancel === 'normal') {

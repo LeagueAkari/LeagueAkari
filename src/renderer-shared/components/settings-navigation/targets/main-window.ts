@@ -628,6 +628,30 @@ export const mainWindowTargets = [
   {
     groupKeys: [
       'automation.home.title',
+      'automation.home.autoGameflow',
+      'automation.gameflow.sections.autoPosition'
+    ],
+    targets: [
+      {
+        id: 'automation.gameflow.auto-position',
+        labelKey: 'automation.gameflow.sections.autoPosition',
+        searchable: false
+      },
+      {
+        id: 'automation.gameflow.auto-position.enabled',
+        labelKey: 'automation.gameflow.autoSelectPositionEnabled.label',
+        descriptionKey: 'automation.gameflow.autoSelectPositionEnabled.description'
+      },
+      {
+        id: 'automation.gameflow.auto-position.preferences',
+        labelKey: 'automation.gameflow.autoPositionPreferences.label',
+        descriptionKey: 'automation.gameflow.autoPositionPreferences.description'
+      }
+    ]
+  },
+  {
+    groupKeys: [
+      'automation.home.title',
       'automation.home.autoSelect',
       'automation.champSelect.title'
     ],

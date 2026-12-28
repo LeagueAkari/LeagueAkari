@@ -230,6 +230,13 @@ const destinations = {
     route: { name: 'automation', section: 'auto-gameflow' },
     terminalId: 'automation.gameflow.aram-team-side.enabled'
   },
+  'automation.gameflow.auto-position': { route: { name: 'automation', section: 'auto-gameflow' } },
+  'automation.gameflow.auto-position.enabled': {
+    route: { name: 'automation', section: 'auto-gameflow' }
+  },
+  'automation.gameflow.auto-position.preferences': {
+    route: { name: 'automation', section: 'auto-gameflow' }
+  },
   'automation.champ-select': { route: { name: 'automation', section: 'auto-select' } },
   'automation.champ-select.pick': {
     route: { name: 'automation', section: 'auto-select' },

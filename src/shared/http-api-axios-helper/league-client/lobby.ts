@@ -148,6 +148,21 @@ export class LobbyHttpApi {
     })
   }
 
+  setPositionPreferences(
+    firstPreference: string,
+    secondPreference: string,
+    options: HttpApiRequestOptions = {}
+  ) {
+    return this._http.put<void>(
+      '/lol-lobby/v2/lobby/members/localMember/position-preferences',
+      {
+        firstPreference,
+        secondPreference
+      },
+      { signal: options.signal }
+    )
+  }
+
   postInvitation(summonerIds: number[], options: HttpApiRequestOptions = {}) {
     return this._http.post(
       `/lol-lobby/v2/lobby/invitations`,

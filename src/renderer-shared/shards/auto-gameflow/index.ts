@@ -1,4 +1,5 @@
 import { Dep, IAkariShardInitDispose, Shard } from '@shared/akari-shard'
+import type { AutoPositionPreferenceUpdate } from '@shared/shards/auto-gameflow'
 
 import { AkariIpcRenderer } from '../ipc'
 import { PiniaMobxUtilsRenderer } from '../pinia-mobx-utils'
@@ -153,6 +154,22 @@ export class AutoGameflowRenderer implements IAkariShardInitDispose {
       AUTO_GAMEFLOW_MAIN_NAMESPACE,
       'autoSendARAMTeamSideVisibleToTeam',
       visible
+    )
+  }
+
+  setAutoSelectPositionEnabled(enabled: boolean) {
+    return this._settingUtils.set(
+      AUTO_GAMEFLOW_MAIN_NAMESPACE,
+      'autoSelectPositionEnabled',
+      enabled
+    )
+  }
+
+  updateAutoPositionPreference(update: AutoPositionPreferenceUpdate) {
+    return this._ipc.call<void>(
+      AUTO_GAMEFLOW_MAIN_NAMESPACE,
+      'updateAutoPositionPreference',
+      update
     )
   }
 

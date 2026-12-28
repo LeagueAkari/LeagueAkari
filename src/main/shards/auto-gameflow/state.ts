@@ -1,3 +1,7 @@
+import {
+  type AutoPositionPreferences,
+  createDefaultAutoPositionPreferences
+} from '@shared/shards/auto-gameflow'
 import { makeAutoObservable, observableStruct } from 'mobx'
 
 import { LeagueClientData } from '../league-client/lc-state'
@@ -39,6 +43,9 @@ export class AutoGameflowSettings {
 
   autoSendARAMTeamSideEnabled: boolean = false
   autoSendARAMTeamSideVisibleToTeam: boolean = false
+
+  autoSelectPositionEnabled: boolean = false
+  autoPositionPreferences: AutoPositionPreferences = createDefaultAutoPositionPreferences()
 
   setAutoHonorEnabled(enabled: boolean) {
     this.autoHonorEnabled = enabled
@@ -112,9 +119,18 @@ export class AutoGameflowSettings {
     this.autoSendARAMTeamSideVisibleToTeam = visible
   }
 
+  setAutoSelectPositionEnabled(enabled: boolean) {
+    this.autoSelectPositionEnabled = enabled
+  }
+
+  setAutoPositionPreferences(preferences: AutoPositionPreferences) {
+    this.autoPositionPreferences = preferences
+  }
+
   constructor() {
     makeAutoObservable(this, {
-      invitationHandlingStrategies: observableStruct
+      invitationHandlingStrategies: observableStruct,
+      autoPositionPreferences: observableStruct
     })
   }
 }
