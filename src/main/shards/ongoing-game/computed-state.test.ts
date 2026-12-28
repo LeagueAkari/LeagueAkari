@@ -272,3 +272,40 @@ describe('champ-select handoff state merge', () => {
     })
   })
 })
+
+describe('lobby teams', () => {
+  it('collects deduplicated non-bot players across custom teams and spectators', () => {
+    const data = {
+      lobby: {
+        lobby: {
+          members: [{ puuid: 'host-1', isBot: false }],
+          gameConfig: {
+            isCustom: true,
+            customTeam100: [
+              { puuid: 'host-1', isBot: false },
+              { puuid: 'blue-2', isBot: false },
+              { puuid: 'bot-1', isBot: true }
+            ],
+            customTeam200: [
+              { puuid: 'red-1', isBot: false },
+              { puuid: '00000000-0000-0000-0000-000000000000', isBot: false }
+            ],
+            customSpectators: [{ puuid: 'spec-1', isBot: false }]
+          }
+        }
+      }
+    } as unknown as LeagueClientData
+
+    expect(
+      getLiveTeams({
+        data,
+        settings: { enabled: true, queryInLobbyPhase: true },
+        queryStage: { phase: 'lobby', gameInfo: { queueId: 0, queueType: 'CLASSIC' } },
+        additional: emptyAdditional,
+        deobfuscationEnabled
+      })
+    ).toEqual({
+      LOBBY: ['host-1', 'blue-2', 'red-1', 'spec-1']
+    })
+  })
+})
