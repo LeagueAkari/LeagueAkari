@@ -59,8 +59,25 @@ const stop = shard('league-client-renderer').onLcuEventVue('/lol-gameflow/v1/**'
 
 `shard('logger-renderer').debugRenderer(...)` writes to the selected console. Use
 `shard('logger-renderer').openLogsDir()` for Winston logs. Packaged builds use
-`app.getPath('logs')` on macOS and `logs/` beside the executable elsewhere.
+`app.getPath('logs')` (`~/Library/Logs/League Akari/`) on macOS and `logs/` beside the executable
+elsewhere.
 The SQLite database is `<userData>/LeagueAkari.db`.
+
+## Native crash dumps
+
+Packaged builds start Electron's crash reporter before creating windows. Reports stay on the
+device. On Windows, look in `crashes/` beside `LeagueAkari.exe`. Save any needed dumps before
+updating because the updater replaces the application directory. If that folder is unavailable,
+or on macOS, Electron uses its default crash directory under the user's application data.
+The startup log records the actual path under `Local crash dumps`.
+
+When investigating a blank window, match the time of a `.dmp` file with the window's
+`render-process-gone` log entry. A hung renderer or a JavaScript exception alone may leave no dump.
+
+Keep dumps separate from routine log attachments. They may contain sensitive process memory.
+Use the matching Electron version and architecture when resolving native stack frames.
+On Windows, the packaged `_wer.dll` helper must match the executable's basename for Windows
+Error Reporting to capture fast-fail crashes.
 
 ## Side effects
 

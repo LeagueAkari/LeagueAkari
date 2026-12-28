@@ -78,6 +78,15 @@ function trimBetterSqlite3Prebuilds(resourcesDir, platformName, arch) {
 module.exports = async function trimPackagedApp(context) {
   const resourcesDir = context.packager.getResourcesDir(context.appOutDir)
 
+  if (context.electronPlatformName === 'win32') {
+    // Electron looks up the WER crash helper by the packaged executable's basename.
+    const helper = path.join(context.appOutDir, 'electron_wer.dll')
+    if (fs.existsSync(helper)) {
+      const name = context.packager.appInfo.productFilename
+      fs.renameSync(helper, path.join(context.appOutDir, `${name}_wer.dll`))
+    }
+  }
+
   for (const relativePath of PACKAGED_RESOURCE_REMOVALS) {
     fs.rmSync(path.join(resourcesDir, relativePath), {
       force: true,

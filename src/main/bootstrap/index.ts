@@ -54,6 +54,7 @@ import path from 'node:path'
 import { Logger } from 'winston'
 
 import { readBaseConfig, writeBaseConfig } from './base-config'
+import { startLocalCrashReporter } from './crash-reporter'
 
 interface AkariAppEventMap {
   'second-instance': [commandLine: string[], workingDirectory: string]
@@ -224,6 +225,7 @@ export function bootstrap() {
   // 创建全局唯一的日志器
   const logLevel = baseConfig && baseConfig.logLevel ? baseConfig.logLevel : 'info'
   const { logger, filename: logFilename, setLevel, getLevel } = initAppLogger(logLevel)
+  startLocalCrashReporter(logger)
 
   // 应用级别的事件总线
   const events = new EventEmitter<AkariAppEventMap>()
