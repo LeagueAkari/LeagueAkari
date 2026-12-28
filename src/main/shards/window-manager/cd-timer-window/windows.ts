@@ -3,6 +3,7 @@ import { GameClientMain } from '@main/shards/game-client'
 import { AkariIpcError } from '@main/shards/ipc'
 import icon from '@resources/LA_ICON.ico?asset&asarUnpack'
 import { sleep } from '@shared/utils/sleep'
+import { BrowserWindow } from 'electron'
 import { compareShallow, computed } from 'mobx'
 import { z } from 'zod'
 
@@ -100,6 +101,20 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
     this.shortcutTargetId = `${this._namespace}/show`
   }
 
+  // 每个新窗口都要应用浮窗行为并挂自己的监听；恢复重建时 ready 不变化，
+  // 只靠 ready 反应会漏掉，监听也不能在 ready 反复触发时重复挂
+  protected override _initializeNativeWindow(window: BrowserWindow) {
+    this._applyOverlayWindowBehavior()
+    window.on('show', () => {
+      if (this._window === window) {
+        this._applyOverlayWindowBehavior()
+      }
+    })
+    window.on('system-context-menu', (event) => {
+      event.preventDefault()
+    })
+  }
+
   private _watchCdTimerWindow() {
     if (!this.settings.pinned) {
       this._settingService.set('pinned', true)
@@ -110,14 +125,6 @@ export class AkariCdTimerWindow extends BaseAkariWindow<CdTimerWindowState, CdTi
       (ready) => {
         if (ready) {
           this._applyOverlayWindowBehavior()
-
-          this._window?.on('show', () => {
-            this._applyOverlayWindowBehavior()
-          })
-
-          this._window?.on('system-context-menu', (event) => {
-            event.preventDefault()
-          })
         }
       },
       { fireImmediately: true, equals: compareShallow }
